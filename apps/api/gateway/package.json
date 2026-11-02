@@ -1,0 +1,24 @@
+{
+  "name": "@vyapaar/gateway",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "build": "node --check src/server.js",
+    "test": "node --test tests/**/*.test.js",
+    "lint": "eslint src/ --ext .js"
+  },
+  "dependencies": {
+    "@vyapaar/shared": "*",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  }
+}
+
