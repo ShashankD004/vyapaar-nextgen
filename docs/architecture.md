@@ -6,8 +6,10 @@ Vyapaar NextGEN is an enterprise-grade, distributed, event-driven commerce and E
 
 The platform is designed around a decoupled, domain-driven microservices architecture consisting of **23 targeted services**, backed by a resilient messaging bus and scalable data layer.
 
-> **Implementation Scope Notice (Module 0):**
-> Currently, the platform is in **Module 0 (Project Foundation)**. Only the monorepo foundation, API Gateway skeleton, shared contracts library (`@vyapaar/shared`), React frontend shell, and baseline containerized infrastructure (PostgreSQL, Redis, RabbitMQ) are provisioned. The 23 domain microservices will be implemented incrementally in subsequent modules.
+> **Implementation Scope Notice (Module 1):**
+> - **Module 0**: Monorepo foundation, shared contracts library (`@vyapaar/shared`), React frontend shell, and baseline containerized infrastructure (PostgreSQL, Redis, RabbitMQ) were established.
+> - **Module 1 (Current)**: The **API Gateway** has been implemented with Helmet, CORS allowlists, Pino structured logging, sliding-window rate limiting, Swagger UI (`/api/v1/docs`), readiness checks (`/ready`), and a service proxy routing abstraction. Git version control and branching strategies (`main`, `develop`, `module-00-foundation`, `module-01-api-gateway`) are established.
+> - **Business microservices** (Auth, Organizations, Customers, Invoices, Payments, etc.) will be introduced in subsequent modules upon explicit approval.
 
 ---
 
@@ -22,9 +24,14 @@ The platform is designed around a decoupled, domain-driven microservices archite
                                                  v
                                   +-----------------------------+
                                   |     API Gateway (Express)   |
-                                  |  - Auth validation & CORS   |
-                                  |  - Request logging / Trace  |
-                                  |  - Central routing / Proxy  |
+                                  |  - Helmet security headers  |
+                                  |  - CORS allowlist filtering |
+                                  |  - Sliding-window rate limit|
+                                  |  - Pino structured logger   |
+                                  |  - Correlation ID injection |
+                                  |  - /health & /ready probes  |
+                                  |  - OpenAPI 3.0 / Swagger UI |
+                                  |  - Service routing proxy    |
                                   +--------------+--------------+
                                                  |
          +---------------------------------------+---------------------------------------+
@@ -50,9 +57,9 @@ The platform is designed around a decoupled, domain-driven microservices archite
 The architecture decomposes enterprise capabilities into 23 specialized microservices grouped across 6 functional domains:
 
 ### 3.1. Core Identity & Governance
-1. **API Gateway (`gateway`)** &mdash; Central edge router, SSL termination, request throttling, and correlation propagation. *(Foundation in Module 0)*
-2. **Auth Service (`auth-service`)** &mdash; Multi-factor authentication, OAuth2/OIDC, JWT issuance and revocation.
-3. **Organization Service (`org-service`)** &mdash; Multi-tenancy, branches, fiscal calendars, and role-based permissions (RBAC).
+1. **API Gateway (`gateway`)** &mdash; Central edge router, SSL termination, request throttling, and correlation propagation. *(Implemented in Module 1)*
+2. **Auth Service (`auth-service`)** &mdash; Multi-factor authentication, OAuth2/OIDC, JWT issuance and revocation. *(Planned Module 2)*
+3. **Organization Service (`org-service`)** &mdash; Multi-tenancy, branches, fiscal calendars, and role-based permissions (RBAC). *(Planned Module 2)*
 4. **Audit & Compliance Service (`audit-service`)** &mdash; Immutable audit trails, change logs, and regulatory compliance records.
 
 ### 3.2. Commercial Operations
@@ -86,16 +93,16 @@ The architecture decomposes enterprise capabilities into 23 specialized microser
 
 ---
 
-## 4. Current State: Module 0 Foundation
+## 4. Current State: Module 1 Foundation
 
 | Component | Status | Technology | Responsibility |
 | :--- | :--- | :--- | :--- |
 | **Monorepo** | Active | npm Workspaces | Project workspace isolation (`apps/*`, `packages/*`) |
-| **API Gateway** | Active | Express 4, Node.js 24 | Central entry point, security headers (Helmet), health check (`/health`) |
+| **API Gateway** | Active | Express 4, Node.js 24 | Central entry point, Helmet, CORS, Rate limiting, Pino logging, Swagger UI, `/health`, `/ready` |
 | **Web Frontend** | Active | React 18, Vite 6, Tailwind CSS | Modular UI shell with welcome dashboard |
 | **Shared Library** | Active | `@vyapaar/shared` (ESM) | Standard AppErrors, structured logger, CloudEvents envelopes, Zod validation |
-| **PostgreSQL** | Running | PostgreSQL 16 Alpine | Relational storage layer with health check (`127.0.0.1:5432`) |
+| **PostgreSQL** | Running | PostgreSQL 16 Alpine | Relational storage layer with health check (`127.0.0.1:5433` -> `5432`) |
 | **Redis** | Running | Redis 7 Alpine | In-memory cache & pub/sub with health check (`127.0.0.1:6379`) |
 | **RabbitMQ** | Running | RabbitMQ 3.13 Management | Event broker with health check (`127.0.0.1:5672`, UI `15672`) |
-| **23 Microservices**| Planned | Node.js / TypeScript / Go | To be introduced sequentially in Modules 1 through 10 |
-
+| **Git Version Control**| Active | Git | Branches `main`, `develop`, `module-00-foundation`, `module-01-api-gateway` |
+| **23 Microservices**| Planned | Node.js / TypeScript / Go | To be introduced sequentially upon approval |

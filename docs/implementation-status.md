@@ -4,78 +4,48 @@
 
 | Phase | Description | Status | Target Scope |
 | :--- | :--- | :--- | :--- |
-| **Module 0** | **Project Foundation** | **COMPLETE** | Monorepo, Shared package, Gateway skeleton, Web shell, Docker stack, Docs |
-| Module 1 | Core Identity & Tenancy | Pending Approval | Auth Service (JWT/MFA), Organization Service (RBAC, Multi-Tenancy) |
-| Module 2 | Parties & CRM | Pending Approval | Customer Service, Vendor / Supplier Service |
-| Module 3 | Products & Inventory | Pending Approval | Catalog Service, Inventory Management, Warehouses |
-| Module 4 | Sales & Invoicing | Pending Approval | Order Service, GST Invoicing Service, e-Way Bills |
-| Module 5 | Payments & Core Accounting | Pending Approval | Payment Gateway Integration, Double-Entry General Ledger |
-| Module 6 | Taxation & Banking | Pending Approval | Indian GST Engine (GSTR), Bank Statement Auto-Reconciliation |
-| Module 7 | Documents & HR/Payroll | Pending Approval | Headless PDF Generation, Employee Payroll & Compliance |
-| Module 8 | Messaging & Cloud Storage | Pending Approval | Notification Engine (WhatsApp/SMS/Email), Object Storage |
-| Module 9 | Search, Analytics & Auditing | Pending Approval | Elastic/Vector Search, BI Dashboards, Immutable Audit Trail |
+| **Module 0** | **Project Foundation** | **COMPLETE** | Monorepo, Shared package, Gateway skeleton, Web shell, Docker stack, Initial Docs |
+| **Module 1** | **Git Workflow & API Gateway** | **COMPLETE** | Git repository initialized, 4-tier branch strategy, Complete Express API Gateway (Helmet, CORS, Rate Limit, Pino, Swagger UI, Readiness, Header Sanitizer) |
+| Module 2 | Core Identity & Tenancy | Pending Approval | Auth Service (JWT/MFA), Organization Service (RBAC, Multi-Tenancy) |
+| Module 3 | Parties & CRM | Pending Approval | Customer Service, Vendor / Supplier Service |
+| Module 4 | Products & Inventory | Pending Approval | Catalog Service, Inventory Management, Warehouses |
+| Module 5 | Sales & Invoicing | Pending Approval | Order Service, GST Invoicing Service, e-Way Bills |
+| Module 6 | Payments & Core Accounting | Pending Approval | Payment Gateway Integration, Double-Entry General Ledger |
+| Module 7 | Taxation & Banking | Pending Approval | Indian GST Engine (GSTR), Bank Statement Auto-Reconciliation |
+| Module 8 | Documents & HR/Payroll | Pending Approval | Headless PDF Generation, Employee Payroll & Compliance |
+| Module 9 | Messaging & Cloud Storage | Pending Approval | Notification Engine (WhatsApp/SMS/Email), Object Storage |
 | Module 10| Extensibility & Intelligence | Pending Approval | Workflow Automation, AI Copilot, External Integrations |
 
 ---
 
-## 2. Module 0 Completion Audit Checklist
+## 2. Module 1 Completion Audit Checklist
 
-### 2.1. Monorepo Foundation
-- [x] Standard folder structure created (`apps/web`, `apps/api/gateway`, `apps/api/services`, `apps/api/infrastructure`, `packages/shared`, `docs`).
-- [x] npm workspaces configured for actual packages without speculative wildcards (`["apps/web", "apps/api/gateway", "packages/shared"]`).
-- [x] `.env.example` and local `.env` provisioned.
-- [x] `.gitignore` established for node_modules, build artifacts, and secret files.
-- [x] `README.md` created with architectural context and developer guide.
+### 2.1. Git & Version Control
+- [x] Inspected Git and GitHub CLI environment.
+- [x] Initialized Git repository with `main` branch.
+- [x] Established branching hierarchy: `main`, `develop`, `module-00-foundation`, `module-01-api-gateway`.
+- [x] Verified `.gitignore` excludes `node_modules`, `.env`, `dist`, local database volumes, and build artifacts.
+- [x] Clean commit created for Module 0 foundation on `module-00-foundation` branch.
+- [x] Active development conducted on `module-01-api-gateway`.
 
-### 2.2. Frontend Foundation (`apps/web`)
-- [x] Initialized React 18 with Vite 6.
-- [x] Pure JavaScript ES Modules configured.
-- [x] React Router (`react-router-dom` v6) configured with modular layout and route routing.
-- [x] Tailwind CSS configured with utility classes and custom theme palette.
-- [x] Modular directory hierarchy established (`components/`, `layouts/`, `routes/`, `features/`, `hooks/`, `services/`).
-- [x] Simple, professional welcome screen displaying "Vyapaar NextGEN" and live API Gateway status indicator.
-- [x] Frontend builds cleanly with zero errors.
+### 2.2. API Gateway Implementation (`apps/api/gateway`)
+- [x] Express application with native ES modules.
+- [x] Zod environment validation at startup with fail-fast behavior.
+- [x] Helmet security headers (CSP, HSTS, no-sniff, frameguard).
+- [x] Strict CORS allowlist with preflight handling and 403 Forbidden enforcement.
+- [x] Pino structured logging with strict credential redaction (`authorization`, `cookie`, `password`, `token`).
+- [x] Request correlation ID extraction/generation (`x-correlation-id`).
+- [x] Global sliding-window rate limiting (`express-rate-limit`) returning standardized `429 Too Many Requests`.
+- [x] Safe JSON body parsing with payload size limit (`1MB`) and syntax error handling (`400 Bad Request`).
+- [x] `GET /health`: Liveness probe returning status, uptime, memory, version, and node version.
+- [x] `GET /ready`: Readiness probe validating process runtime, memory thresholds, and configuration.
+- [x] `GET /api/v1`: API directory and active services count.
+- [x] `GET /api/v1/docs/`: Interactive Swagger UI explorer and raw OpenAPI spec at `/api/v1/docs/openapi.json`.
+- [x] Service routing abstraction (`src/services/service-proxy.js`) with header sanitization (`x-organization-id` stripping) and configurable timeouts.
+- [x] Graceful shutdown handling (`SIGTERM`, `SIGINT`) closing server cleanly.
 
-### 2.3. Backend Foundation (`apps/api/gateway`)
-- [x] Initialized Express 4 on Node.js 24 with native ES Modules (`"type": "module"`).
-- [x] Configured CORS, Helmet HTTP headers, environment variables, and JSON body parsing.
-- [x] Implemented `GET /health` with system uptime, memory usage, node version, and timestamp.
-- [x] Implemented structured operational error handling with correlation IDs.
-- [x] Made port configurable via `process.env.PORT`, defaulting to `4000`.
-
-### 2.4. Shared Library (`packages/shared`)
-- [x] Standard error response utilities (`AppError`, `BadRequestError`, `NotFoundError`, `formatErrorResponse`).
-- [x] Structured JSON logger with configurable log levels, correlation IDs, and timestamps.
-- [x] CloudEvents v1.0 event envelope contracts (`createEventEnvelope`, `validateEventEnvelope`).
-- [x] Common validation primitives using Zod (UUID, Email, Indian GSTIN, Indian PAN, Pagination, Phone).
-- [x] Zero domain database models included.
-
-### 2.5. Docker Infrastructure
-- [x] `docker-compose.yml` configured with compatible maintained images (`postgres:16-alpine`, `redis:7-alpine`, `rabbitmq:3.13-management-alpine`).
-- [x] Persistent volumes declared for all three data stores (`postgres_data`, `redis_data`, `rabbitmq_data`).
-- [x] Automated health checks configured for all three services (`pg_isready`, `redis-cli ping`, `rabbitmq-diagnostics ping`).
-- [x] Credentials configured from environment variables.
-- [x] Port bindings restricted to `127.0.0.1` on localhost.
-- [x] Sensible resource limits configured for development stability.
-
-### 2.6. Root Scripts
-- [x] `npm run dev:web`
-- [x] `npm run dev:gateway`
-- [x] `npm run lint`
-- [x] `npm run test`
-- [x] `npm run build`
-- [x] `npm run infra:up`
-- [x] `npm run infra:down`
-
-### 2.7. Architecture Documentation
-- [x] `docs/architecture.md`
-- [x] `docs/service-responsibilities.md`
-- [x] `docs/service-communication.md`
-- [x] `docs/database-design.md`
-- [x] `docs/api-documentation.md`
-- [x] `docs/event-catalog.md`
-- [x] `docs/security.md`
-- [x] `docs/testing.md`
-- [x] `docs/deployment.md`
-- [x] `docs/implementation-status.md`
-
+### 2.3. Quality & Verification
+- [x] Monorepo automated test suite passing (30 tests across workspaces, 0 failures).
+- [x] Static code analysis clean (ESLint 9 passing with 0 errors and 0 warnings).
+- [x] Frontend builds cleanly (`vite build` in `apps/web`).
+- [x] Docker infrastructure containers running and healthy (PostgreSQL, Redis, RabbitMQ).

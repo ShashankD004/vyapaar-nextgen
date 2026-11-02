@@ -1,14 +1,19 @@
 import js from '@eslint/js';
 
 export default [
-  js.configs.recommended,
+  // Standalone global ignores object in ESLint 9
   {
     ignores: [
       '**/dist/**',
+      'dist/**',
       '**/node_modules/**',
+      'node_modules/**',
       '**/coverage/**',
       '**/.docker-data/**'
-    ],
+    ]
+  },
+  js.configs.recommended,
+  {
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',
@@ -27,7 +32,10 @@ export default [
         window: 'readonly',
         document: 'readonly',
         fetch: 'readonly',
-        Buffer: 'readonly'
+        Buffer: 'readonly',
+        URL: 'readonly',
+        AbortController: 'readonly',
+        AbortSignal: 'readonly'
       }
     },
     rules: {
@@ -35,4 +43,3 @@ export default [
     }
   }
 ];
-

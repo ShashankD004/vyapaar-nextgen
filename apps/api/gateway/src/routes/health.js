@@ -1,19 +1,22 @@
 import { Router } from 'express';
 import { config } from '../config/index.js';
+import { checkGatewayReadiness } from '../utils/readiness.js';
 
 export const healthRouter = Router();
 
+/**
+ * GET /health
+ * Liveness probe: returns basic service operational info.
+ */
 healthRouter.get('/health', (req, res) => {
   const memory = process.memoryUsage();
-  const uptimeSeconds = Math.floor(process.uptime());
 
   res.status(200).json({
     status: 'ok',
     service: config.serviceName,
     version: config.version,
-    environment: config.env,
     timestamp: new Date().toISOString(),
-    uptimeSeconds,
+    uptimeSeconds: Math.floor(process.uptime()),
     nodeVersion: process.version,
     memory: {
       heapUsedMb: Math.round((memory.heapUsed / 1024 / 1024) * 100) / 100,
@@ -23,3 +26,12 @@ healthRouter.get('/health', (req, res) => {
   });
 });
 
+/**
+ * GET /ready
+ * Readiness probe: verifies gateway runtime health and dependency state.
+ */
+healthRouter.get('/ready', async (req, res) => {
+  const readiness = await checkGatewayReadiness();
+  const statusCode = readiness.ready ? 200 : 503;
+  res.status(statusCode).json(readiness);
+});
