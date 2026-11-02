@@ -6,14 +6,26 @@ In Vyapaar NextGEN, inter-service communication follows a hybrid architectural p
 1. **Synchronous Communication (Request / Response)**: Employed for client-to-gateway ingress, real-time read queries, authentication checks, and transactional calculations requiring immediate feedback.
 2. **Asynchronous Communication (Event-Driven Messaging)**: Employed for state changes, side-effects, multi-service workflows (Saga pattern), ledger postings, document rendering, and notification dispatching.
 
-> **Module 0 Scope Note:**
-> In Module 0, the event contracts (`@vyapaar/shared`), API Gateway, and RabbitMQ message broker container are fully configured. Domain event producers and consumers will be implemented alongside their respective microservices in subsequent modules.
+---
+
+## 2. API Gateway Communication & Routing Layer (Module 1)
+
+### 2.1. Request Ingress & Sanitization
+All client traffic terminates at the Express API Gateway. Before any request is routed upstream to internal microservices, the gateway applies strict security and sanitization policies:
+- **Header Sanitization**: Explicitly drops untrusted client-supplied headers such as `x-organization-id` or `x-tenant-id` to eliminate tenant spoofing risks.
+- **Allowed Downstream Headers**: Only whitelisted headers (`authorization`, `content-type`, `accept`, `x-correlation-id`) are forwarded.
+- **Upstream Timeouts**: Internal service calls are bound to configurable timeouts via `AbortController` (e.g., 5s for catalog, 10s for payments, 30s for imports).
+- **Circuit Protection**: When an upstream service is unresponsive or times out, the gateway returns a standardized `502 Bad Gateway` or `504 Gateway Timeout` without hanging client sockets.
+
+### 2.2. Distributed Tracing (`x-correlation-id`)
+- Every HTTP request entering through the API Gateway is tagged with a unique `x-correlation-id` header (preserving valid incoming UUIDs or generating a UUID v4).
+- Downstream HTTP requests and asynchronous RabbitMQ event envelopes propagate this correlation ID, ensuring end-to-end distributed traceability across logs, metrics, and dead-letter queues.
 
 ---
 
-## 2. Asynchronous Messaging Architecture (RabbitMQ)
+## 3. Asynchronous Messaging Architecture (RabbitMQ)
 
-### 2.1. Exchange Topology
+### 3.1. Exchange Topology
 
 The messaging infrastructure uses a central **Topic Exchange** to provide flexible routing across domain boundaries:
 
@@ -38,11 +50,11 @@ Producer Service
 - **Durable**: `true`
 - **Routing Key Pattern**: `<domain>.<entity>.<action>` (e.g., `invoice.tax-invoice.issued`)
 
-### 2.2. Dead Letter Queue (DLQ) & Resilience Policy
+### 3.2. Dead Letter Queue (DLQ) & Resilience Policy
 - Every worker queue is bound with a Dead Letter Exchange (`vyapaar.dlx`).
 - When message processing fails after 3 retry attempts with exponential backoff (1s, 5s, 25s), the message is automatically routed to `vyapaar.dead-letter-queue` for operator inspection and replay.
 
-### 2.3. Event Envelope Structure (CloudEvents v1.0)
+### 3.3. Event Envelope Structure (CloudEvents v1.0)
 All asynchronous messages must conform to the standard event envelope implemented in `@vyapaar/shared`:
 
 ```json
@@ -67,36 +79,3 @@ All asynchronous messages must conform to the standard event envelope implemente
   }
 }
 ```
-
----
-
-## 3. Synchronous REST & Distributed Tracing
-
-### 3.1. Correlation ID Propagation
-Every HTTP request entering through the API Gateway is tagged with a unique `x-correlation-id` header:
-- If provided by the client, it is preserved and validated.
-- If omitted, the gateway generates a UUID v4.
-- All downstream HTTP calls and asynchronous RabbitMQ event envelopes propagate this correlation ID, ensuring end-to-end distributed traceability across logs and metrics.
-
-### 3.2. Error Contract
-Synchronous errors returned by the gateway and all future microservices follow the structured format defined in `@vyapaar/shared`:
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "BAD_REQUEST",
-    "message": "Invalid GSTIN format",
-    "statusCode": 400,
-    "details": [
-      {
-        "path": "gstin",
-        "message": "Invalid Indian GSTIN format"
-      }
-    ],
-    "timestamp": "2026-11-02T16:00:00.000Z",
-    "correlationId": "corr-8f43-41bb-92ac-7928d3ef04f2"
-  }
-}
-```
-
