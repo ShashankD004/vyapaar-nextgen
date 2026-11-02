@@ -1,55 +1,68 @@
 import express from 'express';
 import helmet from 'helmet';
-import cors from 'cors';
-import { config } from './config/index.js';
+import { correlationIdMiddleware } from './middleware/correlation-id.js';
 import { requestLogger } from './middleware/request-logger.js';
+import { configureCors } from './middleware/cors.js';
+import { globalRateLimiter } from './middleware/rate-limiter.js';
+import { safeJsonParser } from './middleware/json-parser.js';
 import { notFoundHandler } from './middleware/not-found.js';
 import { errorHandler } from './middleware/error-handler.js';
-import { healthRouter } from './routes/health.js';
+import { rootRouter } from './routes/index.js';
+import { config } from './config/index.js';
 
-export function createApp() {
+/**
+ * Creates and configures the Express application for the API Gateway.
+ * @param {object} [options={}]
+ * @param {boolean} [options.enableRateLimiting=true]
+ * @returns {import('express').Express}
+ */
+export function createApp(options = {}) {
+  const { enableRateLimiting = true } = options;
   const app = express();
 
-  // Security headers via Helmet
-  app.use(helmet());
+  // 1. Trust proxy if running behind load balancers/reverse proxies
+  app.set('trust proxy', 1);
 
-  // CORS configuration
+  // 2. Security headers via Helmet (configured to allow Swagger UI inline styles/scripts)
   app.use(
-    cors({
-      origin: config.corsOrigin === '*' ? '*' : [config.corsOrigin, 'http://localhost:5173', 'http://127.0.0.1:5173'],
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'x-correlation-id'],
-      credentials: true
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", "'unsafe-inline'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          imgSrc: ["'self'", 'data:', 'https:']
+        }
+      }
     })
   );
 
-  // Body parser for JSON with sensible payload size limit
-  app.use(express.json({ limit: '1mb' }));
-  app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+  // 3. CORS configuration with allowlist
+  app.use(configureCors());
 
-  // Correlation ID and request logging
+  // 4. Request correlation ID injection
+  app.use(correlationIdMiddleware);
+
+  // 5. Structured HTTP request logging (Pino)
   app.use(requestLogger);
 
-  // Root welcoming route
-  app.get('/', (req, res) => {
-    res.json({
-      name: 'Vyapaar NextGEN API Gateway',
-      version: config.version,
-      status: 'operational',
-      documentation: '/docs',
-      health: '/health'
-    });
-  });
+  // 6. Global rate limiting
+  if (enableRateLimiting) {
+    app.use(globalRateLimiter);
+  }
 
-  // Health endpoint
-  app.use('/', healthRouter);
+  // 7. Safe JSON parsing with size limits and syntax error handler
+  app.use(safeJsonParser);
+  app.use(express.urlencoded({ extended: true, limit: config.bodyLimit }));
 
-  // 404 handler for unmatched routes
+  // 8. Gateway routes
+  app.use('/', rootRouter);
+
+  // 9. 404 Not Found handler
   app.use(notFoundHandler);
 
-  // Structured operational error handler
+  // 10. Centralized error handling
   app.use(errorHandler);
 
   return app;
 }
-
