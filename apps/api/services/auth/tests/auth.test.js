@@ -461,7 +461,7 @@ describe('Auth Service — Comprehensive Security & Workflow Test Suite', () => 
   describe('6. Logout & Session Revocation', () => {
     let tokenToRevoke;
     let authHeader;
-    let userId;
+    let _userId;
 
     beforeEach(async () => {
       await request(app)
@@ -482,7 +482,7 @@ describe('Auth Service — Comprehensive Security & Workflow Test Suite', () => 
 
       tokenToRevoke = loginRes.body.data.refreshToken;
       authHeader = `Bearer ${loginRes.body.data.accessToken}`;
-      userId = loginRes.body.data.user.id;
+      _userId = loginRes.body.data.user.id;
     });
 
     it('POST /api/v1/auth/logout revokes current session', async () => {

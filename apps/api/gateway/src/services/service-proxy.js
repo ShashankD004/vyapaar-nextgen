@@ -1,4 +1,4 @@
-import { AppError } from '@vyapaar/shared';
+import { GatewayTimeoutError, ServiceUnavailableError } from '@vyapaar/shared';
 import { logger } from '../middleware/request-logger.js';
 
 // Allowed headers to forward downstream to microservices
@@ -6,7 +6,8 @@ const ALLOWED_FORWARD_HEADERS = new Set([
   'accept',
   'content-type',
   'authorization',
-  'x-correlation-id'
+  'x-correlation-id',
+  'user-agent'
 ]);
 
 /**
@@ -42,7 +43,8 @@ export function sanitizeForwardHeaders(req) {
  */
 export function createServiceProxy(serviceConfig) {
   return async function proxyHandler(req, res, next) {
-    const targetUrl = new URL(req.url, serviceConfig.url).toString();
+    const forwardPath = req.originalUrl || req.url;
+    const targetUrl = new URL(forwardPath, serviceConfig.url).toString();
     const headers = sanitizeForwardHeaders(req);
 
     const controller = new AbortController();
@@ -55,7 +57,7 @@ export function createServiceProxy(serviceConfig) {
         signal: controller.signal
       };
 
-      if (['POST', 'PUT', 'PATCH'].includes(req.method) && req.body) {
+      if (['POST', 'PUT', 'PATCH'].includes(req.method) && req.body && Object.keys(req.body).length > 0) {
         fetchOptions.body = JSON.stringify(req.body);
       }
 
@@ -81,7 +83,7 @@ export function createServiceProxy(serviceConfig) {
           targetUrl
         }, `Upstream request timed out after ${serviceConfig.timeoutMs}ms`);
 
-        return next(new AppError(`Gateway timeout: Upstream service '${serviceConfig.name}' did not respond in time`, 504, 'GATEWAY_TIMEOUT'));
+        return next(new GatewayTimeoutError(`Gateway timeout: Upstream service '${serviceConfig.name}' did not respond in time`));
       }
 
       logger.error({
@@ -91,7 +93,7 @@ export function createServiceProxy(serviceConfig) {
         error: err.message
       }, `Upstream connection failed`);
 
-      return next(new AppError(`Bad gateway: Failed to reach upstream service '${serviceConfig.name}'`, 502, 'BAD_GATEWAY'));
+      return next(new ServiceUnavailableError(`Service unavailable: Upstream service '${serviceConfig.name}' is currently unreachable`));
     }
   };
 }

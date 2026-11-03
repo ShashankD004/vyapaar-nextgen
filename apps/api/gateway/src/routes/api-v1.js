@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { SERVICE_REGISTRY } from '../config/services.js';
+import { createServiceProxy } from '../services/service-proxy.js';
 
 export const apiV1Router = Router();
 
@@ -24,6 +25,11 @@ apiV1Router.get('/', (req, res) => {
     correlationId: req.correlationId,
     activeServicesCount: activeServices.length,
     services: activeServices,
-    note: 'Module 1: API Gateway active. Business microservices will be registered sequentially in subsequent modules.'
+    note: 'Module 2: API Gateway active with Auth Service registered.'
   });
 });
+
+// Forward /api/v1/auth/* requests to Auth Microservice
+if (SERVICE_REGISTRY.auth.enabled) {
+  apiV1Router.use('/auth', createServiceProxy(SERVICE_REGISTRY.auth));
+}

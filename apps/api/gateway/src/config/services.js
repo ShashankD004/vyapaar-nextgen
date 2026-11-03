@@ -1,7 +1,7 @@
 /**
  * Internal Microservices Registry Configuration
- * Defines target internal URLs, timeouts, and readiness endpoints for future microservice routing.
- * In Module 1, no upstream services are marked as active/registered.
+ * Defines target internal URLs, timeouts, and readiness endpoints for microservice routing.
+ * In Module 2, Auth Service is active.
  */
 
 export const SERVICE_REGISTRY = Object.freeze({
@@ -11,7 +11,7 @@ export const SERVICE_REGISTRY = Object.freeze({
     timeoutMs: parseInt(process.env.AUTH_TIMEOUT_MS || '5000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/auth',
-    enabled: false
+    enabled: true
   },
   organizations: {
     name: 'organization-service',
