@@ -32,7 +32,7 @@ export async function checkDatabaseConnection() {
   try {
     await sequelize.authenticate();
     return true;
-  } catch (err) {
+  } catch {
     return false;
   }
 }

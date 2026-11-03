@@ -35,7 +35,8 @@ export default [
         Buffer: 'readonly',
         URL: 'readonly',
         AbortController: 'readonly',
-        AbortSignal: 'readonly'
+        AbortSignal: 'readonly',
+        module: 'readonly'
       }
     },
     rules: {
