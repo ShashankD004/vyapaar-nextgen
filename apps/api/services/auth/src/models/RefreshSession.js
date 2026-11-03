@@ -91,3 +91,4 @@ RefreshSession.init(
 // Define Association
 User.hasMany(RefreshSession, { foreignKey: 'user_id', as: 'refreshSessions' });
 RefreshSession.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+

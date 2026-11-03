@@ -67,3 +67,4 @@ EmailVerificationToken.init(
 // Define Association
 User.hasMany(EmailVerificationToken, { foreignKey: 'user_id', as: 'emailVerificationTokens' });
 EmailVerificationToken.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+

@@ -67,3 +67,4 @@ PasswordResetToken.init(
 // Define Association
 User.hasMany(PasswordResetToken, { foreignKey: 'user_id', as: 'passwordResetTokens' });
 PasswordResetToken.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+

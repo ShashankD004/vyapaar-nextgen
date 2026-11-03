@@ -5,9 +5,10 @@ import { z } from 'zod';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootEnvPath = path.resolve(__dirname, '../../../../../.env');
+const rootEnvPath = path.resolve(__dirname, '../../../../../../.env');
 
 dotenv.config({ path: rootEnvPath });
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 dotenv.config();
 
 const envSchema = z.object({
@@ -52,7 +53,7 @@ const resolvedDatabaseUrl =
   env.DATABASE_URL ||
   (env.NODE_ENV === 'test'
     ? 'sqlite::memory:'
-    : `postgresql://${process.env.POSTGRES_USER || 'vyapaar'}:${process.env.POSTGRES_PASSWORD || 'vyapaar_secure_dev_pass_2026'}@127.0.0.1:${process.env.POSTGRES_PORT || '5432'}/${process.env.POSTGRES_DB || 'vyapaar_nextgen'}`);
+    : `postgresql://${process.env.POSTGRES_USER || 'vyapaar'}:${process.env.POSTGRES_PASSWORD || 'vyapaar_secure_dev_pass_2026'}@127.0.0.1:${process.env.POSTGRES_PORT || '5433'}/${process.env.POSTGRES_DB || 'vyapaar_nextgen'}`);
 
 export const config = Object.freeze({
   env: env.NODE_ENV,
@@ -82,3 +83,4 @@ export const config = Object.freeze({
   serviceName: 'auth-service',
   version: '0.1.0'
 });
+

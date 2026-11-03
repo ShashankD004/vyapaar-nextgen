@@ -26,3 +26,4 @@ authRouter.post('/reset-password', strictAuthRateLimiter, validateBody(resetPass
 // Protected Authentication Endpoints
 authRouter.get('/me', authenticate, authController.getMe);
 authRouter.post('/logout-all', authenticate, authController.logoutAll);
+
