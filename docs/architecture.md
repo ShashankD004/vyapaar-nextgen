@@ -6,10 +6,10 @@ Vyapaar NextGEN is an enterprise-grade, distributed, event-driven commerce and E
 
 The platform is designed around a decoupled, domain-driven microservices architecture consisting of **23 targeted services**, backed by a resilient messaging bus and scalable data layer.
 
-> **Implementation Scope Notice (Module 1):**
+> **Implementation Scope Notice (Module 2):**
 > - **Module 0**: Monorepo foundation, shared contracts library (`@vyapaar/shared`), React frontend shell, and baseline containerized infrastructure (PostgreSQL, Redis, RabbitMQ) were established.
-> - **Module 1 (Current)**: The **API Gateway** has been implemented with Helmet, CORS allowlists, Pino structured logging, sliding-window rate limiting, Swagger UI (`/api/v1/docs`), readiness checks (`/ready`), and a service proxy routing abstraction. Git version control and branching strategies (`main`, `develop`, `module-00-foundation`, `module-01-api-gateway`) are established.
-> - **Business microservices** (Auth, Organizations, Customers, Invoices, Payments, etc.) will be introduced in subsequent modules upon explicit approval.
+> - **Module 1**: The **API Gateway** was implemented with Helmet, CORS allowlists, Pino structured logging, sliding-window rate limiting, Swagger UI (`/api/v1/docs`), readiness checks (`/ready`), and a service proxy routing abstraction.
+> - **Module 2 (Current)**: The **Authentication Microservice (`auth-service`)** is implemented inside `apps/api/services/auth/` on port `4001`. It handles user registration, email verification, login, refresh token rotation with token family reuse detection, session revocation, password reset, and profile inquiry. The API Gateway forwards `/api/v1/auth/*` requests downstream with header sanitization and correlation ID propagation.
 
 ---
 
@@ -24,6 +24,7 @@ The platform is designed around a decoupled, domain-driven microservices archite
                                                  v
                                   +-----------------------------+
                                   |     API Gateway (Express)   |
+                                  |  Port: 4000                 |
                                   |  - Helmet security headers  |
                                   |  - CORS allowlist filtering |
                                   |  - Sliding-window rate limit|
@@ -31,23 +32,30 @@ The platform is designed around a decoupled, domain-driven microservices archite
                                   |  - Correlation ID injection |
                                   |  - /health & /ready probes  |
                                   |  - OpenAPI 3.0 / Swagger UI |
-                                  |  - Service routing proxy    |
+                                  |  - Route Proxy: /api/v1/auth|
                                   +--------------+--------------+
                                                  |
-         +---------------------------------------+---------------------------------------+
-         |                                       |                                       |
-         v                                       v                                       v
-  [Synchronous REST/gRPC]              [Message Broker: AMQP]                [Fast Cache & Sessions]
-         |                                       |                                       |
-+--------+-------+                      +--------+-------+                      +--------+-------+
-| Microservices  | <==================> |  RabbitMQ 3.13 | <==================> |    Redis 7     |
-| (23 Planned)   |    Domain Events     | (Topic Exch.)  |   Distributed Cache  | (Cluster/Node) |
-+--------+-------+                      +----------------+                      +----------------+
-         |
-         v
-+----------------+
-|  PostgreSQL 16 | (Database-Per-Service or Isolated Schemas)
-+----------------+
+                                                 | Internal HTTP (Port 4001)
+                                                 v
+                                  +-----------------------------+
+                                  | Auth Microservice (`auth`)  |
+                                  |  Port: 4001                 |
+                                  |  - JWT & Refresh Rotation   |
+                                  |  - Token Family Reuse Det.  |
+                                  |  - Session Management       |
+                                  |  - Password Reset & Verify  |
+                                  |  - Sequelize ORM + Migr.    |
+                                  +--------------+--------------+
+                                                 |
+          +--------------------------------------+---------------------------------------+
+          |                                      |                                       |
+          v                                      v                                       v
+   [Relational Storage]                [Message Broker: AMQP]                [Fast Cache & Sessions]
+          |                                      |                                       |
++---------+-------+                     +--------+-------+                      +--------+-------+
+|  PostgreSQL 17  |                     |  RabbitMQ 3.13 |                      |    Redis 7     |
+| (auth_* tables) |                     | (Topic Exch.)  |                      | (Cluster/Node) |
++-----------------+                     +----------------+                      +----------------+
 ```
 
 ---
@@ -58,8 +66,8 @@ The architecture decomposes enterprise capabilities into 23 specialized microser
 
 ### 3.1. Core Identity & Governance
 1. **API Gateway (`gateway`)** &mdash; Central edge router, SSL termination, request throttling, and correlation propagation. *(Implemented in Module 1)*
-2. **Auth Service (`auth-service`)** &mdash; Multi-factor authentication, OAuth2/OIDC, JWT issuance and revocation. *(Planned Module 2)*
-3. **Organization Service (`org-service`)** &mdash; Multi-tenancy, branches, fiscal calendars, and role-based permissions (RBAC). *(Planned Module 2)*
+2. **Auth Service (`auth-service`)** &mdash; Multi-factor authentication, OAuth2/OIDC, JWT issuance and revocation. *(Implemented in Module 2)*
+3. **Organization Service (`org-service`)** &mdash; Multi-tenancy, branches, fiscal calendars, and role-based permissions (RBAC). *(Planned Module 3)*
 4. **Audit & Compliance Service (`audit-service`)** &mdash; Immutable audit trails, change logs, and regulatory compliance records.
 
 ### 3.2. Commercial Operations
@@ -93,16 +101,16 @@ The architecture decomposes enterprise capabilities into 23 specialized microser
 
 ---
 
-## 4. Current State: Module 1 Foundation
+## 4. Current State: Module 2 Completion
 
 | Component | Status | Technology | Responsibility |
 | :--- | :--- | :--- | :--- |
 | **Monorepo** | Active | npm Workspaces | Project workspace isolation (`apps/*`, `packages/*`) |
-| **API Gateway** | Active | Express 4, Node.js 24 | Central entry point, Helmet, CORS, Rate limiting, Pino logging, Swagger UI, `/health`, `/ready` |
+| **API Gateway** | Active | Express 4, Node.js 24 | Central entry point, Helmet, CORS, Rate limiting, Pino logging, Swagger UI, `/health`, `/ready`, Service proxy |
+| **Auth Microservice** | Active | Express 4, Sequelize, Node 24 | Identity, registration, login, refresh rotation, reuse detection, session revocation, password reset |
 | **Web Frontend** | Active | React 18, Vite 6, Tailwind CSS | Modular UI shell with welcome dashboard |
 | **Shared Library** | Active | `@vyapaar/shared` (ESM) | Standard AppErrors, structured logger, CloudEvents envelopes, Zod validation |
-| **PostgreSQL** | Running | PostgreSQL 16 Alpine | Relational storage layer with health check (`127.0.0.1:5433` -> `5432`) |
+| **PostgreSQL** | Running | PostgreSQL 16/17 | Relational storage layer with health check (`127.0.0.1:5433` -> `5432`) |
 | **Redis** | Running | Redis 7 Alpine | In-memory cache & pub/sub with health check (`127.0.0.1:6379`) |
 | **RabbitMQ** | Running | RabbitMQ 3.13 Management | Event broker with health check (`127.0.0.1:5672`, UI `15672`) |
-| **Git Version Control**| Active | Git | Branches `main`, `develop`, `module-00-foundation`, `module-01-api-gateway` |
-| **23 Microservices**| Planned | Node.js / TypeScript / Go | To be introduced sequentially upon approval |
+| **Git Version Control**| Active | Git | Branches `main`, `develop`, `module-00-foundation`, `module-01-api-gateway`, `module-02-auth` |

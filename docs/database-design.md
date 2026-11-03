@@ -4,8 +4,9 @@
 
 Vyapaar NextGEN follows the **Database-per-Service** architectural pattern to ensure loose coupling, independent scalability, and strict bounded context encapsulation across microservices.
 
-> **Module 0 Scope Note:**
-> In Module 0, the containerized PostgreSQL 16 and Redis 7 infrastructure is initialized with persistent volumes, access credentials, and automated health checks. **No business domain tables or database models are created in Module 0**, strictly maintaining the separation of infrastructure foundation from domain implementation.
+> **Module 2 Status Note:**
+> In Module 2, the **Authentication Microservice (`auth-service`)** relational persistence has been implemented using **Sequelize ORM** with automated migrations (`apps/api/services/auth/migrations/`).
+> Four core tables (`auth_users`, `auth_refresh_sessions`, `auth_password_reset_tokens`, and `auth_email_verification_tokens`) have been designed, indexed, and verified.
 
 ---
 
@@ -15,10 +16,10 @@ Vyapaar NextGEN follows the **Database-per-Service** architectural pattern to en
 +---------------------------------------------------------------------------------+
 |                                 Storage Tier                                    |
 +------------------------------------+--------------------------------------------+
-|        PostgreSQL 16 Engine        |                Redis 7 In-Memory            |
+|        PostgreSQL 17 Engine        |                Redis 7 In-Memory            |
 |       (ACID / Relational / RLS)    |          (Cache / Sessions / Fast Locks)   |
 +------------------------------------+--------------------------------------------+
-| • Host: 127.0.0.1:5432             | • Host: 127.0.0.1:6379                     |
+| • Host: 127.0.0.1:5433 -> 5432     | • Host: 127.0.0.1:6379                     |
 | • Volume: vyapaar_postgres_data    | • Volume: vyapaar_redis_data               |
 | • Health: pg_isready               | • Health: redis-cli ping                   |
 +------------------------------------+--------------------------------------------+
@@ -26,48 +27,103 @@ Vyapaar NextGEN follows the **Database-per-Service** architectural pattern to en
 
 ---
 
-## 3. Relational Schema Isolation Strategy (PostgreSQL 16)
+## 3. Implemented Database Schema: Auth Microservice (`auth_*`)
 
-For operational efficiency in development and modular isolation in production, services will utilize logical schema boundaries within the PostgreSQL instance:
+### 3.1. `auth_users`
+Stores user identity, credential hashes, and account lifecycle state.
 
-| Schema Name | Target Service | Key Tables Planned for Future Modules |
+| Column | Type | Nullable | Default | Description |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key |
+| `first_name` | `VARCHAR(100)` | No | - | User first name |
+| `last_name` | `VARCHAR(100)` | No | - | User last name |
+| `email` | `VARCHAR(255)` | No | - | Unique case-insensitive user email |
+| `password_hash` | `VARCHAR(255)` | No | - | bcrypt hash (12 salt rounds) |
+| `phone_number` | `VARCHAR(20)` | Yes | `NULL` | Optional phone number |
+| `status` | `VARCHAR(20)` | No | `'pending_verification'` | Enum: `pending_verification`, `active`, `suspended`, `locked` |
+| `is_email_verified` | `BOOLEAN` | No | `false` | Whether email is confirmed |
+| `email_verified_at`| `TIMESTAMPTZ` | Yes | `NULL` | Verification timestamp |
+| `last_login_at` | `TIMESTAMPTZ` | Yes | `NULL` | Most recent login timestamp |
+| `created_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit creation time |
+| `updated_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit update time |
+
+**Indexes**:
+- `auth_users_email_unique`: `UNIQUE (email)`
+- `auth_users_status_idx`: `(status)`
+
+---
+
+### 3.2. `auth_refresh_sessions`
+Tracks active device refresh tokens, rotation chains, and token family trees for reuse detection.
+
+| Column | Type | Nullable | Default | Description |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key |
+| `user_id` | `UUID` | No | - | FK &rarr; `auth_users(id)` ON DELETE CASCADE |
+| `token_hash` | `VARCHAR(64)` | No | - | SHA-256 hash of opaque refresh token (Unique) |
+| `token_family_id` | `UUID` | No | - | Family ID for tracking rotated token lineage |
+| `ip_address` | `VARCHAR(45)` | Yes | `NULL` | Client IP address |
+| `user_agent` | `TEXT` | Yes | `NULL` | Client User-Agent string |
+| `expires_at` | `TIMESTAMPTZ` | No | - | Refresh token TTL (7 days) |
+| `revoked_at` | `TIMESTAMPTZ` | Yes | `NULL` | Revocation timestamp if consumed or revoked |
+| `replaced_by_session_id` | `UUID` | Yes | `NULL` | Forward pointer to the successor session |
+| `created_at` | `TIMESTAMPTZ` | No | `NOW()` | Session issuance time |
+| `updated_at` | `TIMESTAMPTZ` | No | `NOW()` | Session update time |
+
+**Indexes**:
+- `auth_refresh_sessions_token_hash_unique`: `UNIQUE (token_hash)`
+- `auth_refresh_sessions_family_idx`: `(token_family_id)`
+- `auth_refresh_sessions_user_idx`: `(user_id)`
+
+---
+
+### 3.3. `auth_password_reset_tokens`
+Stores single-use high-entropy tokens for password recovery.
+
+| Column | Type | Nullable | Default | Description |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key |
+| `user_id` | `UUID` | No | - | FK &rarr; `auth_users(id)` ON DELETE CASCADE |
+| `token_hash` | `VARCHAR(64)` | No | - | SHA-256 hash of raw reset token (Unique) |
+| `expires_at` | `TIMESTAMPTZ` | No | - | Expiration timestamp (15 minutes) |
+| `used_at` | `TIMESTAMPTZ` | Yes | `NULL` | Timestamp when consumed |
+| `created_at` | `TIMESTAMPTZ` | No | `NOW()` | Token generation timestamp |
+
+**Indexes**:
+- `auth_password_reset_tokens_token_hash_unique`: `UNIQUE (token_hash)`
+- `auth_password_reset_tokens_user_idx`: `(user_id)`
+
+---
+
+### 3.4. `auth_email_verification_tokens`
+Stores single-use verification tokens for initial onboarding.
+
+| Column | Type | Nullable | Default | Description |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key |
+| `user_id` | `UUID` | No | - | FK &rarr; `auth_users(id)` ON DELETE CASCADE |
+| `token_hash` | `VARCHAR(64)` | No | - | SHA-256 hash of raw verification token (Unique) |
+| `expires_at` | `TIMESTAMPTZ` | No | - | Expiration timestamp (24 hours) |
+| `used_at` | `TIMESTAMPTZ` | Yes | `NULL` | Timestamp when consumed |
+| `created_at` | `TIMESTAMPTZ` | No | `NOW()` | Token generation timestamp |
+
+**Indexes**:
+- `auth_email_verification_tokens_token_hash_unique`: `UNIQUE (token_hash)`
+- `auth_email_verification_tokens_user_idx`: `(user_id)`
+
+---
+
+## 4. Planned Schemas for Subsequent Modules
+
+| Schema Name | Target Service | Key Tables Planned |
 | :--- | :--- | :--- |
-| `auth_schema` | Auth Service | `users`, `credentials`, `refresh_tokens`, `mfa_factors` |
-| `org_schema` | Organization Service | `organizations`, `branches`, `memberships`, `roles` |
-| `customer_schema` | Customer Service | `customers`, `contacts`, `credit_profiles`, `addresses` |
-| `vendor_schema` | Vendor Service | `vendors`, `payment_terms`, `bank_accounts` |
-| `catalog_schema` | Catalog Service | `products`, `variants`, `price_lists`, `hsn_codes` |
-| `inventory_schema` | Inventory Service | `warehouses`, `stock_ledger`, `batches`, `reservations` |
-| `order_schema` | Order Service | `sales_orders`, `purchase_orders`, `order_items` |
-| `invoice_schema` | Invoicing Service | `invoices`, `invoice_lines`, `credit_debit_notes`, `e_way_bills` |
-| `payment_schema` | Payment Service | `transactions`, `settlements`, `refunds`, `payment_links` |
-| `accounting_schema`| Accounting Service | `chart_of_accounts`, `journal_entries`, `ledger_lines` |
-| `tax_schema` | Tax Service | `gst_rates`, `tax_rules`, `gstr_filings` |
-
----
-
-## 4. Multi-Tenancy Architecture
-
-Vyapaar NextGEN is built as a multi-tenant platform serving multiple enterprises:
-
-1. **Tenant Identification**: Every request passing through the API Gateway validates the tenant identity (`tenant_id`), injected into the execution context.
-2. **Row-Level Security (RLS)**: PostgreSQL Row-Level Security policies will ensure queries are automatically restricted by tenant ID:
-   ```sql
-   -- Example future policy template (Module 1+)
-   CREATE POLICY tenant_isolation_policy ON target_table
-     USING (tenant_id = current_setting('app.current_tenant_id')::uuid);
-   ```
-3. **Data Protection**: Tenant encryption keys (where applicable) and strict logical isolation ensure complete enterprise privacy.
-
----
-
-## 5. In-Memory Caching & Distributed Coordination (Redis 7)
-
-Redis 7 is configured with Append-Only File (`AOF`) persistence and password authentication:
-
-- **Key Namespacing Pattern**: `vyapaar:<tenantId>:<service>:<entity>:<id>`
-  - Example: `vyapaar:org-101:catalog:product:sku-9921`
-- **Session & Token Caching**: Blacklisted JWT IDs (`jti`), active sessions, and refresh token validation.
-- **Rate Limiting**: Sliding window token bucket counters enforced at the API Gateway level.
-- **Distributed Locks**: Redlock algorithms for operations requiring mutual exclusion across service replicas (e.g., invoice number sequence allocation, inventory stock deduction).
-
+| `org_schema` | Organization Service (Module 3) | `organizations`, `branches`, `memberships`, `roles` |
+| `customer_schema` | Customer Service (Module 4) | `customers`, `contacts`, `credit_profiles`, `addresses` |
+| `vendor_schema` | Vendor Service (Module 4) | `vendors`, `payment_terms`, `bank_accounts` |
+| `catalog_schema` | Catalog Service (Module 5) | `products`, `variants`, `price_lists`, `hsn_codes` |
+| `inventory_schema` | Inventory Service (Module 5) | `warehouses`, `stock_ledger`, `batches`, `reservations` |
+| `order_schema` | Order Service (Module 6) | `sales_orders`, `purchase_orders`, `order_items` |
+| `invoice_schema` | Invoicing Service (Module 6) | `invoices`, `invoice_lines`, `credit_debit_notes`, `e_way_bills` |
+| `payment_schema` | Payment Service (Module 7) | `transactions`, `settlements`, `refunds`, `payment_links` |
+| `accounting_schema`| Accounting Service (Module 7) | `chart_of_accounts`, `journal_entries`, `ledger_lines` |
+| `tax_schema` | Tax Service (Module 8) | `gst_rates`, `tax_rules`, `gstr_filings` |
