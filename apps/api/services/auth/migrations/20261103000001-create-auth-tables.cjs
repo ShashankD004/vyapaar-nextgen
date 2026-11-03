@@ -223,3 +223,4 @@ module.exports = {
     await queryInterface.dropTable('auth_users');
   }
 };
+

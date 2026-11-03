@@ -19,3 +19,4 @@ export const SECURITY_CONFIG = Object.freeze({
     LOCKED: 'locked'
   }
 });
+
