@@ -77,6 +77,24 @@ export class InternalServerError extends AppError {
   }
 }
 
+export class BadGatewayError extends AppError {
+  constructor(message = 'Bad Gateway', details = null) {
+    super(message, 502, 'BAD_GATEWAY', details, true);
+  }
+}
+
+export class ServiceUnavailableError extends AppError {
+  constructor(message = 'Service Unavailable', details = null) {
+    super(message, 503, 'SERVICE_UNAVAILABLE', details, true);
+  }
+}
+
+export class GatewayTimeoutError extends AppError {
+  constructor(message = 'Gateway Timeout', details = null) {
+    super(message, 504, 'GATEWAY_TIMEOUT', details, true);
+  }
+}
+
 /**
  * Standardize error responses across API Gateway and backend services.
  * @param {Error|AppError} error

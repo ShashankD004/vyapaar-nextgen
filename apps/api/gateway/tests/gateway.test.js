@@ -1,10 +1,11 @@
-import { test, describe } from 'node:test';
+import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import request from 'supertest';
 import express from 'express';
 import { createApp } from '../src/app.js';
 import { createRateLimiter } from '../src/middleware/rate-limiter.js';
-import { sanitizeForwardHeaders } from '../src/services/service-proxy.js';
+import { sanitizeForwardHeaders, createServiceProxy } from '../src/services/service-proxy.js';
 
 describe('API Gateway — Core Endpoints & Functionality', () => {
   const app = createApp({ enableRateLimiting: false });
@@ -46,7 +47,7 @@ describe('API Gateway — Core Endpoints & Functionality', () => {
     assert.equal(res.body.documentation, '/api/v1/docs');
   });
 
-  test('GET /api/v1 returns 200 with API v1 directory info', async () => {
+  test('GET /api/v1 returns 200 with active auth-service in service directory', async () => {
     const res = await request(app).get('/api/v1');
 
     assert.equal(res.status, 200);
@@ -54,7 +55,9 @@ describe('API Gateway — Core Endpoints & Functionality', () => {
     assert.equal(res.body.version, 'v1');
     assert.equal(res.body.status, 'operational');
     assert.equal(res.body.documentation, '/api/v1/docs');
-    assert.equal(res.body.activeServicesCount, 0); // Module 1: no fake microservice routes
+    assert.equal(res.body.activeServicesCount, 1);
+    assert.equal(res.body.services[0].name, 'auth-service');
+    assert.equal(res.body.services[0].prefix, '/api/v1/auth');
   });
 
   test('GET /api/v1/docs/openapi.json returns raw OpenAPI 3.0 specification', async () => {
@@ -161,15 +164,16 @@ describe('API Gateway — Security, Correlation & Middleware', () => {
     assert.equal(r3.body.error.code, 'RATE_LIMIT_EXCEEDED');
   });
 
-  test('Header sanitizer strips untrusted client headers', () => {
+  test('Header sanitizer strips untrusted client headers and preserves allowed', () => {
     const mockReq = {
       headers: {
-        'authorization': 'Bearer token-123',
+        authorization: 'Bearer token-123',
         'x-organization-id': 'org-spoofed-attacker',
         'x-tenant-id': 'tenant-spoofed',
         'content-type': 'application/json',
-        'host': 'evil.com',
-        'cookie': 'session=abc'
+        host: 'evil.com',
+        cookie: 'session=abc',
+        'user-agent': 'VyapaarTestAgent/1.0'
       },
       correlationId: 'trace-verified-111'
     };
@@ -180,11 +184,139 @@ describe('API Gateway — Security, Correlation & Middleware', () => {
     assert.equal(sanitized['authorization'], 'Bearer token-123');
     assert.equal(sanitized['content-type'], 'application/json');
     assert.equal(sanitized['x-correlation-id'], 'trace-verified-111');
+    assert.equal(sanitized['user-agent'], 'VyapaarTestAgent/1.0');
 
     // Forbidden / spoofable headers must be absent
     assert.equal(sanitized['x-organization-id'], undefined);
     assert.equal(sanitized['x-tenant-id'], undefined);
     assert.equal(sanitized['host'], undefined);
     assert.equal(sanitized['cookie'], undefined);
+  });
+});
+
+describe('API Gateway — Service Proxy Integration (Auth Service Routing)', () => {
+  let mockAuthServer;
+  let mockPort;
+  let receivedHeaders = {};
+  let receivedBody = null;
+
+  before(async () => {
+    // Spin up an ephemeral mock upstream Auth server
+    await new Promise((resolve) => {
+      mockAuthServer = http.createServer((req, res) => {
+        receivedHeaders = req.headers;
+        let body = '';
+        req.on('data', (chunk) => { body += chunk; });
+        req.on('end', () => {
+          if (body) {
+            try { receivedBody = JSON.parse(body); } catch { receivedBody = body; }
+          }
+          if (req.url === '/api/v1/auth/register') {
+            res.writeHead(201, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: true, message: 'User registered via upstream mock' }));
+          } else if (req.url === '/api/v1/auth/slow') {
+            // Intentionally don't respond to trigger timeout
+          } else {
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: true, path: req.url }));
+          }
+        });
+      });
+      mockAuthServer.listen(0, '127.0.0.1', () => {
+        mockPort = mockAuthServer.address().port;
+        resolve();
+      });
+    });
+  });
+
+  after(async () => {
+    if (mockAuthServer) {
+      await new Promise((resolve) => mockAuthServer.close(resolve));
+    }
+  });
+
+  test('successfully proxies POST request and forwards correlation ID to upstream auth service', async () => {
+    const proxyApp = express();
+    proxyApp.use(express.json());
+    proxyApp.use((req, res, next) => {
+      req.correlationId = 'trace-gw-test-456';
+      next();
+    });
+    proxyApp.use('/api/v1/auth', createServiceProxy({
+      name: 'auth-service',
+      url: `http://127.0.0.1:${mockPort}`,
+      timeoutMs: 3000
+    }));
+
+    const res = await request(proxyApp)
+      .post('/api/v1/auth/register')
+      .send({ email: 'test@example.com' });
+
+    assert.equal(res.status, 201);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.message, 'User registered via upstream mock');
+    assert.equal(receivedHeaders['x-correlation-id'], 'trace-gw-test-456');
+    assert.equal(receivedBody.email, 'test@example.com');
+  });
+
+  test('handles upstream connection failure with 503 Service Unavailable', async () => {
+    const proxyApp = express();
+    proxyApp.use(express.json());
+    proxyApp.use((req, res, next) => {
+      req.correlationId = 'trace-down-test';
+      next();
+    });
+    // Port 59999 has no server running
+    proxyApp.use('/api/v1/auth', createServiceProxy({
+      name: 'auth-service',
+      url: 'http://127.0.0.1:59999',
+      timeoutMs: 1000
+    }));
+    proxyApp.use((err, req, res, _next) => {
+      res.status(err.statusCode || 500).json({
+        success: false,
+        error: {
+          code: err.errorCode,
+          message: err.message
+        }
+      });
+    });
+
+    const res = await request(proxyApp).get('/api/v1/auth/health');
+
+    assert.equal(res.status, 503);
+    assert.equal(res.body.success, false);
+    assert.equal(res.body.error.code, 'SERVICE_UNAVAILABLE');
+    assert.ok(res.body.error.message.includes('unreachable'));
+  });
+
+  test('handles upstream timeout with 504 Gateway Timeout', async () => {
+    const proxyApp = express();
+    proxyApp.use(express.json());
+    proxyApp.use((req, res, next) => {
+      req.correlationId = 'trace-timeout-test';
+      next();
+    });
+    proxyApp.use('/api/v1/auth', createServiceProxy({
+      name: 'auth-service',
+      url: `http://127.0.0.1:${mockPort}`,
+      timeoutMs: 100 // Very short timeout
+    }));
+    proxyApp.use((err, req, res, _next) => {
+      res.status(err.statusCode || 500).json({
+        success: false,
+        error: {
+          code: err.errorCode,
+          message: err.message
+        }
+      });
+    });
+
+    const res = await request(proxyApp).get('/api/v1/auth/slow');
+
+    assert.equal(res.status, 504);
+    assert.equal(res.body.success, false);
+    assert.equal(res.body.error.code, 'GATEWAY_TIMEOUT');
+    assert.ok(res.body.error.message.includes('did not respond in time'));
   });
 });
