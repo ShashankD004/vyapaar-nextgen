@@ -1,0 +1,286 @@
+{
+  "info": {
+    "name": "Vyapaar NextGEN — API Gateway (Module 1)",
+    "description": "Postman collection for testing Vyapaar NextGEN API Gateway endpoints, health probes, readiness checks, error envelopes, and security headers.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "System - Liveness Health Check",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        },
+        "description": "Liveness probe: returns status 'ok', uptime, node version, and memory usage."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Gateway reports ok status', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.status).to.eql('ok');",
+              "    pm.expect(json.service).to.eql('api-gateway');",
+              "});",
+              "pm.test('Header x-correlation-id exists', function () {",
+              "    pm.expect(pm.response.headers.has('x-correlation-id')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "System - Readiness Probe",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/ready",
+          "host": ["{{baseUrl}}"],
+          "path": ["ready"]
+        },
+        "description": "Readiness probe: validates memory thresholds, uptime, and configuration."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Gateway is ready to receive traffic', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.ready).to.be.true;",
+              "    pm.expect(json.status).to.eql('ready');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "System - Gateway Root Info",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": ["{{baseUrl}}"],
+          "path": [""]
+        },
+        "description": "Gateway root metadata descriptor."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Status is operational', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.status).to.eql('operational');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API v1 - Directory",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1"]
+        },
+        "description": "API v1 directory and active services count."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Active services count is 0 in Module 1', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.version).to.eql('v1');",
+              "    pm.expect(json.activeServicesCount).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Docs - Raw OpenAPI 3.0 Spec",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/docs/openapi.json",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "docs", "openapi.json"]
+        },
+        "description": "Raw JSON OpenAPI 3.0 specification."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Valid OpenAPI 3.0 document', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.openapi).to.eql('3.0.3');",
+              "    pm.expect(json.paths).to.be.an('object');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Security - Custom Correlation ID Propagation",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-correlation-id",
+            "value": "postman-custom-trace-12345"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        },
+        "description": "Verifies that the gateway echoes back client-supplied correlation IDs."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Echoes back custom correlation ID', function () {",
+              "    pm.expect(pm.response.headers.get('x-correlation-id')).to.eql('postman-custom-trace-12345');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Handling - 404 Unmatched Route",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/non-existent-route",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "non-existent-route"]
+        },
+        "description": "Tests centralized 404 error envelope handling."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "pm.test('Standard error envelope returned', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.be.false;",
+              "    pm.expect(json.error.code).to.eql('NOT_FOUND');",
+              "    pm.expect(json.error.statusCode).to.eql(404);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Handling - 400 Malformed JSON Syntax",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ broken-json-without-quotes }"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1"]
+        },
+        "description": "Verifies safe body parser error handling for malformed JSON payloads."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Returns BAD_REQUEST code', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.be.false;",
+              "    pm.expect(json.error.code).to.eql('BAD_REQUEST');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
