@@ -4,9 +4,10 @@
 
 Vyapaar NextGEN follows the **Database-per-Service** architectural pattern to ensure loose coupling, independent scalability, and strict bounded context encapsulation across microservices.
 
-> **Module 2 Status Note:**
-> In Module 2, the **Authentication Microservice (`auth-service`)** relational persistence has been implemented using **Sequelize ORM** with automated migrations (`apps/api/services/auth/migrations/`).
-> Four core tables (`auth_users`, `auth_refresh_sessions`, `auth_password_reset_tokens`, and `auth_email_verification_tokens`) have been designed, indexed, and verified.
+> **Current Implementation Status (Module 3):**
+> - **Authentication Microservice (`auth-service`)**: PostgreSQL persistence implemented via Sequelize (`auth_users`, `auth_refresh_sessions`, `auth_password_reset_tokens`, `auth_email_verification_tokens`).
+> - **Organizations Microservice (`organizations-service`)**: PostgreSQL persistence implemented via Sequelize (`organizations`, `organization_members`, `organization_invitations`, `organization_settings`, `outbox_events`).
+> - Dual-dialect capability: PostgreSQL for production and dev; SQLite in-memory for zero-dependency test automation.
 
 ---
 
@@ -113,11 +114,124 @@ Stores single-use verification tokens for initial onboarding.
 
 ---
 
-## 4. Planned Schemas for Subsequent Modules
+## 4. Implemented Database Schema: Organizations Microservice (`organizations_*`)
+
+### 4.1. `organizations`
+Primary tenant entity storing business profiles and legal metadata.
+
+| Column | Type | Nullable | Default | Description |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key |
+| `name` | `VARCHAR(150)` | No | - | Organization display name |
+| `legal_name` | `VARCHAR(200)` | Yes | `NULL` | Registered legal entity name |
+| `organization_code` | `VARCHAR(50)` | No | - | Unique alphanumeric URL-safe code |
+| `business_email` | `VARCHAR(255)` | Yes | `NULL` | Primary business email |
+| `business_phone` | `VARCHAR(50)` | Yes | `NULL` | Primary business contact |
+| `website` | `VARCHAR(255)` | Yes | `NULL` | Company website URL |
+| `gstin` | `VARCHAR(15)` | Yes | `NULL` | Indian GSTIN identifier |
+| `business_address` | `JSON` | Yes | `NULL` | Address block (street, city, state, postal code) |
+| `country` | `VARCHAR(10)` | No | `'IN'` | Default ISO country code |
+| `status` | `ENUM` | No | `'active'` | `'active'`, `'suspended'`, `'archived'` |
+| `created_by` | `UUID` | No | - | Auth user ID of organization creator |
+| `created_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit creation time |
+| `updated_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit update time |
+
+**Indexes**:
+- `organizations_organization_code_unique`: `UNIQUE (organization_code)`
+- `organizations_status_idx`: `(status)`
+
+---
+
+### 4.2. `organization_members`
+Maps users to organizations with role assignments and membership statuses.
+
+| Column | Type | Nullable | Default | Description |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key |
+| `organization_id` | `UUID` | No | - | FK &rarr; `organizations(id)` ON DELETE CASCADE |
+| `user_id` | `UUID` | No | - | Logical reference to `auth_users.id` |
+| `membership_status` | `ENUM` | No | `'active'` | `'active'`, `'invited'`, `'suspended'`, `'removed'` |
+| `membership_role` | `ENUM` | No | `'member'` | `'owner'`, `'admin'`, `'member'` |
+| `joined_at` | `TIMESTAMPTZ` | Yes | `NULL` | Member joining timestamp |
+| `invited_at` | `TIMESTAMPTZ` | Yes | `NULL` | Invitation timestamp |
+| `created_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit creation time |
+| `updated_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit update time |
+
+**Indexes**:
+- `org_members_org_user_uq`: `UNIQUE (organization_id, user_id)`
+- `org_members_user_idx`: `(user_id)`
+- `org_members_status_idx`: `(organization_id, membership_status)`
+
+---
+
+### 4.3. `organization_invitations`
+Stores active and historical membership invitations.
+
+| Column | Type | Nullable | Default | Description |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key |
+| `organization_id` | `UUID` | No | - | FK &rarr; `organizations(id)` ON DELETE CASCADE |
+| `invited_email` | `VARCHAR(255)` | No | - | Case-insensitive invited email |
+| `invited_by` | `UUID` | No | - | Auth user ID of the inviter |
+| `invitation_token_hash`| `VARCHAR(64)` | No | - | SHA-256 hash of raw invitation token (Unique) |
+| `proposed_membership_role` | `ENUM` | No | `'member'` | `'owner'`, `'admin'`, `'member'` |
+| `status` | `ENUM` | No | `'pending'` | `'pending'`, `'accepted'`, `'expired'`, `'revoked'` |
+| `expires_at` | `TIMESTAMPTZ` | No | - | Invitation expiration timestamp (default 7 days) |
+| `accepted_at` | `TIMESTAMPTZ` | Yes | `NULL` | Acceptance timestamp |
+| `revoked_at` | `TIMESTAMPTZ` | Yes | `NULL` | Revocation timestamp |
+| `created_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit creation time |
+| `updated_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit update time |
+
+**Indexes**:
+- `org_invites_org_email_idx`: `(organization_id, invited_email)`
+- `org_invites_token_hash_uq`: `UNIQUE (invitation_token_hash)`
+
+---
+
+### 4.4. `organization_settings`
+Configures per-tenant operational preferences.
+
+| Column | Type | Nullable | Default | Description |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key |
+| `organization_id` | `UUID` | No | - | FK &rarr; `organizations(id)` ON DELETE CASCADE (Unique) |
+| `default_currency` | `VARCHAR(3)` | No | `'INR'` | ISO 4217 Currency Code |
+| `timezone` | `VARCHAR(50)` | No | `'Asia/Kolkata'` | IANA Timezone Identifier |
+| `date_format` | `VARCHAR(20)` | No | `'DD/MM/YYYY'` | Standard UI date formatting |
+| `fiscal_year_start_month` | `INTEGER` | No | `4` | 1-12 (default 4 = April for India) |
+| `default_language` | `VARCHAR(10)` | No | `'en'` | Default locale language code |
+| `notification_preferences` | `JSON` | No | `{"email":true,"inApp":true}` | Notification delivery settings |
+| `created_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit creation time |
+| `updated_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit update time |
+
+---
+
+### 4.5. `outbox_events`
+Implements the transactional outbox pattern to guarantee reliable event dispatch.
+
+| Column | Type | Nullable | Default | Description |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key |
+| `event_type` | `VARCHAR(100)` | No | - | Fully qualified event name |
+| `aggregate_type` | `VARCHAR(50)` | No | - | Name of aggregate (`organization`, `organization_member`, etc.) |
+| `aggregate_id` | `UUID` | No | - | Aggregate ID |
+| `payload` | `JSON` | No | - | CloudEvents v1.0 specification envelope |
+| `status` | `ENUM` | No | `'pending'` | `'pending'`, `'published'`, `'failed'` |
+| `retry_count` | `INTEGER` | No | `0` | Failed publish attempts |
+| `error` | `TEXT` | Yes | `NULL` | Last error encountered |
+| `published_at` | `TIMESTAMPTZ` | Yes | `NULL` | AMQP dispatch timestamp |
+| `created_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit creation time |
+| `updated_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit update time |
+
+**Indexes**:
+- `outbox_status_created_idx`: `(status, created_at)`
+
+---
+
+## 5. Planned Schemas for Subsequent Modules
 
 | Schema Name | Target Service | Key Tables Planned |
 | :--- | :--- | :--- |
-| `org_schema` | Organization Service (Module 3) | `organizations`, `branches`, `memberships`, `roles` |
 | `customer_schema` | Customer Service (Module 4) | `customers`, `contacts`, `credit_profiles`, `addresses` |
 | `vendor_schema` | Vendor Service (Module 4) | `vendors`, `payment_terms`, `bank_accounts` |
 | `catalog_schema` | Catalog Service (Module 5) | `products`, `variants`, `price_lists`, `hsn_codes` |

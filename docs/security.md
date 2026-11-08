@@ -2,7 +2,7 @@
 
 ## 1. Security Overview
 
-Security in Vyapaar NextGEN is built on a **defense-in-depth** model across the perimeter, network, application, authentication, and data layers.
+Security in Vyapaar NextGEN is built on a **defense-in-depth** model across the perimeter, network, application, authentication, multi-tenancy, and data layers.
 
 ---
 
@@ -92,3 +92,29 @@ All containerized infrastructure services in `docker-compose.yml` are strictly b
 ### 4.7. Anti-User Enumeration
 - Failed login attempts return uniform generic responses (`Invalid email or password`) regardless of whether the email exists.
 - Forgot-password requests return generic confirmations regardless of email presence.
+
+---
+
+## 5. Multi-Tenancy & Governance Security (Module 3 Implemented)
+
+### 5.1. Multi-Tenant Context Enforcement
+- Every request to an organization-scoped endpoint must pass through `organizationContext` middleware.
+- Verifies that `req.user.id` has an active record in `organization_members` for the targeted organization.
+- Cross-tenant queries are rejected with `403 Forbidden` (`FORBIDDEN`).
+- Suspended organizations are immediately blocked from business operations (`403 Forbidden`).
+
+### 5.2. Critical Owner Invariant Safeguards
+- An organization must always retain at least one active `owner`.
+- The system strictly forbids demoting, suspending, or removing the last remaining active owner (`403 Forbidden`).
+- Admins cannot modify or remove owners.
+
+### 5.3. Cryptographic Invitation Security
+- Invitation tokens are generated as 32-byte CSPRNG hex values.
+- Only SHA-256 hashes are stored in `organization_invitations`.
+- **Identity-Locked Invitation Acceptance**: When accepting an invitation, the authenticated user's email MUST match `invited_email` (`403 Forbidden` on mismatch). This prevents token theft / forwarding attacks.
+- Tokens are strictly single-use and bound to a 7-day TTL.
+
+### 5.4. Database Isolation & Zero Cross-DB Coupling
+- The Organizations Microservice NEVER queries or joins with the Auth Service database.
+- Caller identity is determined exclusively by verifying the signed JWT issued by Auth Service.
+- User IDs are stored as logical UUID references without cross-database foreign key constraints.

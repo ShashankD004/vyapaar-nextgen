@@ -8,11 +8,11 @@ This document defines the exact boundary, ownership, key operations, and phase a
 
 | Service Name | Package / Location | Phase | Status | Primary Responsibilities |
 | :--- | :--- | :--- | :--- | :--- |
-| **API Gateway** | `apps/api/gateway` | Module 1 | **Implemented** | Central routing, CORS, Helmet, correlation tracking, rate limiting, OpenAPI docs, service proxy |
+| **API Gateway** | `apps/api/gateway` | Module 1 | **Implemented** | Central routing, CORS, Helmet, correlation tracking, rate limiting, OpenAPI docs, service proxies |
 | **Auth Service** | `apps/api/services/auth` | Module 2 | **Implemented** | Identity management, registration, login, refresh rotation, reuse detection, session revocation, password reset |
+| **Organizations Service** | `apps/api/services/organizations` | Module 3 | **Implemented** | Multi-tenant organization boundaries, memberships, tenant RBAC, owner safeguards, invitations, settings |
 | **Web Frontend** | `apps/web` | Module 0 | **Implemented** | Single-page UI, layout shells, gateway health display |
 | **Shared Package** | `packages/shared` | Module 0 | **Implemented** | Standard errors, structured logger, CloudEvents envelopes, Zod primitives |
-| **Organization Service** | `apps/api/services/org` | Module 3 | Planned | Multi-tenant organization boundaries, branch definitions, RBAC policies |
 | **Customer Service** | `apps/api/services/customer` | Module 4 | Planned | Customer master record, contact details, GSTIN verification, credit limits |
 | **Vendor Service** | `apps/api/services/vendor` | Module 4 | Planned | Supplier records, procurement agreements, bank details, vendor ledger links |
 | **Catalog Service** | `apps/api/services/catalog` | Module 5 | Planned | Products, HSN codes, tax slabs, variant matrix, unit of measures (UoM) |
@@ -65,7 +65,21 @@ This document defines the exact boundary, ownership, key operations, and phase a
   - Swagger UI documentation at `/api/v1/auth/docs`.
 - **Constraints**: Manages only authentication identities and credentials. Does not manage tenant memberships or RBAC permissions (delegated to Organization Service).
 
-### 2.3. Shared Foundation (`packages/shared`) &mdash; Implemented in Module 0
+### 2.3. Organizations Microservice (`apps/api/services/organizations`) &mdash; Implemented in Module 3
+- **Boundary**: Internal multi-tenant governance and membership microservice on port 4002.
+- **Responsibilities**:
+  - Multi-tenant organization lifecycle (create, update, suspend, reactivate).
+  - Alphanumeric unique organization code enforcement (`^[a-z0-9-]+$`).
+  - Strict tenant isolation: users can only view and manage organizations where they have active membership.
+  - Membership lifecycle management with tenant-scoped roles (`owner`, `admin`, `member`).
+  - **Critical Invariant Safeguard**: Prevents demoting, suspending, or removing the last remaining active owner of an organization (`403 Forbidden`).
+  - Cryptographic invitation lifecycle: CSPRNG tokens, SHA-256 hash storage, expiration, duplicate checks, and strict email verification (authenticating user's email MUST match the invitation's invited email).
+  - Tenant configuration settings: default currency, timezone, date format, fiscal year start, and notification preferences.
+  - Transactional Outbox pattern: persists CloudEvents v1.0 specifications to `outbox_events` and publishes to RabbitMQ topic exchange `vyapaar.events.topic`.
+  - Swagger UI documentation at `/api/v1/organizations/docs`.
+- **Constraints**: Does not perform direct queries or joins against Auth Service database tables; relies strictly on standard JWT verification for caller identity.
+
+### 2.4. Shared Foundation (`packages/shared`) &mdash; Implemented in Module 0
 - **Boundary**: Internal cross-cutting contracts and utility package.
 - **Responsibilities**:
   - Export standard operational `AppError` hierarchies (`BadRequestError`, `NotFoundError`, `GatewayTimeoutError`, `ServiceUnavailableError`, etc.).
@@ -74,7 +88,7 @@ This document defines the exact boundary, ownership, key operations, and phase a
   - Export Zod validation primitives (UUID, Email, Phone, Indian GSTIN, Indian PAN, Pagination).
 - **Constraints**: Absolutely no domain database entities, ORM models, or business logic.
 
-### 2.4. Web Frontend (`apps/web`) &mdash; Implemented in Module 0
+### 2.5. Web Frontend (`apps/web`) &mdash; Implemented in Module 0
 - **Boundary**: User interface client layer.
 - **Responsibilities**:
   - Modern React 18 single-page app bundled with Vite 6.

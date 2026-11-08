@@ -1,6 +1,6 @@
 # Vyapaar NextGEN &mdash; Enterprise Microservices Platform
 
-[![Module 0](https://img.shields.io/badge/Module%200-Foundation%20Active-emerald.svg)](#)
+[![Module 3](https://img.shields.io/badge/Module%203-Organizations%20Active-emerald.svg)](#)
 [![Node.js](https://img.shields.io/badge/Node.js-v24.20.0-green.svg)](https://nodejs.org)
 [![Docker](https://img.shields.io/badge/Docker-v29.7.2-blue.svg)](https://www.docker.com)
 [![License](https://img.shields.io/badge/License-Proprietary-slate.svg)](#)
@@ -16,13 +16,15 @@ Vyapaar NextGEN/
 ├── apps/
 │   ├── web/                     # React 18 + Vite 6 frontend application
 │   └── api/
-│       ├── gateway/             # Express API Gateway (CORS, Helmet, /health)
-│       ├── services/            # Microservices directory (Module 1+)
-│       └── infrastructure/      # Shared backend infrastructure (Module 1+)
+│       ├── gateway/             # Express API Gateway (Port 4000: CORS, Helmet, Rate Limit, Proxies)
+│       ├── services/
+│       │   ├── auth/            # Auth Microservice (Port 4001: JWT, Refresh Rotation, Sessions)
+│       │   └── organizations/   # Organizations Microservice (Port 4002: Multi-Tenancy, RBAC, Invites)
+│       └── infrastructure/      # Shared backend infrastructure
 ├── packages/
 │   └── shared/                  # Standard errors, logger, CloudEvents, validation
 ├── docs/                        # Complete architectural specifications
-├── docker-compose.yml           # PostgreSQL 16, Redis 7, RabbitMQ 3.13
+├── docker-compose.yml           # PostgreSQL 16/17, Redis 7, RabbitMQ 3.13
 ├── package.json                 # Monorepo workspaces & root scripts
 ├── .env.example                 # Sanitized environment template
 ├── .gitignore                   # Git exclusion rules
@@ -60,22 +62,46 @@ Verify container status:
 docker compose ps
 ```
 
-### 3.3. Run Development Services
+### 3.3. Run Database Migrations
+```powershell
+# Migrate Auth Service
+npm run migrate:auth
+
+# Migrate Organizations Service
+npm run migrate:organizations
+```
+
+### 3.4. Run Development Services
 In separate terminal tabs:
 
 **API Gateway (Port 4000):**
 ```powershell
 npm run dev:gateway
 ```
-*Health endpoint available at: http://localhost:4000/health*
+*Health endpoint: http://localhost:4000/health*
+*Swagger UI docs: http://localhost:4000/api/v1/docs*
+
+**Auth Microservice (Port 4001):**
+```powershell
+npm run dev:auth
+```
+*Health endpoint: http://localhost:4001/health*
+*Swagger UI docs: http://localhost:4001/api/v1/auth/docs*
+
+**Organizations Microservice (Port 4002):**
+```powershell
+npm run dev:organizations
+```
+*Health endpoint: http://localhost:4002/health*
+*Swagger UI docs: http://localhost:4002/api/v1/organizations/docs*
 
 **Web Frontend (Port 5173):**
 ```powershell
 npm run dev:web
 ```
-*Welcome dashboard available at: http://localhost:5173*
+*Welcome dashboard: http://localhost:5173*
 
-### 3.4. Stop Infrastructure Containers
+### 3.5. Stop Infrastructure Containers
 ```powershell
 npm run infra:down
 ```
@@ -85,10 +111,10 @@ npm run infra:down
 ## 4. Verification & Testing
 
 ```powershell
-# Run static code analysis
+# Run static code analysis (ESLint)
 npm run lint
 
-# Run all unit and integration test suites
+# Run all automated test suites across all workspaces (85 tests)
 npm run test
 
 # Run production build across all workspaces
@@ -111,12 +137,3 @@ Comprehensive architectural design records are available in the [`docs/`](docs/)
 - [Testing Strategy](docs/testing.md)
 - [Deployment Guide](docs/deployment.md)
 - [Implementation Status](docs/implementation-status.md)
-
----
-
-## 6. Implementation Scope
-
-> **IMPORTANT**:
-> Only **Module 0 (Project Foundation)** is currently implemented.
-> Business domain services (Auth, Organizations, Customers, Invoicing, Payments, Inventory, etc.) and domain database tables will be built sequentially in Modules 1 through 10 upon user approval.
-
