@@ -226,7 +226,152 @@ Sets a new password using a valid reset token and automatically revokes all exis
 
 ---
 
-## 4. Standard Error Envelope Format
+## 4. Organizations Microservice Endpoints (Module 3)
+
+### 4.1. Register Organization
+Creates a new organization tenant, sets initial configuration, and assigns the authenticated user as Owner.
+- **Method**: `POST`
+- **Path**: `/api/v1/organizations`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Request Body**:
+```json
+{
+  "name": "Apex Global Logistics",
+  "legal_name": "Apex Global Logistics Private Limited",
+  "organization_code": "apex-global",
+  "business_email": "finance@apexglobal.example.com",
+  "business_phone": "+919876543210",
+  "website": "https://apexglobal.example.com",
+  "gstin": "29ABCDE1234F1Z5",
+  "country": "IN",
+  "settings": {
+    "default_currency": "INR",
+    "timezone": "Asia/Kolkata",
+    "date_format": "DD/MM/YYYY"
+  }
+}
+```
+- **Response Code**: `201 Created`
+
+### 4.2. List User Organizations
+Returns all organizations where the caller is an active member with tenant isolation.
+- **Method**: `GET`
+- **Path**: `/api/v1/organizations`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Response Code**: `200 OK`
+
+### 4.3. Get Organization Profile
+Retrieves organization profile and configuration settings.
+- **Method**: `GET`
+- **Path**: `/api/v1/organizations/:id`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Response Code**: `200 OK`
+
+### 4.4. Update Organization Profile
+Restricted to Owners and Admins.
+- **Method**: `PATCH`
+- **Path**: `/api/v1/organizations/:id`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Response Code**: `200 OK`
+
+### 4.5. Suspend Organization
+Restricted to Owners. Immediately blocks tenant operations for non-owners.
+- **Method**: `POST`
+- **Path**: `/api/v1/organizations/:id/suspend`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Response Code**: `200 OK`
+
+### 4.6. Reactivate Organization
+Restricted to Owners. Restores operational status.
+- **Method**: `POST`
+- **Path**: `/api/v1/organizations/:id/reactivate`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Response Code**: `200 OK`
+
+### 4.7. Get Organization Settings
+View tenant operational settings.
+- **Method**: `GET`
+- **Path**: `/api/v1/organizations/:id/settings`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Response Code**: `200 OK`
+
+### 4.8. Update Organization Settings
+Restricted to Owners and Admins.
+- **Method**: `PATCH`
+- **Path**: `/api/v1/organizations/:id/settings`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Response Code**: `200 OK`
+
+### 4.9. List Members
+Lists all members in the organization.
+- **Method**: `GET`
+- **Path**: `/api/v1/organizations/:id/members`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Response Code**: `200 OK`
+
+### 4.10. Get Current User Membership
+Retrieves caller's membership details in the specified organization.
+- **Method**: `GET`
+- **Path**: `/api/v1/organizations/:id/members/me`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Response Code**: `200 OK`
+
+### 4.11. Update Member Role
+Promote or demote members. Protected by Owner Invariant Safeguard.
+- **Method**: `PATCH`
+- **Path**: `/api/v1/organizations/:id/members/:memberId/role`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Request Body**: `{ "role": "admin" }`
+- **Response Code**: `200 OK`
+
+### 4.12. Update Member Status
+Suspend or activate member. Protected by Owner Invariant Safeguard.
+- **Method**: `PATCH`
+- **Path**: `/api/v1/organizations/:id/members/:memberId/status`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Request Body**: `{ "status": "suspended" }`
+- **Response Code**: `200 OK`
+
+### 4.13. Remove Member
+Remove member from organization. Protected by Owner Invariant Safeguard.
+- **Method**: `DELETE`
+- **Path**: `/api/v1/organizations/:id/members/:memberId`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Response Code**: `200 OK`
+
+### 4.14. Create Invitation
+Invites a user by email to join the organization with a designated role.
+- **Method**: `POST`
+- **Path**: `/api/v1/organizations/:id/invitations`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Request Body**: `{ "email": "finance@partner.example.com", "role": "admin" }`
+- **Response Code**: `201 Created`
+
+### 4.15. List Invitations
+Lists organization invitations.
+- **Method**: `GET`
+- **Path**: `/api/v1/organizations/:id/invitations`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Response Code**: `200 OK`
+
+### 4.16. Accept Invitation
+Consumes invitation token. Authenticated caller email MUST match the invited email.
+- **Method**: `POST`
+- **Path**: `/api/v1/invitations/accept`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Request Body**: `{ "token": "<raw_invitation_token>" }`
+- **Response Code**: `200 OK`
+
+### 4.17. Revoke Invitation
+Revokes a pending invitation.
+- **Method**: `DELETE`
+- **Path**: `/api/v1/organizations/:id/invitations/:invitationId`
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Response Code**: `200 OK`
+
+---
+
+## 5. Standard Error Envelope Format
 
 All unhandled errors and operational client exceptions return a structured error response:
 

@@ -47,7 +47,7 @@ describe('API Gateway — Core Endpoints & Functionality', () => {
     assert.equal(res.body.documentation, '/api/v1/docs');
   });
 
-  test('GET /api/v1 returns 200 with active auth-service in service directory', async () => {
+  test('GET /api/v1 returns 200 with active services in service directory', async () => {
     const res = await request(app).get('/api/v1');
 
     assert.equal(res.status, 200);
@@ -55,9 +55,10 @@ describe('API Gateway — Core Endpoints & Functionality', () => {
     assert.equal(res.body.version, 'v1');
     assert.equal(res.body.status, 'operational');
     assert.equal(res.body.documentation, '/api/v1/docs');
-    assert.equal(res.body.activeServicesCount, 1);
-    assert.equal(res.body.services[0].name, 'auth-service');
-    assert.equal(res.body.services[0].prefix, '/api/v1/auth');
+    assert.equal(res.body.activeServicesCount, 2);
+    const serviceNames = res.body.services.map((s) => s.name);
+    assert.ok(serviceNames.includes('auth-service'));
+    assert.ok(serviceNames.includes('organization-service'));
   });
 
   test('GET /api/v1/docs/openapi.json returns raw OpenAPI 3.0 specification', async () => {
@@ -318,5 +319,29 @@ describe('API Gateway — Service Proxy Integration (Auth Service Routing)', () 
     assert.equal(res.body.success, false);
     assert.equal(res.body.error.code, 'GATEWAY_TIMEOUT');
     assert.ok(res.body.error.message.includes('did not respond in time'));
+  });
+
+  test('successfully proxies GET request to upstream organizations service', async () => {
+    const proxyApp = express();
+    proxyApp.use(express.json());
+    proxyApp.use((req, res, next) => {
+      req.correlationId = 'trace-gw-org-test';
+      next();
+    });
+    proxyApp.use('/api/v1/organizations', createServiceProxy({
+      name: 'organization-service',
+      url: `http://127.0.0.1:${mockPort}`,
+      timeoutMs: 3000
+    }));
+
+    const res = await request(proxyApp)
+      .get('/api/v1/organizations')
+      .set('Authorization', 'Bearer dummy-token');
+
+    assert.equal(res.status, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.path, '/api/v1/organizations');
+    assert.equal(receivedHeaders['x-correlation-id'], 'trace-gw-org-test');
+    assert.equal(receivedHeaders['authorization'], 'Bearer dummy-token');
   });
 });
