@@ -7,13 +7,16 @@
     "apps/web",
     "apps/api/gateway",
     "apps/api/services/auth",
+    "apps/api/services/organizations",
     "packages/shared"
   ],
   "scripts": {
     "dev:web": "npm run dev --workspace=@vyapaar/web",
     "dev:gateway": "npm run dev --workspace=@vyapaar/gateway",
     "dev:auth": "npm run dev --workspace=@vyapaar/auth",
+    "dev:organizations": "npm run dev --workspace=@vyapaar/organizations",
     "migrate:auth": "npm run migrate --workspace=@vyapaar/auth",
+    "migrate:organizations": "npm run migrate --workspace=@vyapaar/organizations",
     "lint": "eslint .",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
