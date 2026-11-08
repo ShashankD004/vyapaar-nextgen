@@ -59,7 +59,7 @@ export const config = Object.freeze({
   env: env.NODE_ENV,
   isProduction: env.NODE_ENV === 'production',
   isTest: env.NODE_ENV === 'test',
-  port: env.PORT || env.AUTH_PORT,
+  port: env.AUTH_PORT || env.PORT || 4001,
   logLevel: env.LOG_LEVEL,
   databaseUrl: resolvedDatabaseUrl,
   jwt: {
