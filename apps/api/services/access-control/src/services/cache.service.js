@@ -81,6 +81,10 @@ export class CacheService {
     this.keyExpirations.delete(key);
   }
 
+  async invalidate(organizationId, userId) {
+    return this.invalidateUser(organizationId, userId);
+  }
+
   async invalidateOrganization(organizationId) {
     if (isRedisAvailable()) {
       try {
@@ -119,6 +123,11 @@ export class CacheService {
         // ignore
       }
     }
+    this.memoryStore.clear();
+    this.keyExpirations.clear();
+  }
+
+  clear() {
     this.memoryStore.clear();
     this.keyExpirations.clear();
   }

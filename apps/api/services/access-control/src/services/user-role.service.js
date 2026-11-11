@@ -169,9 +169,15 @@ export class UserRoleService {
 
   async getMyPermissions(organizationId, userId) {
     const perms = await authorizationEngine.getEffectivePermissions(userId, organizationId);
+    const assignments = await assignmentRepository.listUserActiveAssignments(organizationId, userId);
+    const roles = assignments.map((a) => a.role?.role_key || a.role?.display_name).filter(Boolean);
+
     return {
       organization_id: organizationId,
+      organizationId,
       user_id: userId,
+      userId,
+      roles,
       permissions: Array.from(perms).sort()
     };
   }

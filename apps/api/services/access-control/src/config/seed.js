@@ -1,11 +1,11 @@
 import { sequelize } from './database.js';
-import seeder from '../../seeders/20261111000001-seed-permissions-and-system-roles.cjs';
+import { seedPermissionsAndRoles } from './seed-fn.js';
 
 async function run() {
-  const queryInterface = sequelize.getQueryInterface();
   try {
     console.log('Seeding Access Control permissions and system roles...');
-    await seeder.up(queryInterface, sequelize.constructor);
+    await sequelize.authenticate();
+    await seedPermissionsAndRoles();
     console.log('Seeding completed successfully.');
     process.exit(0);
   } catch (err) {
