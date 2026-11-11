@@ -8,6 +8,7 @@
     "apps/api/gateway",
     "apps/api/services/auth",
     "apps/api/services/organizations",
+    "apps/api/services/access-control",
     "packages/shared"
   ],
   "scripts": {
@@ -15,8 +16,11 @@
     "dev:gateway": "npm run dev --workspace=@vyapaar/gateway",
     "dev:auth": "npm run dev --workspace=@vyapaar/auth",
     "dev:organizations": "npm run dev --workspace=@vyapaar/organizations",
+    "dev:access-control": "npm run dev --workspace=@vyapaar/access-control",
     "migrate:auth": "npm run migrate --workspace=@vyapaar/auth",
     "migrate:organizations": "npm run migrate --workspace=@vyapaar/organizations",
+    "migrate:access-control": "npm run migrate --workspace=@vyapaar/access-control",
+    "seed:access-control": "npm run seed --workspace=@vyapaar/access-control",
     "lint": "eslint .",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
