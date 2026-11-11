@@ -31,11 +31,11 @@ export const SERVICE_REGISTRY = Object.freeze({
   },
   customers: {
     name: 'customer-service',
-    url: process.env.CUSTOMER_SERVICE_URL || 'http://localhost:4004',
-    timeoutMs: parseInt(process.env.CUSTOMER_TIMEOUT_MS || '5000', 10),
+    url: process.env.CUSTOMERS_SERVICE_URL || process.env.CUSTOMER_SERVICE_URL || 'http://localhost:4004',
+    timeoutMs: parseInt(process.env.CUSTOMERS_TIMEOUT_MS || process.env.CUSTOMER_TIMEOUT_MS || '5000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/customers',
-    enabled: false
+    enabled: true
   },
   products: {
     name: 'catalog-service',
