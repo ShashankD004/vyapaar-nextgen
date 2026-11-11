@@ -26,3 +26,24 @@ export async function fetchGatewayHealth() {
   }
 }
 
+/**
+ * Fetch effective permissions for active organization context
+ */
+export async function fetchMyPermissions(token, organizationId) {
+  const response = await fetch(`${API_BASE_URL}/api/v1/access-control/me/permissions`, {
+    method: 'GET',
+    headers: {
+      'Accept': 'application/json',
+      'Authorization': `Bearer ${token}`,
+      'X-Organization-Id': organizationId
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch permissions: ${response.status}`);
+  }
+
+  return await response.json();
+}
+
+
