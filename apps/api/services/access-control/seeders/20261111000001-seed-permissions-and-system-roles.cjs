@@ -1,0 +1,235 @@
+'use strict';
+
+const crypto = require('node:crypto');
+
+const PERMISSIONS = [
+  // Customers
+  { key: 'customers.read', module: 'customers', action: 'read', desc: 'View customer records, credit terms, and contact information', resource: 'customer' },
+  { key: 'customers.create', module: 'customers', action: 'create', desc: 'Register and onboard new customer accounts', resource: 'customer' },
+  { key: 'customers.update', module: 'customers', action: 'update', desc: 'Modify customer profile, addresses, and credit limits', resource: 'customer' },
+  { key: 'customers.archive', module: 'customers', action: 'archive', desc: 'Archive or deactivate customer accounts', resource: 'customer' },
+
+  // Invoices
+  { key: 'invoices.read', module: 'invoices', action: 'read', desc: 'View sales invoices, credit notes, and billing history', resource: 'invoice' },
+  { key: 'invoices.create', module: 'invoices', action: 'create', desc: 'Draft new sales invoices and billing documents', resource: 'invoice' },
+  { key: 'invoices.update', module: 'invoices', action: 'update', desc: 'Modify draft invoices and line items prior to issuance', resource: 'invoice' },
+  { key: 'invoices.issue', module: 'invoices', action: 'issue', desc: 'Finalize, generate IRN, and legally issue GST tax invoices', resource: 'invoice' },
+  { key: 'invoices.void', module: 'invoices', action: 'void', desc: 'Cancel or void issued invoices with audit trail', resource: 'invoice' },
+
+  // Payments
+  { key: 'payments.read', module: 'payments', action: 'read', desc: 'View incoming customer payment records, receipts, and allocations', resource: 'payment' },
+  { key: 'payments.record', module: 'payments', action: 'record', desc: 'Record received customer payments across supported channels', resource: 'payment' },
+  { key: 'payments.allocate', module: 'payments', action: 'allocate', desc: 'Allocate recorded payments against outstanding invoices', resource: 'payment' },
+  { key: 'payments.reverse', module: 'payments', action: 'reverse', desc: 'Reverse recorded payments or issued receipts (Sensitive financial action)', resource: 'payment' },
+
+  // Reconciliation
+  { key: 'reconciliation.read', module: 'reconciliation', action: 'read', desc: 'View bank statement matching records and ledger balances', resource: 'reconciliation' },
+  { key: 'reconciliation.create', module: 'reconciliation', action: 'create', desc: 'Initiate automated and manual bank statement reconciliation', resource: 'reconciliation' },
+  { key: 'reconciliation.approve', module: 'reconciliation', action: 'approve', desc: 'Approve reconciled items and trigger general ledger postings', resource: 'reconciliation' },
+
+  // Collections
+  { key: 'collections.read', module: 'collections', action: 'read', desc: 'View collection queues, aging receivables, and debtor notes', resource: 'collection' },
+  { key: 'collections.assign', module: 'collections', action: 'assign', desc: 'Assign customer collection cases to collections agents', resource: 'collection' },
+  { key: 'collections.manage_promises', module: 'collections', action: 'manage_promises', desc: 'Record and track payment promises and follow-up schedules', resource: 'collection' },
+
+  // Reports
+  { key: 'reports.read', module: 'reports', action: 'read', desc: 'Access and view receivables aging, DSO, and cash flow analytics', resource: 'report' },
+  { key: 'reports.export', module: 'reports', action: 'export', desc: 'Export financial reports and raw accounting ledgers', resource: 'report' },
+
+  // Members
+  { key: 'members.read', module: 'members', action: 'read', desc: 'View organization member list and contact details', resource: 'member' },
+  { key: 'members.invite', module: 'members', action: 'invite', desc: 'Send invitation tokens to onboard new team members', resource: 'member' },
+  { key: 'members.remove', module: 'members', action: 'remove', desc: 'Suspend or remove members from the organization', resource: 'member' },
+
+  // Roles
+  { key: 'roles.read', module: 'roles', action: 'read', desc: 'Inspect system role templates and custom organization roles', resource: 'role' },
+  { key: 'roles.create', module: 'roles', action: 'create', desc: 'Create custom organization roles and configure permissions', resource: 'role' },
+  { key: 'roles.update', module: 'roles', action: 'update', desc: 'Update display name, description, and permission mappings of custom roles', resource: 'role' },
+  { key: 'roles.delete', module: 'roles', action: 'delete', desc: 'Archive custom organization roles', resource: 'role' },
+  { key: 'roles.assign', module: 'roles', action: 'assign', desc: 'Assign or revoke roles for organization members', resource: 'role' },
+  { key: 'roles.manage', module: 'roles', action: 'manage', desc: 'Full administrative governance over roles and authorization policies', resource: 'role' },
+
+  // Organization Settings
+  { key: 'organization.settings.read', module: 'organization', action: 'settings.read', desc: 'View organization configuration, currency, and timezone settings', resource: 'settings' },
+  { key: 'organization.settings.update', module: 'organization', action: 'settings.update', desc: 'Update organization operational preferences and compliance profile', resource: 'settings' }
+];
+
+const SYSTEM_ROLES = [
+  {
+    key: 'business_owner',
+    name: 'Business Owner',
+    desc: 'Complete operational and governance authority within the organization tenant',
+    is_protected: true,
+    is_default: false,
+    permissions: PERMISSIONS.map((p) => p.key)
+  },
+  {
+    key: 'admin',
+    name: 'Admin',
+    desc: 'Tenant administration, team onboarding, and operational management',
+    is_protected: true,
+    is_default: false,
+    permissions: [
+      'customers.read', 'customers.create', 'customers.update',
+      'invoices.read', 'invoices.create', 'invoices.update', 'invoices.issue',
+      'payments.read', 'payments.record', 'payments.allocate',
+      'reconciliation.read',
+      'collections.read', 'collections.assign', 'collections.manage_promises',
+      'reports.read', 'reports.export',
+      'members.read', 'members.invite', 'members.remove',
+      'roles.read', 'roles.create', 'roles.update', 'roles.assign',
+      'organization.settings.read', 'organization.settings.update'
+    ]
+  },
+  {
+    key: 'finance_manager',
+    name: 'Finance Manager',
+    desc: 'Supervises billing, payment recording, ledger matching, and debt recovery',
+    is_protected: true,
+    is_default: false,
+    permissions: [
+      'customers.read',
+      'invoices.read', 'invoices.create', 'invoices.update', 'invoices.issue',
+      'payments.read', 'payments.record', 'payments.allocate',
+      'reconciliation.read', 'reconciliation.create', 'reconciliation.approve',
+      'collections.read', 'collections.manage_promises',
+      'reports.read', 'reports.export'
+    ]
+  },
+  {
+    key: 'accountant',
+    name: 'Accountant',
+    desc: 'Day-to-day invoice creation, receipt logging, and statement reconciliation',
+    is_protected: true,
+    is_default: false,
+    permissions: [
+      'customers.read',
+      'invoices.read', 'invoices.create',
+      'payments.read', 'payments.record',
+      'reconciliation.read', 'reconciliation.create',
+      'reports.read'
+    ]
+  },
+  {
+    key: 'collections_agent',
+    name: 'Collections Agent',
+    desc: 'Executes customer recovery follow-ups, logging promises, and tracking aging debt',
+    is_protected: true,
+    is_default: false,
+    permissions: [
+      'customers.read',
+      'invoices.read',
+      'collections.read', 'collections.assign', 'collections.manage_promises'
+    ]
+  },
+  {
+    key: 'viewer',
+    name: 'Viewer',
+    desc: 'Read-only visibility across authorized business records without write privileges',
+    is_protected: true,
+    is_default: true,
+    permissions: [
+      'customers.read',
+      'invoices.read',
+      'payments.read',
+      'reconciliation.read',
+      'collections.read',
+      'reports.read',
+      'members.read',
+      'organization.settings.read'
+    ]
+  }
+];
+
+module.exports = {
+  async up(queryInterface, _Sequelize) {
+    const permissionMap = new Map();
+
+    // 1. Upsert Permissions
+    for (const p of PERMISSIONS) {
+      const existing = await queryInterface.rawSelect(
+        'permissions',
+        { where: { permission_key: p.key } },
+        ['id']
+      );
+
+      let permId = existing;
+      if (!existing) {
+        permId = crypto.randomUUID();
+        await queryInterface.bulkInsert('permissions', [
+          {
+            id: permId,
+            permission_key: p.key,
+            module: p.module,
+            action: p.action,
+            description: p.desc,
+            resource_type: p.resource,
+            is_system: true,
+            created_at: new Date(),
+            updated_at: new Date()
+          }
+        ]);
+      }
+      permissionMap.set(p.key, permId);
+    }
+
+    // 2. Upsert System Roles & Permissions
+    for (const r of SYSTEM_ROLES) {
+      const existingRole = await queryInterface.rawSelect(
+        'roles',
+        { where: { organization_id: null, role_key: r.key } },
+        ['id']
+      );
+
+      let roleId = existingRole;
+      if (!existingRole) {
+        roleId = crypto.randomUUID();
+        await queryInterface.bulkInsert('roles', [
+          {
+            id: roleId,
+            organization_id: null,
+            role_key: r.key,
+            display_name: r.name,
+            description: r.desc,
+            is_system: true,
+            is_default: r.is_default,
+            is_protected: r.is_protected,
+            status: 'active',
+            created_by: null,
+            created_at: new Date(),
+            updated_at: new Date()
+          }
+        ]);
+      }
+
+      // Map role permissions
+      for (const permKey of r.permissions) {
+        const permId = permissionMap.get(permKey);
+        if (permId) {
+          const mappingExists = await queryInterface.rawSelect(
+            'role_permissions',
+            { where: { role_id: roleId, permission_id: permId } },
+            ['id']
+          );
+
+          if (!mappingExists) {
+            await queryInterface.bulkInsert('role_permissions', [
+              {
+                id: crypto.randomUUID(),
+                role_id: roleId,
+                permission_id: permId,
+                created_at: new Date()
+              }
+            ]);
+          }
+        }
+      }
+    }
+  },
+
+  async down(queryInterface) {
+    await queryInterface.bulkDelete('role_permissions', null, {});
+    await queryInterface.bulkDelete('roles', { is_system: true }, {});
+    await queryInterface.bulkDelete('permissions', { is_system: true }, {});
+  }
+};

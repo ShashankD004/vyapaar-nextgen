@@ -35,7 +35,20 @@ AMQP Topic Routing Keys follow the versioned pattern:
 
 ---
 
-## 4. Contract Envelope Definition (TypeScript / JSDoc Reference)
+## 4. Access Control Microservice Event Matrix (Implemented in Module 4)
+
+| Event Type | Routing Key | Aggregate | Payload Highlights | Trigger Condition |
+| :--- | :--- | :--- | :--- | :--- |
+| `vyapaar.role.created` | `role.created.v1` | `role` | `id`, `organization_id`, `role_key`, `display_name`, `created_by` | Custom role created |
+| `vyapaar.role.updated` | `role.updated.v1` | `role` | `id`, `organization_id`, `display_name`, `description`, `updated_by` | Custom role updated |
+| `vyapaar.role.permissions_updated` | `role.permissions_updated.v1` | `role` | `id`, `organization_id`, `permissions`, `updated_by` | Role permissions replaced |
+| `vyapaar.role.archived` | `role.archived.v1` | `role` | `id`, `organization_id`, `archived_by` | Custom role archived |
+| `vyapaar.user_role.assigned` | `user_role.assigned.v1` | `user_role_assignment` | `id`, `organization_id`, `user_id`, `role_id`, `assigned_by` | Role assigned to user |
+| `vyapaar.user_role.revoked` | `user_role.revoked.v1` | `user_role_assignment` | `id`, `organization_id`, `user_id`, `role_id`, `revoked_by` | Role assignment revoked |
+
+---
+
+## 5. Contract Envelope Definition (TypeScript / JSDoc Reference)
 
 ```typescript
 interface EventEnvelope<T = unknown> {

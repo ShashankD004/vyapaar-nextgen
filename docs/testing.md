@@ -17,10 +17,11 @@ Vyapaar NextGEN follows an automated testing strategy based on the standard test
 
 ---
 
-## 2. Test Execution in Module 3
+## 2. Test Execution in Module 4
 
 ### 2.1. Monorepo Scripts
 - **Run all monorepo tests**: `npm run test` (executes across all workspaces).
+- **Run Access Control Service tests**: `npm run test --workspace=@vyapaar/access-control` (Vitest).
 - **Run Organizations Service tests**: `npm run test --workspace=@vyapaar/organizations` (Vitest).
 - **Run Auth Service tests**: `npm run test --workspace=@vyapaar/auth` (Vitest).
 - **Run Gateway tests**: `npm run test --workspace=@vyapaar/gateway` (`node --test`).
@@ -32,7 +33,47 @@ Vyapaar NextGEN follows an automated testing strategy based on the standard test
 
 ## 3. Test Suites Implemented
 
-### 3.1. Organizations Microservice Tests (`apps/api/services/organizations/tests/organizations.test.js`)
+### 3.1. Access Control Microservice Tests (`apps/api/services/access-control/tests/access-control.test.js`)
+The Access Control Service test suite features **30 automated tests**:
+1. **Health & Permission Catalogue**:
+   - `GET /health` returns operational metadata.
+   - Unauthenticated access returns `401 Unauthorized`.
+   - Missing organization context returns `400 Bad Request`.
+   - Unauthorized access without `roles.read` returns `403 Forbidden`.
+   - Authorized query returns all 32 granular permissions catalogue entries.
+2. **Roles Management & Immutability Safeguards**:
+   - Lists seeded system roles (`business_owner`, `admin`, `finance_manager`, `accountant`, `collections_agent`, `viewer`).
+   - Retrieves role details with mapped permissions.
+   - System role modification attempt returns `403 Forbidden` (`cannot be modified`).
+   - System role permission replacement returns `403 Forbidden` (`cannot be modified`).
+   - System role archival returns `403 Forbidden` (`cannot be archived`).
+3. **Custom Role Lifecycle**:
+   - Creates custom tenant role with valid permission subsets.
+   - Rejects invalid or unknown permissions (`422 Unprocessable Entity`).
+   - Rejects duplicate custom role names in the same organization (`409 Conflict`).
+   - Updates custom role display name and description.
+   - Replaces custom role permission mappings atomically within a transaction.
+   - Archives custom role.
+4. **Role Assignments & Invariant Safeguards**:
+   - Assigns role to user in organization.
+   - Rejects duplicate active role assignment with `409 Conflict`.
+   - Revokes role assignment.
+   - **Critical Invariant Safeguard**: Prevents revoking the last remaining active Business Owner in an organization (`403 Forbidden`).
+   - **Privilege Escalation Safeguard**: Prevents non-owners/non-managers from assigning the `business_owner` role (`403 Forbidden`).
+5. **Authorization Engine & Dynamic Evaluation**:
+   - `getEffectivePermissions` merges permissions across multiple active roles.
+   - `hasPermission`, `hasAnyPermission`, and `hasAllPermissions` evaluate accurately.
+   - `authorizeResourceAccess` validates contextual access with resource owner bypass.
+   - `GET /me/permissions` returns effective permissions and assigned roles for current user.
+   - `POST /authorize` dynamically evaluates single and multiple permission requirements.
+6. **Multi-Tenant Isolation**:
+   - Custom role created in Tenant 1 cannot be seen, edited, or deleted in Tenant 2 (`404 Not Found`).
+   - Permissions granted in Tenant 1 do not authorize access in Tenant 2.
+7. **Caching & Invalidation**:
+   - Subsequent checks hit memory/Redis cache.
+   - Revoking role assignment immediately invalidates cache.
+
+### 3.2. Organizations Microservice Tests (`apps/api/services/organizations/tests/organizations.test.js`)
 The Organizations Service test suite features **21 automated multi-tenant, membership, and security tests**:
 1. **System Health & Infrastructure**:
    - `GET /health` returns operational metadata.
@@ -107,9 +148,10 @@ The Shared library test suite features **12 automated tests**:
 
 | Workspace | Test Suite File | Test Framework | Tests Passed | Tests Failed | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`apps/api/services/organizations`** | `tests/organizations.test.js` | Vitest 2.1 | **21** | 0 | **PASSED** |
+| **`apps/api/services/access-control`** | `tests/access-control.test.js` | Vitest 2.1 | **30** | 0 | **PASSED** |
+| `apps/api/services/organizations` | `tests/organizations.test.js` | Vitest 2.1 | **21** | 0 | **PASSED** |
 | `apps/api/services/auth` | `tests/auth.test.js` | Vitest 2.1 | **31** | 0 | **PASSED** |
-| `apps/api/gateway` | `tests/gateway.test.js` & `health.test.js` | Node test runner | **21** | 0 | **PASSED** |
+| `apps/api/gateway` | `tests/gateway.test.js` & `health.test.js` | Node test runner | **22** | 0 | **PASSED** |
 | `packages/shared` | `tests/shared.test.js` | Node test runner | **12** | 0 | **PASSED** |
-| `apps/web` | `vite.config.js` | Node check | **Pass** | 0 | **PASSED** |
-| **Total Monorepo** | **Full Verification** | - | **85** | **0** | **100% PASS** |
+| `apps/web` | `vite build` | Vite 6 | **Pass** | 0 | **PASSED** |
+| **Total Monorepo** | **Full Verification** | - | **116** | **0** | **100% PASS** |

@@ -371,7 +371,133 @@ Revokes a pending invitation.
 
 ---
 
-## 5. Standard Error Envelope Format
+## 5. Access Control Microservice Endpoints (`/api/v1/access-control`)
+
+### 5.1. List Granular Permissions
+Lists all 32 granular system permissions in the catalogue.
+- **Method**: `GET`
+- **Path**: `/api/v1/access-control/permissions`
+- **Headers**: `Authorization: Bearer <jwt>`, `X-Organization-Id: <org_uuid>`
+- **Required Permission**: `roles.read`
+- **Response Code**: `200 OK`
+
+### 5.2. List Roles
+Lists system role templates and tenant-scoped custom roles.
+- **Method**: `GET`
+- **Path**: `/api/v1/access-control/roles?type=system|custom`
+- **Headers**: `Authorization: Bearer <jwt>`, `X-Organization-Id: <org_uuid>`
+- **Required Permission**: `roles.read`
+- **Response Code**: `200 OK`
+
+### 5.3. Get Role Details
+Retrieves details and mapped permissions for a specific role.
+- **Method**: `GET`
+- **Path**: `/api/v1/access-control/roles/:roleId`
+- **Headers**: `Authorization: Bearer <jwt>`, `X-Organization-Id: <org_uuid>`
+- **Required Permission**: `roles.read`
+- **Response Code**: `200 OK`
+
+### 5.4. Create Custom Role
+Creates a custom role scoped to the tenant organization.
+- **Method**: `POST`
+- **Path**: `/api/v1/access-control/roles`
+- **Headers**: `Authorization: Bearer <jwt>`, `X-Organization-Id: <org_uuid>`
+- **Required Permission**: `roles.create`
+- **Request Body**:
+```json
+{
+  "name": "Billing Auditor",
+  "description": "Audits billing invoices and payment allocations",
+  "permissions": ["invoices.read", "payments.read", "reports.read"]
+}
+```
+- **Response Code**: `201 Created`
+
+### 5.5. Update Custom Role
+Updates display name and description of custom role.
+- **Method**: `PATCH`
+- **Path**: `/api/v1/access-control/roles/:roleId`
+- **Headers**: `Authorization: Bearer <jwt>`, `X-Organization-Id: <org_uuid>`
+- **Required Permission**: `roles.update`
+- **Response Code**: `200 OK`
+
+### 5.6. Replace Custom Role Permissions
+Atomically replaces the assigned permission set of a custom role.
+- **Method**: `PUT`
+- **Path**: `/api/v1/access-control/roles/:roleId/permissions`
+- **Headers**: `Authorization: Bearer <jwt>`, `X-Organization-Id: <org_uuid>`
+- **Required Permission**: `roles.update`
+- **Request Body**:
+```json
+{
+  "permissions": ["invoices.read", "invoices.create", "payments.read"]
+}
+```
+- **Response Code**: `200 OK`
+
+### 5.7. Archive Custom Role
+Archives a custom role.
+- **Method**: `DELETE`
+- **Path**: `/api/v1/access-control/roles/:roleId`
+- **Headers**: `Authorization: Bearer <jwt>`, `X-Organization-Id: <org_uuid>`
+- **Required Permission**: `roles.delete`
+- **Response Code**: `200 OK`
+
+### 5.8. Assign Role to User
+Assigns an active role to an organization member.
+- **Method**: `POST`
+- **Path**: `/api/v1/access-control/assignments`
+- **Headers**: `Authorization: Bearer <jwt>`, `X-Organization-Id: <org_uuid>`
+- **Required Permission**: `roles.assign`
+- **Request Body**:
+```json
+{
+  "userId": "11111111-2222-3333-4444-555555555555",
+  "roleId": "22222222-3333-4444-5555-666666666666"
+}
+```
+- **Response Code**: `201 Created`
+
+### 5.9. Revoke Role Assignment
+Revokes an existing role assignment. Protected by owner invariant safeguard.
+- **Method**: `DELETE`
+- **Path**: `/api/v1/access-control/assignments/:assignmentId`
+- **Headers**: `Authorization: Bearer <jwt>`, `X-Organization-Id: <org_uuid>`
+- **Required Permission**: `roles.assign`
+- **Response Code**: `200 OK`
+
+### 5.10. List User Roles
+Lists active role assignments for a member.
+- **Method**: `GET`
+- **Path**: `/api/v1/access-control/assignments/user/:userId`
+- **Headers**: `Authorization: Bearer <jwt>`, `X-Organization-Id: <org_uuid>`
+- **Required Permission**: `roles.read`
+- **Response Code**: `200 OK`
+
+### 5.11. Current User Permissions
+Returns effective permissions and assigned roles for current authenticated user.
+- **Method**: `GET`
+- **Path**: `/api/v1/access-control/me/permissions`
+- **Headers**: `Authorization: Bearer <jwt>`, `X-Organization-Id: <org_uuid>`
+- **Response Code**: `200 OK`
+
+### 5.12. Dynamic Permission Evaluation
+Dynamically evaluates permission requirements for caller in active organization.
+- **Method**: `POST`
+- **Path**: `/api/v1/access-control/authorize`
+- **Headers**: `Authorization: Bearer <jwt>`, `X-Organization-Id: <org_uuid>`
+- **Request Body**:
+```json
+{
+  "permissions": ["invoices.read", "payments.record"],
+  "mode": "all"
+}
+```
+- **Response Code**: `200 OK`
+
+---
+
+## 6. Standard Error Envelope Format
 
 All unhandled errors and operational client exceptions return a structured error response:
 

@@ -4,10 +4,11 @@
 
 Vyapaar NextGEN follows the **Database-per-Service** architectural pattern to ensure loose coupling, independent scalability, and strict bounded context encapsulation across microservices.
 
-> **Current Implementation Status (Module 3):**
+> **Current Implementation Status (Module 4):**
 > - **Authentication Microservice (`auth-service`)**: PostgreSQL persistence implemented via Sequelize (`auth_users`, `auth_refresh_sessions`, `auth_password_reset_tokens`, `auth_email_verification_tokens`).
 > - **Organizations Microservice (`organizations-service`)**: PostgreSQL persistence implemented via Sequelize (`organizations`, `organization_members`, `organization_invitations`, `organization_settings`, `outbox_events`).
-> - Dual-dialect capability: PostgreSQL for production and dev; SQLite in-memory for zero-dependency test automation.
+> - **Access Control Microservice (`access-control-service`)**: PostgreSQL persistence implemented via Sequelize (`permissions`, `roles`, `role_permissions`, `user_role_assignments`, `outbox_events`).
+> - Dual-dialect capability: PostgreSQL for production and dev; SQLite in-memory for zero-dependency test automation across all services.
 
 ---
 
@@ -228,7 +229,70 @@ Implements the transactional outbox pattern to guarantee reliable event dispatch
 
 ---
 
-## 5. Planned Schemas for Subsequent Modules
+## 5. Implemented Database Schema: Access Control Microservice
+
+### 5.1. `permissions`
+Master immutable granular permission catalogue across business and governance domains.
+
+| Column | Type | Nullable | Default | Description |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key |
+| `permission_key` | `VARCHAR(100)` | No | - | Unique system permission key (e.g., `invoices.create`) |
+| `module` | `VARCHAR(50)` | No | - | Functional module (`invoices`, `payments`, etc.) |
+| `action` | `VARCHAR(50)` | No | - | Granular operation (`read`, `create`, `issue`, etc.) |
+| `description` | `VARCHAR(255)` | No | - | Human-readable explanation of granted capability |
+| `resource_type` | `VARCHAR(50)` | No | - | Resource identifier (`invoice`, `customer`, etc.) |
+| `is_system` | `BOOLEAN` | No | `true` | Immutable system permission flag |
+| `created_at` | `TIMESTAMPTZ` | No | `NOW()` | Creation audit timestamp |
+| `updated_at` | `TIMESTAMPTZ` | No | `NOW()` | Update audit timestamp |
+
+### 5.2. `roles`
+System role templates (`organization_id = NULL`) and tenant-scoped custom roles.
+
+| Column | Type | Nullable | Default | Description |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key |
+| `organization_id` | `UUID` | Yes | `NULL` | Tenant ID (NULL for system roles) |
+| `role_key` | `VARCHAR(100)` | No | - | Role key / slug |
+| `display_name` | `VARCHAR(100)` | No | - | Human-readable role title |
+| `description` | `VARCHAR(255)` | Yes | `NULL` | Role purpose and scope |
+| `is_system` | `BOOLEAN` | No | `false` | System role indicator |
+| `is_default` | `BOOLEAN` | No | `false` | Default role assignment flag |
+| `is_protected` | `BOOLEAN` | No | `false` | Protected from modification/archival |
+| `status` | `ENUM` | No | `'active'` | `'active'`, `'archived'` |
+| `created_by` | `UUID` | Yes | `NULL` | Actor user ID |
+| `created_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit creation time |
+| `updated_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit update time |
+
+### 5.3. `role_permissions`
+Many-to-many junction mapping roles to assigned permissions.
+
+| Column | Type | Nullable | Default | Description |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key |
+| `role_id` | `UUID` | No | - | Foreign Key -> `roles(id)` |
+| `permission_id`| `UUID` | No | - | Foreign Key -> `permissions(id)` |
+| `created_at` | `TIMESTAMPTZ` | No | `NOW()` | Mapping creation timestamp |
+
+### 5.4. `user_role_assignments`
+Tenant member role bindings with active/revoked lifecycle.
+
+| Column | Type | Nullable | Default | Description |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key |
+| `organization_id`| `UUID` | No | - | Target organization UUID |
+| `user_id` | `UUID` | No | - | Target user UUID |
+| `role_id` | `UUID` | No | - | Foreign Key -> `roles(id)` |
+| `assigned_by` | `UUID` | No | - | Actor user who performed assignment |
+| `status` | `ENUM` | No | `'active'` | `'active'`, `'revoked'` |
+| `revoked_by` | `UUID` | Yes | `NULL` | Actor user who revoked assignment |
+| `revoked_at` | `TIMESTAMPTZ` | Yes | `NULL` | Revocation timestamp |
+| `created_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit creation time |
+| `updated_at` | `TIMESTAMPTZ` | No | `NOW()` | Audit update time |
+
+---
+
+## 6. Planned Schemas for Subsequent Modules
 
 | Schema Name | Target Service | Key Tables Planned |
 | :--- | :--- | :--- |
