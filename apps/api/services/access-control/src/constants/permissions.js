@@ -1,0 +1,252 @@
+/**
+ * Vyapaar NextGEN — Master Permission Catalogue
+ * Controlled, immutable system permissions across business and governance domains.
+ */
+
+export const PERMISSION_CATALOGUE = Object.freeze([
+  // --- Customers Domain ---
+  {
+    permission_key: 'customers.read',
+    module: 'customers',
+    action: 'read',
+    description: 'View customer records, credit terms, and contact information',
+    resource_type: 'customer'
+  },
+  {
+    permission_key: 'customers.create',
+    module: 'customers',
+    action: 'create',
+    description: 'Register and onboard new customer accounts',
+    resource_type: 'customer'
+  },
+  {
+    permission_key: 'customers.update',
+    module: 'customers',
+    action: 'update',
+    description: 'Modify customer profile, addresses, and credit limits',
+    resource_type: 'customer'
+  },
+  {
+    permission_key: 'customers.archive',
+    module: 'customers',
+    action: 'archive',
+    description: 'Archive or deactivate customer accounts',
+    resource_type: 'customer'
+  },
+
+  // --- Invoices Domain ---
+  {
+    permission_key: 'invoices.read',
+    module: 'invoices',
+    action: 'read',
+    description: 'View sales invoices, credit notes, and billing history',
+    resource_type: 'invoice'
+  },
+  {
+    permission_key: 'invoices.create',
+    module: 'invoices',
+    action: 'create',
+    description: 'Draft new sales invoices and billing documents',
+    resource_type: 'invoice'
+  },
+  {
+    permission_key: 'invoices.update',
+    module: 'invoices',
+    action: 'update',
+    description: 'Modify draft invoices and line items prior to issuance',
+    resource_type: 'invoice'
+  },
+  {
+    permission_key: 'invoices.issue',
+    module: 'invoices',
+    action: 'issue',
+    description: 'Finalize, generate IRN, and legally issue GST tax invoices',
+    resource_type: 'invoice'
+  },
+  {
+    permission_key: 'invoices.void',
+    module: 'invoices',
+    action: 'void',
+    description: 'Cancel or void issued invoices with audit trail',
+    resource_type: 'invoice'
+  },
+
+  // --- Payments Domain ---
+  {
+    permission_key: 'payments.read',
+    module: 'payments',
+    action: 'read',
+    description: 'View incoming customer payment records, receipts, and allocations',
+    resource_type: 'payment'
+  },
+  {
+    permission_key: 'payments.record',
+    module: 'payments',
+    action: 'record',
+    description: 'Record received customer payments across supported channels',
+    resource_type: 'payment'
+  },
+  {
+    permission_key: 'payments.allocate',
+    module: 'payments',
+    action: 'allocate',
+    description: 'Allocate recorded payments against outstanding invoices',
+    resource_type: 'payment'
+  },
+  {
+    permission_key: 'payments.reverse',
+    module: 'payments',
+    action: 'reverse',
+    description: 'Reverse recorded payments or issued receipts (Sensitive financial action)',
+    resource_type: 'payment'
+  },
+
+  // --- Reconciliation Domain ---
+  {
+    permission_key: 'reconciliation.read',
+    module: 'reconciliation',
+    action: 'read',
+    description: 'View bank statement matching records and ledger balances',
+    resource_type: 'reconciliation'
+  },
+  {
+    permission_key: 'reconciliation.create',
+    module: 'reconciliation',
+    action: 'create',
+    description: 'Initiate automated and manual bank statement reconciliation',
+    resource_type: 'reconciliation'
+  },
+  {
+    permission_key: 'reconciliation.approve',
+    module: 'reconciliation',
+    action: 'approve',
+    description: 'Approve reconciled items and trigger general ledger postings',
+    resource_type: 'reconciliation'
+  },
+
+  // --- Collections & Cash Recovery Domain ---
+  {
+    permission_key: 'collections.read',
+    module: 'collections',
+    action: 'read',
+    description: 'View collection queues, aging receivables, and debtor notes',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.assign',
+    module: 'collections',
+    action: 'assign',
+    description: 'Assign customer collection cases to collections agents',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.manage_promises',
+    module: 'collections',
+    action: 'manage_promises',
+    description: 'Record and track payment promises and follow-up schedules',
+    resource_type: 'collection'
+  },
+
+  // --- Financial & Operational Reports ---
+  {
+    permission_key: 'reports.read',
+    module: 'reports',
+    action: 'read',
+    description: 'Access and view receivables aging, DSO, and cash flow analytics',
+    resource_type: 'report'
+  },
+  {
+    permission_key: 'reports.export',
+    module: 'reports',
+    action: 'export',
+    description: 'Export financial reports and raw accounting ledgers',
+    resource_type: 'report'
+  },
+
+  // --- Members & Organization Governance ---
+  {
+    permission_key: 'members.read',
+    module: 'members',
+    action: 'read',
+    description: 'View organization member list and contact details',
+    resource_type: 'member'
+  },
+  {
+    permission_key: 'members.invite',
+    module: 'members',
+    action: 'invite',
+    description: 'Send invitation tokens to onboard new team members',
+    resource_type: 'member'
+  },
+  {
+    permission_key: 'members.remove',
+    module: 'members',
+    action: 'remove',
+    description: 'Suspend or remove members from the organization',
+    resource_type: 'member'
+  },
+
+  // --- Roles & Access Control Governance ---
+  {
+    permission_key: 'roles.read',
+    module: 'roles',
+    action: 'read',
+    description: 'Inspect system role templates and custom organization roles',
+    resource_type: 'role'
+  },
+  {
+    permission_key: 'roles.create',
+    module: 'roles',
+    action: 'create',
+    description: 'Create custom organization roles and configure permissions',
+    resource_type: 'role'
+  },
+  {
+    permission_key: 'roles.update',
+    module: 'roles',
+    action: 'update',
+    description: 'Update display name, description, and permission mappings of custom roles',
+    resource_type: 'role'
+  },
+  {
+    permission_key: 'roles.delete',
+    module: 'roles',
+    action: 'delete',
+    description: 'Archive custom organization roles',
+    resource_type: 'role'
+  },
+  {
+    permission_key: 'roles.assign',
+    module: 'roles',
+    action: 'assign',
+    description: 'Assign or revoke roles for organization members',
+    resource_type: 'role'
+  },
+  {
+    permission_key: 'roles.manage',
+    module: 'roles',
+    action: 'manage',
+    description: 'Full administrative governance over roles and authorization policies',
+    resource_type: 'role'
+  },
+
+  // --- Organization Settings ---
+  {
+    permission_key: 'organization.settings.read',
+    module: 'organization',
+    action: 'settings.read',
+    description: 'View organization configuration, currency, and timezone settings',
+    resource_type: 'settings'
+  },
+  {
+    permission_key: 'organization.settings.update',
+    module: 'organization',
+    action: 'settings.update',
+    description: 'Update organization operational preferences and compliance profile',
+    resource_type: 'settings'
+  }
+]);
+
+export const VALID_PERMISSION_KEYS = new Set(
+  PERMISSION_CATALOGUE.map((p) => p.permission_key)
+);
