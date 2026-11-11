@@ -27,7 +27,7 @@ export const SERVICE_REGISTRY = Object.freeze({
     timeoutMs: parseInt(process.env.ACCESS_CONTROL_TIMEOUT_MS || '3000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/access-control',
-    enabled: false
+    enabled: true
   },
   customers: {
     name: 'customer-service',

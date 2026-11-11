@@ -25,7 +25,7 @@ apiV1Router.get('/', (req, res) => {
     correlationId: req.correlationId,
     activeServicesCount: activeServices.length,
     services: activeServices,
-    note: 'Module 3: API Gateway active with Auth and Organizations Services registered.'
+    note: 'Module 4: API Gateway active with Auth, Organizations, and Access Control Services registered.'
   });
 });
 
@@ -38,4 +38,9 @@ if (SERVICE_REGISTRY.auth.enabled) {
 if (SERVICE_REGISTRY.organizations.enabled) {
   apiV1Router.use('/organizations', createServiceProxy(SERVICE_REGISTRY.organizations));
   apiV1Router.use('/invitations', createServiceProxy(SERVICE_REGISTRY.organizations));
+}
+
+// Forward /api/v1/access-control/* requests to Access Control Microservice
+if (SERVICE_REGISTRY.accessControl.enabled) {
+  apiV1Router.use('/access-control', createServiceProxy(SERVICE_REGISTRY.accessControl));
 }
