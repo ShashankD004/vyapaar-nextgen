@@ -1,6 +1,6 @@
 # Vyapaar NextGEN &mdash; Enterprise Microservices Platform
 
-[![Module 3](https://img.shields.io/badge/Module%203-Organizations%20Active-emerald.svg)](#)
+[![Module 4](https://img.shields.io/badge/Module%204-Access%20Control%20Active-emerald.svg)](#)
 [![Node.js](https://img.shields.io/badge/Node.js-v24.20.0-green.svg)](https://nodejs.org)
 [![Docker](https://img.shields.io/badge/Docker-v29.7.2-blue.svg)](https://www.docker.com)
 [![License](https://img.shields.io/badge/License-Proprietary-slate.svg)](#)
@@ -14,12 +14,13 @@ Vyapaar NextGEN is an enterprise-grade, distributed, event-driven commerce and E
 ```text
 Vyapaar NextGEN/
 ├── apps/
-│   ├── web/                     # React 18 + Vite 6 frontend application
+│   ├── web/                     # React 18 + Vite 6 frontend application (useAuthorization, <Can>)
 │   └── api/
 │       ├── gateway/             # Express API Gateway (Port 4000: CORS, Helmet, Rate Limit, Proxies)
 │       ├── services/
 │       │   ├── auth/            # Auth Microservice (Port 4001: JWT, Refresh Rotation, Sessions)
-│       │   └── organizations/   # Organizations Microservice (Port 4002: Multi-Tenancy, RBAC, Invites)
+│       │   ├── organizations/   # Organizations Microservice (Port 4002: Multi-Tenancy, RBAC, Invites)
+│       │   └── access-control/  # Access Control Microservice (Port 4003: RBAC, 32 Permissions, Cache)
 │       └── infrastructure/      # Shared backend infrastructure
 ├── packages/
 │   └── shared/                  # Standard errors, logger, CloudEvents, validation
@@ -62,13 +63,17 @@ Verify container status:
 docker compose ps
 ```
 
-### 3.3. Run Database Migrations
+### 3.3. Run Database Migrations & Seeders
 ```powershell
 # Migrate Auth Service
 npm run migrate:auth
 
 # Migrate Organizations Service
 npm run migrate:organizations
+
+# Migrate & Seed Access Control Service
+npm run migrate:access-control
+npm run seed:access-control
 ```
 
 ### 3.4. Run Development Services
@@ -95,6 +100,13 @@ npm run dev:organizations
 *Health endpoint: http://localhost:4002/health*
 *Swagger UI docs: http://localhost:4002/api/v1/organizations/docs*
 
+**Access Control Microservice (Port 4003):**
+```powershell
+npm run dev:access-control
+```
+*Health endpoint: http://localhost:4003/health*
+*Swagger UI docs: http://localhost:4003/api/v1/access-control/docs*
+
 **Web Frontend (Port 5173):**
 ```powershell
 npm run dev:web
@@ -114,7 +126,7 @@ npm run infra:down
 # Run static code analysis (ESLint)
 npm run lint
 
-# Run all automated test suites across all workspaces (85 tests)
+# Run all automated test suites across all workspaces (116 tests)
 npm run test
 
 # Run production build across all workspaces

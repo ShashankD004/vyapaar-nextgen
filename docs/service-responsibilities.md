@@ -11,7 +11,8 @@ This document defines the exact boundary, ownership, key operations, and phase a
 | **API Gateway** | `apps/api/gateway` | Module 1 | **Implemented** | Central routing, CORS, Helmet, correlation tracking, rate limiting, OpenAPI docs, service proxies |
 | **Auth Service** | `apps/api/services/auth` | Module 2 | **Implemented** | Identity management, registration, login, refresh rotation, reuse detection, session revocation, password reset |
 | **Organizations Service** | `apps/api/services/organizations` | Module 3 | **Implemented** | Multi-tenant organization boundaries, memberships, tenant RBAC, owner safeguards, invitations, settings |
-| **Web Frontend** | `apps/web` | Module 0 | **Implemented** | Single-page UI, layout shells, gateway health display |
+| **Access Control Service** | `apps/api/services/access-control` | Module 4 | **Implemented** | Granular permissions catalogue (32 entries), system & custom roles, owner invariant safeguards, permission caching, authorization engine |
+| **Web Frontend** | `apps/web` | Module 0 | **Implemented** | Single-page UI, layout shells, gateway health display, useAuthorization hook, Can component |
 | **Shared Package** | `packages/shared` | Module 0 | **Implemented** | Standard errors, structured logger, CloudEvents envelopes, Zod primitives |
 | **Customer Service** | `apps/api/services/customer` | Module 4 | Planned | Customer master record, contact details, GSTIN verification, credit limits |
 | **Vendor Service** | `apps/api/services/vendor` | Module 4 | Planned | Supplier records, procurement agreements, bank details, vendor ledger links |
@@ -79,7 +80,24 @@ This document defines the exact boundary, ownership, key operations, and phase a
   - Swagger UI documentation at `/api/v1/organizations/docs`.
 - **Constraints**: Does not perform direct queries or joins against Auth Service database tables; relies strictly on standard JWT verification for caller identity.
 
-### 2.4. Shared Foundation (`packages/shared`) &mdash; Implemented in Module 0
+### 2.4. Access Control Microservice (`apps/api/services/access-control`) &mdash; Implemented in Module 4
+- **Boundary**: Internal authorization and RBAC governance microservice on port 4003.
+- **Responsibilities**:
+  - Authoritative catalogue of 32 granular permissions covering core operational domains.
+  - Predefined system role templates (`business_owner`, `admin`, `finance_manager`, `accountant`, `collections_agent`, `viewer`).
+  - Immutability safeguards preventing modification, deletion, or permission replacement of system roles.
+  - Tenant-scoped custom role creation, update, and archival.
+  - Member role assignments with duplicate active assignment prevention.
+  - Critical invariant safeguard: Prevents revoking the last remaining active `business_owner` role in any organization (`403 Forbidden`).
+  - Privilege escalation safeguard: Prevents non-owners/non-managers from assigning the `business_owner` role (`403 Forbidden`).
+  - Dynamic Authorization Engine providing `getEffectivePermissions`, `hasPermission`, `hasAnyPermission`, `hasAllPermissions`, and contextual resource evaluation.
+  - High-performance distributed caching (`perms:{organizationId}:{userId}`) with Redis and automatic in-memory map fallback.
+  - Event-driven cache invalidation subscribing to organization lifecycle and membership events.
+  - Transactional outbox pattern emitting CloudEvents v1.0 specifications to RabbitMQ topic exchange `vyapaar.events.topic`.
+  - Swagger UI documentation at `/api/v1/access-control/docs`.
+- **Constraints**: Validates Auth Service JWTs via shared secret and verifies organization context via middleware; performs zero cross-database queries or foreign keys against Auth or Organizations databases.
+
+### 2.5. Shared Foundation (`packages/shared`) &mdash; Implemented in Module 0
 - **Boundary**: Internal cross-cutting contracts and utility package.
 - **Responsibilities**:
   - Export standard operational `AppError` hierarchies (`BadRequestError`, `NotFoundError`, `GatewayTimeoutError`, `ServiceUnavailableError`, etc.).
@@ -88,11 +106,14 @@ This document defines the exact boundary, ownership, key operations, and phase a
   - Export Zod validation primitives (UUID, Email, Phone, Indian GSTIN, Indian PAN, Pagination).
 - **Constraints**: Absolutely no domain database entities, ORM models, or business logic.
 
-### 2.5. Web Frontend (`apps/web`) &mdash; Implemented in Module 0
+### 2.6. Web Frontend (`apps/web`) &mdash; Implemented in Module 0 & Enhanced in Module 4
 - **Boundary**: User interface client layer.
 - **Responsibilities**:
   - Modern React 18 single-page app bundled with Vite 6.
   - Tailwind CSS styling system.
   - Modular directory architecture (`components`, `layouts`, `routes`, `features`, `hooks`, `services`).
   - Live API Gateway health polling and presentation.
+  - Client-side permission catalogue (`PERMISSIONS` constants).
+  - Custom React hook `useAuthorization` for dynamic permission checking.
+  - Declarative `<Can>` authorization guard component.
 - **Constraints**: No direct database connections; all communication transits the API Gateway.

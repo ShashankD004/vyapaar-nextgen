@@ -6,16 +6,13 @@ import { createApp } from '../src/app.js';
 import { sequelize } from '../src/config/database.js';
 import { seedPermissionsAndRoles } from '../src/config/seed-fn.js';
 import {
-  Permission,
   Role,
-  RolePermission,
   UserRoleAssignment,
   OutboxEvent
 } from '../src/models/index.js';
 import { authorizationEngine } from '../src/services/authorization.engine.js';
 import { cacheService } from '../src/services/cache.service.js';
 import { config } from '../src/config/env.js';
-import { PERMISSION_CATALOGUE } from '../src/constants/permissions.js';
 
 describe('Access Control Microservice — RBAC & Permissions Test Suite', () => {
   const app = createApp();
@@ -62,7 +59,7 @@ describe('Access Control Microservice — RBAC & Permissions Test Suite', () => 
   }
 
   const ownerToken = createAuthToken(userOwner);
-  const adminToken = createAuthToken(userAdmin);
+  const _adminToken = createAuthToken(userAdmin);
   const accountantToken = createAuthToken(userAccountant);
   const viewerToken = createAuthToken(userViewer);
   const noRolesToken = createAuthToken(userNoRoles);

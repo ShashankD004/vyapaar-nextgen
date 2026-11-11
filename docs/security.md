@@ -118,3 +118,37 @@ All containerized infrastructure services in `docker-compose.yml` are strictly b
 - The Organizations Microservice NEVER queries or joins with the Auth Service database.
 - Caller identity is determined exclusively by verifying the signed JWT issued by Auth Service.
 - User IDs are stored as logical UUID references without cross-database foreign key constraints.
+
+---
+
+## 6. Access Control & Authorization Security (Module 4 Implemented)
+
+### 6.1. Granular Principle of Least Privilege
+- The platform enforces 32 distinct permissions across all operations.
+- Roles are granular collections of explicit capabilities; no wildcard `*` permissions are granted or permitted in custom roles.
+
+### 6.2. System Role Immutability
+- System roles (`business_owner`, `admin`, `finance_manager`, `accountant`, `collections_agent`, `viewer`) are global templates marked `is_system = true` and `is_protected = true`.
+- Attempting to update their name, modify their description, replace their permissions, or archive them is blocked with `403 Forbidden`.
+
+### 6.3. Sole Business Owner Invariant Protection
+- An organization must always retain at least one active Business Owner assignment.
+- Attempting to revoke the last remaining active `business_owner` role assignment in an organization is blocked with `403 Forbidden` (`FORBIDDEN`).
+
+### 6.4. Privilege Escalation Prevention
+- To assign the `business_owner` role, the actor user MUST already possess the `roles.manage` permission (or be an active Business Owner).
+- Lower-tier administrators cannot escalate themselves or other users into the `business_owner` role.
+
+### 6.5. Two-Tier Cache Isolation & Coherence
+- Permission sets are cached under `perms:{organizationId}:{userId}` with a 300-second TTL.
+- In-memory fallback map prevents cache outage failures when Redis is offline.
+- Cache entries are invalidated immediately upon:
+  - Role permission updates.
+  - Role assignment revocation.
+  - Organization suspension events (`organization.suspended.v1`).
+  - Member removal events (`membership.removed.v1`).
+
+### 6.6. Database Boundary Isolation
+- Access Control Microservice validates Auth Service JWTs via the shared secret and issuer verification.
+- Organization context is verified via request headers and middleware.
+- Zero cross-database foreign keys or joins against Auth or Organizations database tables.

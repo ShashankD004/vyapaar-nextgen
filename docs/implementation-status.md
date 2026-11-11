@@ -8,18 +8,64 @@
 | **Module 1** | **Git Workflow & API Gateway** | **COMPLETE** | Git repository initialized, 4-tier branch strategy, Complete Express API Gateway (Helmet, CORS, Rate Limit, Pino, Swagger UI, Readiness, Header Sanitizer) |
 | **Module 2** | **Authentication Microservice & Gateway Integration** | **COMPLETE** | Auth Microservice (`apps/api/services/auth`), PostgreSQL + Sequelize, JWT + Refresh Token Rotation, Reuse Detection, Session Revocation, Password Reset, Gateway Proxying, 31 Vitest Security Tests |
 | **Module 3** | **Organizations Microservice & Multi-Tenancy** | **COMPLETE** | Organizations Microservice (`apps/api/services/organizations`), PostgreSQL multi-tenant schema, Owner/Admin/Member RBAC, Owner Safeguards, Cryptographic Invitations, Settings, Transactional Outbox, Gateway Proxying, 21 Vitest Tests |
-| Module 4 | Parties & CRM | Up Next | Customer Service, Vendor / Supplier Service |
-| Module 5 | Products & Inventory | Planned | Catalog Service, Inventory Management, Warehouses |
-| Module 6 | Sales & Invoicing | Planned | Order Service, GST Invoicing Service, e-Way Bills |
-| Module 7 | Payments & Core Accounting | Planned | Payment Gateway Integration, Double-Entry General Ledger |
-| Module 8 | Taxation & Banking | Planned | Indian GST Engine (GSTR), Bank Statement Auto-Reconciliation |
-| Module 9 | Documents & HR/Payroll | Planned | Headless PDF Generation, Employee Payroll & Compliance |
-| Module 10| Messaging & Cloud Storage | Planned | Notification Engine (WhatsApp/SMS/Email), Object Storage |
-| Module 11| Extensibility & Intelligence | Planned | Workflow Automation, AI Copilot, External Integrations |
+| **Module 4** | **Access Control Microservice (RBAC & Permissions)** | **COMPLETE** | Access Control Microservice (`apps/api/services/access-control`), 32 Granular Permissions Catalogue, 6 Seeded System Roles, Custom Tenant Roles, Invariant & Privilege Escalation Safeguards, Redis/Memory Permission Cache, Authorization Engine & Middleware, Gateway Proxying, Frontend useAuthorization Hook & Can Component, 30 Vitest Tests |
+| Module 5 | Parties & CRM | Up Next | Customer Service, Vendor / Supplier Service |
+| Module 6 | Products & Inventory | Planned | Catalog Service, Inventory Management, Warehouses |
+| Module 7 | Sales & Invoicing | Planned | Order Service, GST Invoicing Service, e-Way Bills |
+| Module 8 | Payments & Core Accounting | Planned | Payment Gateway Integration, Double-Entry General Ledger |
+| Module 9 | Taxation & Banking | Planned | Indian GST Engine (GSTR), Bank Statement Auto-Reconciliation |
+| Module 10| Documents & HR/Payroll | Planned | Headless PDF Generation, Employee Payroll & Compliance |
+| Module 11| Messaging & Cloud Storage | Planned | Notification Engine (WhatsApp/SMS/Email), Object Storage |
+| Module 12| Extensibility & Intelligence | Planned | Workflow Automation, AI Copilot, External Integrations |
 
 ---
 
-## 2. Module 3 Completion Audit Checklist
+## 2. Module 4 Completion Audit Checklist
+
+### 2.1. Version Control & Git Strategy
+- [x] Dedicated branch `module-04-access-control` branched cleanly from latest verified `develop`.
+- [x] Modules 0, 1, 2, and 3 verified and preserved without regression.
+- [x] Monorepo workspace configuration updated cleanly (`apps/api/services/access-control`).
+- [x] Zero sensitive files committed (no `.env`, secrets, or credentials).
+
+### 2.2. Access Control Architecture (`apps/api/services/access-control`)
+- [x] Standalone microservice running on port 4003 with Express and native ES modules.
+- [x] Zod-based configuration schema with fail-fast validation (`env.js`).
+- [x] PostgreSQL persistence with Sequelize ORM and dedicated migration suite (`migrations/20261111000001-create-access-control-tables.cjs`).
+- [x] Dual-dialect support: PostgreSQL in dev/production; SQLite in-memory for zero-dependency isolated unit testing.
+- [x] Structured Pino HTTP logging with sensitive token redaction.
+- [x] Interactive OpenAPI 3.0 Swagger UI documentation (`/api/v1/access-control/docs`) and raw JSON spec (`/api/v1/access-control/docs/openapi.json`).
+- [x] Microservice health check endpoint (`GET /health`).
+
+### 2.3. RBAC, Permission Engine & Invariant Safeguards
+- [x] **Granular Permission Catalogue**: 32 distinct permissions covering Customers, Invoices, Payments, Reconciliation, Collections, Reports, Members, Roles, and Settings.
+- [x] **System Role Templates**: 6 seeded, immutable role profiles (`business_owner`, `admin`, `finance_manager`, `accountant`, `collections_agent`, `viewer`).
+- [x] **Custom Tenant Roles**: Create, update, replace permissions, and archive tenant-scoped custom roles with uniqueness validation.
+- [x] **Immutability Protection**: System and protected roles cannot be modified, permission-replaced, or archived (`403 Forbidden`).
+- [x] **Owner Invariant Protection**: The last remaining active `business_owner` in an organization can never be revoked (`403 Forbidden`).
+- [x] **Privilege Escalation Prevention**: Non-owners/non-managers cannot assign the `business_owner` role (`403 Forbidden`).
+- [x] **Authorization Engine**: Resolves effective permissions across multiple roles, provides `hasPermission`, `hasAnyPermission`, `hasAllPermissions`, and contextual resource ownership evaluation.
+- [x] **Distributed & Fallback Caching**: Two-tier caching (`perms:{orgId}:{userId}`) with Redis and automatic in-memory map fallback, invalidated on role updates, revocations, and organization suspension.
+- [x] **Transactional Outbox & Auditing**: Security audit trail and CloudEvents v1.0 emission via `outbox_events` table to RabbitMQ topic exchange `vyapaar.events.topic`.
+
+### 2.4. API Gateway & Frontend Integration
+- [x] API Gateway (`apps/api/gateway`): `SERVICE_REGISTRY.accessControl.enabled = true` on port 4003.
+- [x] Gateway route proxying: forwards `/api/v1/access-control/*` to Access Control Microservice.
+- [x] Gateway service directory (`GET /api/v1`): surfaces `activeServicesCount: 3` (`auth-service`, `organization-service`, `access-control-service`).
+- [x] Frontend Integration (`apps/web`): Client-side permission constants, `useAuthorization` hook, and declarative `<Can>` authorization guard component.
+
+### 2.5. Quality & Verification
+- [x] Access Control Service automated tests: 30 tests passing (100% pass rate).
+- [x] Organizations Service automated tests: 21 tests passing (100% pass rate).
+- [x] Auth Service automated tests: 31 tests passing (100% pass rate).
+- [x] API Gateway automated tests: 22 tests passing (100% pass rate).
+- [x] Shared package automated tests: 12 tests passing (100% pass rate).
+- [x] **Total monorepo automated test suite: 116 tests passing, 0 failures**.
+- [x] Monorepo build: `npm run build` succeeds cleanly across all workspaces.
+
+---
+
+## 3. Module 3 Completion Audit Checklist
 
 ### 2.1. Version Control & Git Strategy
 - [x] Branch `module-03-organizations` created from `develop`.

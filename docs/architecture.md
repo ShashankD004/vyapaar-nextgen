@@ -6,11 +6,12 @@ Vyapaar NextGEN is an enterprise-grade, distributed, event-driven commerce and E
 
 The platform is designed around a decoupled, domain-driven microservices architecture consisting of **23 targeted services**, backed by a resilient messaging bus and scalable data layer.
 
-> **Implementation Scope Notice (Module 3):**
+> **Implementation Scope Notice (Module 4):**
 > - **Module 0**: Monorepo foundation, shared contracts library (`@vyapaar/shared`), React frontend shell, and baseline containerized infrastructure (PostgreSQL, Redis, RabbitMQ) were established.
 > - **Module 1**: The **API Gateway** was implemented with Helmet, CORS allowlists, Pino structured logging, sliding-window rate limiting, Swagger UI (`/api/v1/docs`), readiness checks (`/ready`), and service proxy routing.
 > - **Module 2**: The **Authentication Microservice (`auth-service`)** was implemented inside `apps/api/services/auth/` on port `4001`. It handles identity, JWT and refresh token rotation with token family reuse detection, session management, and password recovery.
-> - **Module 3 (Current)**: The **Organizations Microservice (`organizations-service`)** is implemented inside `apps/api/services/organizations/` on port `4002`. It manages multi-tenant organizations, membership lifecycle, tenant-scoped roles (`owner`, `admin`, `member`), critical owner safeguards, cryptographic invitations, tenant settings, and transactional outbox event publishing. The API Gateway forwards `/api/v1/organizations/*` and `/api/v1/invitations/*` requests downstream.
+> - **Module 3**: The **Organizations Microservice (`organizations-service`)** was implemented inside `apps/api/services/organizations/` on port `4002`. It manages multi-tenant organizations, membership lifecycle, tenant-scoped roles (`owner`, `admin`, `member`), critical owner safeguards, cryptographic invitations, tenant settings, and transactional outbox event publishing.
+> - **Module 4 (Current)**: The **Access Control Microservice (`access-control-service`)** is implemented inside `apps/api/services/access-control/` on port `4003`. It provides enterprise RBAC, an authoritative catalogue of 32 granular permissions, 6 seeded immutable system role templates, custom tenant roles, critical owner and privilege escalation safeguards, high-performance two-tier caching (Redis + Memory fallback), and dynamic authorization evaluation. The API Gateway forwards `/api/v1/access-control/*` requests downstream.
 
 ---
 

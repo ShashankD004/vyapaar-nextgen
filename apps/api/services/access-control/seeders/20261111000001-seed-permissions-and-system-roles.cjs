@@ -142,7 +142,7 @@ const SYSTEM_ROLES = [
 ];
 
 module.exports = {
-  async up(queryInterface, Sequelize) {
+  async up(queryInterface, _Sequelize) {
     const permissionMap = new Map();
 
     // 1. Upsert Permissions

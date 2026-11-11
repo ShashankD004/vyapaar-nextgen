@@ -1,4 +1,3 @@
-import { Op } from 'sequelize';
 import { UserRoleAssignment, Role, Permission } from '../models/index.js';
 import { SYSTEM_ROLE_KEYS } from '../constants/system-roles.js';
 
