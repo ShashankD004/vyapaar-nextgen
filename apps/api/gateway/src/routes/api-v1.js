@@ -25,7 +25,7 @@ apiV1Router.get('/', (req, res) => {
     correlationId: req.correlationId,
     activeServicesCount: activeServices.length,
     services: activeServices,
-    note: 'Module 5: API Gateway active with Auth, Organizations, Access Control, and Customers Services registered.'
+    note: 'Module 6: API Gateway active with Auth, Organizations, Access Control, Customers, and Products Services registered.'
   });
 });
 
@@ -48,4 +48,9 @@ if (SERVICE_REGISTRY.accessControl.enabled) {
 // Forward /api/v1/customers/* requests to Customers Microservice
 if (SERVICE_REGISTRY.customers.enabled) {
   apiV1Router.use('/customers', createServiceProxy(SERVICE_REGISTRY.customers));
+}
+
+// Forward /api/v1/products/* requests to Products Microservice
+if (SERVICE_REGISTRY.products.enabled) {
+  apiV1Router.use('/products', createServiceProxy(SERVICE_REGISTRY.products));
 }

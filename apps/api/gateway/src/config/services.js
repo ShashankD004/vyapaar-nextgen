@@ -38,12 +38,12 @@ export const SERVICE_REGISTRY = Object.freeze({
     enabled: true
   },
   products: {
-    name: 'catalog-service',
-    url: process.env.CATALOG_SERVICE_URL || 'http://localhost:4005',
-    timeoutMs: parseInt(process.env.CATALOG_TIMEOUT_MS || '5000', 10),
+    name: 'products-service',
+    url: process.env.PRODUCTS_SERVICE_URL || process.env.CATALOG_SERVICE_URL || 'http://localhost:4005',
+    timeoutMs: parseInt(process.env.PRODUCTS_TIMEOUT_MS || process.env.CATALOG_TIMEOUT_MS || '5000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/products',
-    enabled: false
+    enabled: true
   },
   invoices: {
     name: 'invoice-service',
