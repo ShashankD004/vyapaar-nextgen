@@ -48,7 +48,25 @@ AMQP Topic Routing Keys follow the versioned pattern:
 
 ---
 
-## 5. Contract Envelope Definition (TypeScript / JSDoc Reference)
+## 5. Customers Microservice Event Matrix (Implemented in Module 5)
+
+| Event Type | Routing Key | Aggregate | Payload Highlights | Trigger Condition |
+| :--- | :--- | :--- | :--- | :--- |
+| `vyapaar.customer.created` | `customer.created.v1` | `customer` | `id`, `organization_id`, `customer_code`, `customer_name`, `gstin` | Customer onboarded |
+| `vyapaar.customer.updated` | `customer.updated.v1` | `customer` | `id`, `organization_id`, `customer_code`, `updated_fields` | Customer profile updated |
+| `vyapaar.customer.archived` | `customer.archived.v1` | `customer` | `id`, `organization_id`, `customer_code`, `archived_at` | Customer soft-archived |
+| `vyapaar.customer.restored` | `customer.restored.v1` | `customer` | `id`, `organization_id`, `customer_code`, `restored_at` | Archived customer restored |
+| `vyapaar.customer.contact_added` | `customer.contact_added.v1` | `customer_contact` | `id`, `organization_id`, `customer_id`, `is_primary` | Contact added |
+| `vyapaar.customer.contact_updated` | `customer.contact_updated.v1` | `customer_contact` | `id`, `organization_id`, `customer_id`, `is_primary` | Contact or primary updated |
+| `vyapaar.customer.address_added` | `customer.address_added.v1` | `customer_address` | `id`, `organization_id`, `customer_id`, `address_type`, `country` | Address added |
+| `vyapaar.customer.address_updated` | `customer.address_updated.v1` | `customer_address` | `id`, `organization_id`, `customer_id`, `address_type`, `is_default` | Address or default updated |
+| `vyapaar.customer.credit_terms_updated` | `customer.credit_terms_updated.v1` | `customer` | `customer_id`, `credit_limit`, `payment_terms_days`, `credit_status` | Credit policy changed |
+| `vyapaar.customer.tag_assigned` | `customer.tag_assigned.v1` | `customer` | `organization_id`, `customer_id`, `tag_id`, `tag_name` | Tag assigned to customer |
+| `vyapaar.customer.tag_removed` | `customer.tag_removed.v1` | `customer` | `organization_id`, `customer_id`, `tag_id` | Tag unassigned |
+
+---
+
+## 6. Contract Envelope Definition (TypeScript / JSDoc Reference)
 
 ```typescript
 interface EventEnvelope<T = unknown> {

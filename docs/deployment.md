@@ -18,6 +18,7 @@ Vyapaar NextGEN uses containerized infrastructure for reproducible local develop
 | **PostgreSQL** | `vyapaar-postgres` | `postgres:16-alpine` | `127.0.0.1:5432` | `pg_isready -U vyapaar -d vyapaar_nextgen` |
 | **Redis** | `vyapaar-redis` | `redis:7-alpine` | `127.0.0.1:6379` | `redis-cli ping` |
 | **RabbitMQ** | `vyapaar-rabbitmq` | `rabbitmq:3.13-management-alpine` | `127.0.0.1:5672` (AMQP)<br>`127.0.0.1:15672` (UI) | `rabbitmq-diagnostics -q ping` |
+| **Customers Service** (profile: `services`) | `vyapaar-customers` | Built from `apps/api/services/customers/Dockerfile` | Internal `4004` (`expose`) | HTTP `GET /health` |
 
 ### 2.2. Common Lifecycle Commands
 
@@ -25,7 +26,10 @@ Vyapaar NextGEN uses containerized infrastructure for reproducible local develop
 # 1. Start all infrastructure containers in background
 npm run infra:up
 
-# 2. Check running container health and status
+# 2. Optional: Build and start containerized microservices (including Customers Service)
+docker compose --profile services up -d --build
+
+# 3. Check running container health and status
 docker compose ps
 
 # 3. Stop infrastructure containers

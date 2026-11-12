@@ -34,6 +34,7 @@ export default [
         fetch: 'readonly',
         Buffer: 'readonly',
         URL: 'readonly',
+        URLSearchParams: 'readonly',
         AbortController: 'readonly',
         AbortSignal: 'readonly',
         module: 'readonly',
