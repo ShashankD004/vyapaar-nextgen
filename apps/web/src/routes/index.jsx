@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router-dom';
 import { RootLayout } from '../layouts/RootLayout.jsx';
 import { WelcomeScreen } from '../components/WelcomeScreen.jsx';
 import { CustomersPage } from '../features/customers/index.js';
+import { ProductsPage } from '../features/products/index.js';
 
 export const router = createBrowserRouter([
   {
@@ -20,6 +21,14 @@ export const router = createBrowserRouter([
       {
         path: 'customers/:id',
         element: <CustomersPage />
+      },
+      {
+        path: 'products',
+        element: <ProductsPage />
+      },
+      {
+        path: 'products/:id',
+        element: <ProductsPage />
       }
     ]
   }
