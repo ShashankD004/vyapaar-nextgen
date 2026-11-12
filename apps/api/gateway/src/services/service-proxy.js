@@ -64,15 +64,19 @@ export function createServiceProxy(serviceConfig) {
       const upstreamResponse = await fetch(targetUrl, fetchOptions);
       clearTimeout(timeout);
 
-      // Forward response status and headers
+      // Forward response status and safe headers
       res.status(upstreamResponse.status);
       const contentType = upstreamResponse.headers.get('content-type');
       if (contentType) {
         res.setHeader('content-type', contentType);
       }
+      const contentDisposition = upstreamResponse.headers.get('content-disposition');
+      if (contentDisposition) {
+        res.setHeader('content-disposition', contentDisposition);
+      }
 
-      const responseData = await upstreamResponse.text();
-      res.send(responseData);
+      const responseBuffer = Buffer.from(await upstreamResponse.arrayBuffer());
+      res.send(responseBuffer);
     } catch (err) {
       clearTimeout(timeout);
 

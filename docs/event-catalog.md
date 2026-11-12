@@ -82,7 +82,18 @@ AMQP Topic Routing Keys follow the versioned pattern:
 
 ---
 
-## 7. Contract Envelope Definition (TypeScript / JSDoc Reference)
+## 7. Invoices Microservice Event Matrix (Implemented in Module 7)
+
+| Event Type | Routing Key | Aggregate | Payload Highlights | Trigger Condition |
+| :--- | :--- | :--- | :--- | :--- |
+| `vyapaar.invoice.created` | `invoice.created.v1` | `invoice` | `id`, `organization_id`, `draft_reference`, `customer_id`, `grand_total` | Draft invoice created |
+| `vyapaar.invoice.updated` | `invoice.updated.v1` | `invoice` | `id`, `organization_id`, `draft_reference`, `grand_total` | Draft invoice modified |
+| `vyapaar.invoice.issued` | `invoice.issued.v1` | `invoice` | `id`, `invoice_number`, `customer_id`, `due_date`, `grand_total`, `balance_due` | Invoice legally issued |
+| `vyapaar.invoice.voided` | `invoice.voided.v1` | `invoice` | `id`, `invoice_number`, `previous_status`, `void_reason` | Unpaid invoice voided |
+
+---
+
+## 8. Contract Envelope Definition (TypeScript / JSDoc Reference)
 
 ```typescript
 interface EventEnvelope<T = unknown> {

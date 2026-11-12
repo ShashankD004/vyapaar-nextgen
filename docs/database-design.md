@@ -318,7 +318,18 @@ Tenant member role bindings with active/revoked lifecycle.
 
 ---
 
-## 8. Planned Schemas for Subsequent Modules
+## 8. Implemented Database Schema: Invoices Microservice (`apps/api/services/invoices`)
+
+1. **`invoices`**: Tenant-scoped invoice headers (`invoice_number` assigned on issue, `draft_reference`, `customer_id`, `customer_snapshot` JSON, `supply_type`, `issue_date`, `due_date`, `subtotal`/`discount_total`/`taxable_amount`/`tax_total`/`round_off`/`grand_total`/`paid_amount`/`credited_amount`/`balance_due` `NUMERIC(18,2)`, `status`, `revised_from_invoice_id`, `void_reason`). Unique composite index `(organization_id, invoice_number)`.
+2. **`invoice_lines`**: Line items with immutable product snapshots (`sku_snapshot`, `name_snapshot`, `hsn_sac_snapshot`, `unit_code_snapshot`, `quantity`/`unit_price` `NUMERIC(18,4)`, `product_snapshot` JSON).
+3. **`invoice_number_sequences`**: Per-organization sequential counter generating `INV-000001`.
+4. **`invoice_status_history`**: Audit log of status transitions.
+5. **`invoice_tax_snapshots`**: Immutable CGST/SGST/IGST/zero-rated breakdown snapshots per invoice.
+6. **`invoice_activity`**, **`outbox_events`**, & **`processed_events`**: Audit timeline, transactional CloudEvents outbox, and idempotent consumer deduplication store.
+
+---
+
+## 9. Planned Schemas for Subsequent Modules
 
 | Schema Name | Target Service | Key Tables Planned |
 | :--- | :--- | :--- |

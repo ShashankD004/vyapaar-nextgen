@@ -14,7 +14,8 @@ This document defines the exact boundary, ownership, key operations, and phase a
 | **Access Control Service** | `apps/api/services/access-control` | Module 4 | **Implemented** | Granular permissions catalogue (49 entries), system & custom roles, owner invariant safeguards, permission caching, authorization engine |
 | **Customers Service** | `apps/api/services/customers` | Module 5 | **Implemented** | Customer master records, auto customer codes, contacts, addresses, tags, credit policy, duplicate detection, notes, activity timeline |
 | **Products Service** | `apps/api/services/products` | Module 6 | **Implemented** | Product & service catalog, concurrency-safe `PRD-XXXXXX` SKUs, nested categories, UOMs, GST tax slabs, HSN/SAC codes, price history, activity timeline |
-| **Web Frontend** | `apps/web` | Module 0–6 | **Implemented** | Single-page UI, layout shells, useAuthorization hook, Can component, Customer Portal, Product Catalogue Portal |
+| **Invoicing Service** | `apps/api/services/invoices` | Module 7 | **Implemented** | B2B GST invoice drafts, issuance, sequential `INV-XXXXXX` numbers, immutable customer/product & tax snapshots, voiding, revisions, PDF rendering |
+| **Web Frontend** | `apps/web` | Module 0–7 | **Implemented** | Single-page UI, layout shells, useAuthorization hook, Can component, Customers, Products & Invoices Portals |
 | **Shared Package** | `packages/shared` | Module 0 | **Implemented** | Standard errors, structured logger, CloudEvents envelopes, Zod primitives |
 | **Vendor Service** | `apps/api/services/vendor` | Future | Planned | Supplier records, procurement agreements, bank details, vendor ledger links |
 | **Inventory Service** | `apps/api/services/inventory` | Future | Planned | Multi-warehouse stock tracking, reservations, batch/serial tracking, transfers |
