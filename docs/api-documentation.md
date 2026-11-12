@@ -518,7 +518,24 @@ All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org
 
 ---
 
-## 7. Standard Error Envelope Format
+## 7. Products Microservice Endpoints (`/api/v1/products`)
+
+All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org_uuid>`, and deny-by-default `products.*` RBAC permissions:
+- `GET /api/v1/products/stats` (`products.read`) — Real-time catalog counts (active, archived, goods, services, categories)
+- `GET | POST /api/v1/products/duplicates` (`products.duplicates.check`) — Check SKU, normalized name, and HSN/SAC duplicates
+- `POST /api/v1/products/bulk` (`products.create`) — Idempotent bulk creation (max 100 items, SKU skip deduplication)
+- `GET | POST /api/v1/products` (`products.read` / `products.create`) — List/search/filter/sort/paginate or create catalog items
+- `GET | PATCH /api/v1/products/:id` (`products.read` / `products.update`) — Detail view or update (`sellingPrice` requires `products.price.update`; `purchaseCost` gated by `products.cost.read` & `products.cost.update`)
+- `POST /api/v1/products/:id/archive` (`products.archive`) & `POST /api/v1/products/:id/restore` (`products.restore`) — Safe archival & restoration
+- `GET /api/v1/products/:id/price-history` (`products.price.read`) — Chronological pricing audit log
+- `GET /api/v1/products/:id/activity` (`products.activity.read`) — Catalog activity timeline
+- `GET | POST | PATCH | DELETE /api/v1/products/categories(/:categoryId)` (`products.categories.read` / `products.categories.manage`) — Hierarchical category management
+- `GET | POST /api/v1/products/units` (`products.units.read` / `products.units.manage`) — 13 system UOMs + custom org UOMs
+- `GET | POST /api/v1/products/tax-categories` (`products.tax.read` / `products.tax.manage`) — 7 default GST slabs + custom org tax categories
+
+---
+
+## 8. Standard Error Envelope Format
 
 All unhandled errors and operational client exceptions return a structured error response:
 

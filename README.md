@@ -1,6 +1,6 @@
 # Vyapaar NextGEN &mdash; Enterprise Microservices Platform
 
-[![Module 5](https://img.shields.io/badge/Module%205-Customers%20Active-emerald.svg)](#)
+[![Module 6](https://img.shields.io/badge/Module%206-Products%20Active-emerald.svg)](#)
 [![Node.js](https://img.shields.io/badge/Node.js-v24.20.0-green.svg)](https://nodejs.org)
 [![Docker](https://img.shields.io/badge/Docker-v29.7.2-blue.svg)](https://www.docker.com)
 [![License](https://img.shields.io/badge/License-Proprietary-slate.svg)](#)
@@ -20,13 +20,14 @@ Vyapaar NextGEN/
 │       ├── services/
 │       │   ├── auth/            # Auth Microservice (Port 4001: JWT, Refresh Rotation, Sessions)
 │       │   ├── organizations/   # Organizations Microservice (Port 4002: Multi-Tenancy, RBAC, Invites)
-│       │   ├── access-control/  # Access Control Microservice (Port 4003: RBAC, 32 Permissions, Cache)
-│       │   └── customers/       # Customers Microservice (Port 4004: Customer MDM, Contacts, Credit Policy)
+│       │   ├── access-control/  # Access Control Microservice (Port 4003: RBAC, 49 Permissions, Cache)
+│       │   ├── customers/       # Customers Microservice (Port 4004: Customer MDM, Contacts, Credit Policy)
+│   │       │   └── products/        # Products Microservice (Port 4005: Catalog, SKUs, Categories, Units, Tax, Price History)
 │       └── infrastructure/      # Shared backend infrastructure
 ├── packages/
 │   └── shared/                  # Standard errors, logger, CloudEvents, validation
 ├── docs/                        # Complete architectural specifications
-├── docker-compose.yml           # PostgreSQL 16/17, Redis 7, RabbitMQ 3.13, Customers Service
+├── docker-compose.yml           # PostgreSQL 16/17, Redis 7, RabbitMQ 3.13, Customers & Products Services
 ├── package.json                 # Monorepo workspaces & root scripts
 ├── .env.example                 # Sanitized environment template
 ├── .gitignore                   # Git exclusion rules
@@ -78,6 +79,10 @@ npm run seed:access-control
 
 # Migrate Customers Service
 npm run migrate:customers
+
+# Migrate & Seed Products Service
+npm run migrate:products
+npm run seed:products
 ```
 
 ### 3.4. Run Development Services
@@ -118,11 +123,19 @@ npm run dev:customers
 *Health endpoint: http://localhost:4004/health*
 *Swagger UI docs: http://localhost:4004/api/v1/customers/docs*
 
+**Products Microservice (Port 4005):**
+```powershell
+npm run dev:products
+```
+*Health endpoint: http://localhost:4005/health*
+*OpenAPI spec: http://localhost:4005/docs/openapi.json*
+
 **Web Frontend (Port 5173):**
 ```powershell
 npm run dev:web
 ```
 *Customer Management Portal: http://localhost:5173/customers*
+*Product & Service Catalogue: http://localhost:5173/products*
 
 ### 3.5. Stop Infrastructure Containers
 ```powershell
@@ -137,7 +150,7 @@ npm run infra:down
 # Run static code analysis (ESLint)
 npm run lint
 
-# Run all automated test suites across all workspaces (142 tests)
+# Run all automated test suites across all workspaces (154 tests)
 npm run test
 
 # Run production build across all workspaces

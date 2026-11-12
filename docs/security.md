@@ -161,3 +161,13 @@ All containerized infrastructure services in `docker-compose.yml` are strictly b
 - **Anti-Tampering Tenant Context**: `organization_id` / `organizationId` submitted in request bodies is stripped and ignored; tenant ownership is strictly derived from validated authentication and `X-Organization-Id` context.
 - **RabbitMQ Suspension Enforcement**: Subscribes to `organization.suspended.v1`, `organization.reactivated.v1`, `membership.updated.v1`, and `membership.removed.v1` to block suspended tenants and suspended/removed members immediately (`403 Forbidden`).
 - **Elevated Manual Code Override**: Manually specifying `customerCode` is rejected with `403 Forbidden` unless the actor possesses `customers.update` or `roles.manage` permission.
+
+---
+
+## 8. Product & Service Catalogue Security (Module 6 Implemented)
+
+- **17 Granular `products.*` Permissions**: Fine-grained capability checks enforced on every endpoint (`products.read`, `products.create`, `products.update`, `products.archive`, `products.restore`, `products.price.read`, `products.price.update`, `products.cost.read`, `products.cost.update`, `products.categories.*`, `products.units.*`, `products.tax.*`, `products.duplicates.check`, `products.activity.read`).
+- **Sensitive Field Redaction (`products.cost.read`)**: Internal `purchase_cost`, `previous_purchase_cost`, and `new_purchase_cost` fields are stripped from API responses for callers lacking `products.cost.read` (e.g., Viewer or Collections Agent roles).
+- **Separate Price/Cost Modification Gates**: Updating `sellingPrice` requires `products.price.update`, and setting/updating `purchaseCost` requires `products.cost.update`.
+- **Cross-Tenant Reference Protection**: Product creation/updates verify referenced `categoryId`, `subcategoryId`, `unitId`, and `taxCategoryId` belong either to the caller's organization or global immutable system defaults.
+- **Anti-Spoofing & Suspension Sync**: Token `organizationId` mismatches against `x-organization-id` return `403 Forbidden`, and RabbitMQ consumer suspends access immediately upon tenant/member suspension.
