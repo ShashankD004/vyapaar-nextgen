@@ -1,5 +1,5 @@
 import { Op, fn, col, where as seqWhere } from 'sequelize';
-import { addDecimal, formatMoney } from '@vyapaar/shared';
+import { addDecimal, compareDecimal, formatMoney, getCurrencyPrecision } from '@vyapaar/shared';
 import { Invoice } from '../models/Invoice.js';
 import { InvoiceLine } from '../models/InvoiceLine.js';
 import { InvoiceStatusHistory } from '../models/InvoiceStatusHistory.js';
@@ -43,6 +43,7 @@ export class InvoiceRepository {
       q,
       status,
       customerId,
+      currency,
       dateFrom,
       dateTo,
       overdueOnly = false,
@@ -59,6 +60,9 @@ export class InvoiceRepository {
     }
     if (customerId) {
       where.customer_id = customerId;
+    }
+    if (currency) {
+      where.currency = String(currency).trim().toUpperCase();
     }
     if (dateFrom || dateTo) {
       where.issue_date = {};
@@ -107,7 +111,7 @@ export class InvoiceRepository {
   async getStats(organizationId) {
     const all = await Invoice.findAll({
       where: { organization_id: organizationId },
-      attributes: ['status', 'grand_total', 'balance_due', 'paid_amount', 'due_date']
+      attributes: ['status', 'currency', 'grand_total', 'balance_due', 'paid_amount', 'due_date']
     });
 
     const today = new Date().toISOString().slice(0, 10);
@@ -121,6 +125,7 @@ export class InvoiceRepository {
     let totalBilled = '0.00';
     let totalOutstanding = '0.00';
     let totalOverdue = '0.00';
+    const byCurrencyMap = new Map();
 
     for (const inv of all) {
       if (inv.status === 'draft') {
@@ -136,16 +141,33 @@ export class InvoiceRepository {
       else if (inv.status === 'partially_paid') partiallyPaidCount += 1;
       else if (inv.status === 'paid') paidCount += 1;
 
+      const cur = inv.currency || 'INR';
+      const prec = getCurrencyPrecision(cur);
+      const bucket = byCurrencyMap.get(cur) || {
+        currency: cur,
+        count: 0,
+        totalBilled: formatMoney('0', prec),
+        totalOutstanding: formatMoney('0', prec),
+        totalOverdue: formatMoney('0', prec)
+      };
+      bucket.count += 1;
+      bucket.totalBilled = formatMoney(addDecimal(bucket.totalBilled, inv.grand_total), prec);
+      bucket.totalOutstanding = formatMoney(addDecimal(bucket.totalOutstanding, inv.balance_due), prec);
+
       totalBilled = addDecimal(totalBilled, inv.grand_total);
       totalOutstanding = addDecimal(totalOutstanding, inv.balance_due);
 
       if (
         (inv.status === 'issued' || inv.status === 'partially_paid') &&
+        compareDecimal(inv.balance_due, '0') > 0 &&
         inv.due_date < today
       ) {
         overdueCount += 1;
         totalOverdue = addDecimal(totalOverdue, inv.balance_due);
+        bucket.totalOverdue = formatMoney(addDecimal(bucket.totalOverdue, inv.balance_due), prec);
       }
+
+      byCurrencyMap.set(cur, bucket);
     }
 
     return {
@@ -158,7 +180,9 @@ export class InvoiceRepository {
       overdueCount,
       totalBilled: formatMoney(totalBilled),
       totalOutstanding: formatMoney(totalOutstanding),
-      totalOverdue: formatMoney(totalOverdue)
+      totalOverdue: formatMoney(totalOverdue),
+      byCurrency: Array.from(byCurrencyMap.values()),
+      note: 'Invoiced and outstanding amounts represent billing obligations, not collected cash receipts (pending Module 8 Payments Service integration).'
     };
   }
 

@@ -6,8 +6,12 @@ export const ALL_INVOICE_PERMISSIONS = [
   'invoices.read',
   'invoices.create',
   'invoices.update',
+  'invoices.update_draft',
   'invoices.issue',
-  'invoices.void'
+  'invoices.void',
+  'invoices.delete_draft',
+  'invoices.export',
+  'invoices.manage_numbering'
 ];
 
 export const VIEWER_INVOICE_PERMISSIONS = ['invoices.read'];

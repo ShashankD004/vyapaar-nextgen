@@ -187,4 +187,85 @@ describe('Invoices Service - Concurrency, Outbox, Upstream Snapshots & Idempoten
     expect(docs.status).toBe(200);
     expect(docs.body.openapi).toBe('3.0.3');
   });
+
+  it('I7: rejects invalid/cross-tenant customer or archived product from upstream and returns 503 when upstream unavailable without snapshot', async () => {
+    const http = await import('node:http');
+    const prevCustomersUrl = config.customers.url;
+    const prevProductsUrl = config.products.url;
+
+    const mockServer = http.createServer((req, res) => {
+      res.setHeader('Content-Type', 'application/json');
+      if (req.url.includes('/customers/00000000-0000-4000-8000-000000000404')) {
+        res.statusCode = 404;
+        res.end(JSON.stringify({ success: false }));
+        return;
+      }
+      if (req.url.includes('/customers/')) {
+        res.end(
+          JSON.stringify({
+            success: true,
+            data: { id: 'cust-ok', customer_name: 'Verified Upstream Co', status: 'active' }
+          })
+        );
+        return;
+      }
+      if (req.url.includes('/products/')) {
+        res.end(
+          JSON.stringify({
+            success: true,
+            data: { id: 'prod-arch', name: 'Old Discontinued SKU', status: 'archived' }
+          })
+        );
+        return;
+      }
+      res.statusCode = 404;
+      res.end('{}');
+    });
+
+    await new Promise((resolve) => mockServer.listen(0, '127.0.0.1', resolve));
+    const port = mockServer.address().port;
+
+    try {
+      config.customers.url = `http://127.0.0.1:${port}`;
+      config.products.url = `http://127.0.0.1:${port}`;
+
+      // Missing/cross-tenant customer -> 400
+      const missingCust = await request(app)
+        .post('/api/v1/invoices')
+        .set('Authorization', `Bearer ${token}`)
+        .set('x-organization-id', orgId)
+        .send({
+          customerId: '00000000-0000-4000-8000-000000000404',
+          lines: [{ name: 'Item', quantity: 1, unitPrice: 100 }]
+        });
+      expect(missingCust.status).toBe(400);
+
+      // Archived product -> 400
+      const archProd = await request(app)
+        .post('/api/v1/invoices')
+        .set('Authorization', `Bearer ${token}`)
+        .set('x-organization-id', orgId)
+        .send({
+          customerId: randomUUID(),
+          lines: [{ productId: randomUUID(), quantity: 1 }]
+        });
+      expect(archProd.status).toBe(400);
+
+      // Unreachable upstream customer service without fallbackSnapshot -> 503
+      config.customers.url = 'http://127.0.0.1:1';
+      const downCust = await request(app)
+        .post('/api/v1/invoices')
+        .set('Authorization', `Bearer ${token}`)
+        .set('x-organization-id', orgId)
+        .send({
+          customerId: randomUUID(),
+          lines: [{ name: 'Item', quantity: 1, unitPrice: 100 }]
+        });
+      expect(downCust.status).toBe(503);
+    } finally {
+      config.customers.url = prevCustomersUrl;
+      config.products.url = prevProductsUrl;
+      await new Promise((resolve) => mockServer.close(resolve));
+    }
+  });
 });

@@ -7,24 +7,30 @@ import {
   pctOf,
   roundHalfUp,
   compareDecimal,
-  formatMoney
+  formatMoney,
+  getCurrencyPrecision
 } from '@vyapaar/shared';
 import { DISCOUNT_TYPES, SUPPLY_TYPES } from '../constants/invoice.constants.js';
 
 /**
  * Computes exact fixed-point financial totals at line and invoice level.
- * Preserves intermediate precision and rounds strictly with half-up rules.
+ * Uses currency-aware minor-unit scale (e.g. JPY=0, INR/USD=2, KWD=3)
+ * and HALF_UP rounding.
  */
 export function calculateInvoiceTotals({
   lines,
+  currency = 'INR',
   discountType = DISCOUNT_TYPES.NONE,
-  discountValue = '0.00',
+  discountValue = '0',
   supplyType = SUPPLY_TYPES.INTRA_STATE,
-  roundOff = '0.00'
+  roundOff = '0'
 }) {
   if (!Array.isArray(lines) || lines.length === 0) {
     throw new BadRequestError('Invoice must contain at least one line item');
   }
+
+  const precision = getCurrencyPrecision(currency);
+  const zeroMoney = formatMoney('0', precision);
 
   let rawSubtotal = '0';
   let lineDiscountSum = '0';
@@ -32,7 +38,7 @@ export function calculateInvoiceTotals({
 
   const computedLines = lines.map((line, index) => {
     const lineNum = index + 1;
-    const gross = mulDecimal(line.quantity, line.unitPrice); // exact scale (e.g., 4+4=8 decimals)
+    const gross = mulDecimal(line.quantity, line.unitPrice);
 
     let lineDiscRaw = '0';
     const lDiscType = line.discountType || DISCOUNT_TYPES.NONE;
@@ -50,10 +56,10 @@ export function calculateInvoiceTotals({
       lineDiscRaw = lDiscVal;
     }
 
-    const lineDiscRounded = roundHalfUp(lineDiscRaw, 2);
-    const grossRounded = roundHalfUp(gross, 2);
+    const lineDiscRounded = roundHalfUp(lineDiscRaw, precision);
+    const grossRounded = roundHalfUp(gross, precision);
     const netLineTaxableExact = subDecimal(gross, lineDiscRaw);
-    const lineTaxableRounded = roundHalfUp(netLineTaxableExact, 2);
+    const lineTaxableRounded = roundHalfUp(netLineTaxableExact, precision);
 
     rawSubtotal = addDecimal(rawSubtotal, grossRounded);
     lineDiscountSum = addDecimal(lineDiscountSum, lineDiscRounded);
@@ -70,13 +76,13 @@ export function calculateInvoiceTotals({
     };
   });
 
-  // Header-level discount applied after line discounts, allocated proportionally across lines for exact GST compliance
-  let headerDiscount = '0.00';
+  // Header-level discount applied after line discounts, allocated proportionally across lines
+  let headerDiscount = zeroMoney;
   if (discountType === DISCOUNT_TYPES.PERCENTAGE) {
     if (compareDecimal(discountValue, '100') > 0 || compareDecimal(discountValue, '0') < 0) {
       throw new BadRequestError('Invoice discount percentage must be between 0 and 100');
     }
-    headerDiscount = roundHalfUp(pctOf(rawTaxableBeforeHeader, discountValue), 2);
+    headerDiscount = roundHalfUp(pctOf(rawTaxableBeforeHeader, discountValue), precision);
   } else if (discountType === DISCOUNT_TYPES.FIXED) {
     if (
       compareDecimal(discountValue, rawTaxableBeforeHeader) > 0 ||
@@ -84,42 +90,40 @@ export function calculateInvoiceTotals({
     ) {
       throw new BadRequestError('Invoice discount cannot exceed taxable subtotal');
     }
-    headerDiscount = formatMoney(discountValue, 2);
+    headerDiscount = formatMoney(discountValue, precision);
   }
 
-  let totalTaxable = '0.00';
-  let totalTax = '0.00';
-  const taxBuckets = new Map(); // key: rate string -> { taxable, tax }
+  let totalTaxable = zeroMoney;
+  let totalTax = zeroMoney;
+  const taxBuckets = new Map();
 
   const finalizedLines = computedLines.map((item, idx) => {
     let adjustedTaxable = item.lineTaxableRounded;
 
     if (compareDecimal(headerDiscount, '0') > 0 && compareDecimal(rawTaxableBeforeHeader, '0') > 0) {
-      // Proportional allocation of header discount with exact rounding adjustment on last line if needed
       const ratio = divDecimal(item.netLineTaxableExact, rawTaxableBeforeHeader, 8);
-      const allocatedDisc = roundHalfUp(mulDecimal(headerDiscount, ratio), 2);
+      const allocatedDisc = roundHalfUp(mulDecimal(headerDiscount, ratio), precision);
       const candidate = subDecimal(item.lineTaxableRounded, allocatedDisc);
-      adjustedTaxable = compareDecimal(candidate, '0') < 0 ? '0.00' : formatMoney(candidate, 2);
+      adjustedTaxable =
+        compareDecimal(candidate, '0') < 0 ? zeroMoney : formatMoney(candidate, precision);
     }
 
-    // Tax calculated cleanly at line rate without intermediate loss
     const exactLineTax = pctOf(adjustedTaxable, item.taxRate);
-    const lineTax = roundHalfUp(exactLineTax, 2);
-    const lineTotal = formatMoney(addDecimal(adjustedTaxable, lineTax), 2);
+    const lineTax = roundHalfUp(exactLineTax, precision);
+    const lineTotal = formatMoney(addDecimal(adjustedTaxable, lineTax), precision);
 
     totalTaxable = addDecimal(totalTaxable, adjustedTaxable);
     totalTax = addDecimal(totalTax, lineTax);
 
     if (compareDecimal(item.taxRate, '0') > 0 || supplyType === SUPPLY_TYPES.EXPORT) {
       const rateKey = item.taxRate;
-      const prev = taxBuckets.get(rateKey) || { taxable: '0.00', tax: '0.00' };
+      const prev = taxBuckets.get(rateKey) || { taxable: zeroMoney, tax: zeroMoney };
       taxBuckets.set(rateKey, {
-        taxable: formatMoney(addDecimal(prev.taxable, adjustedTaxable), 2),
-        tax: formatMoney(addDecimal(prev.tax, lineTax), 2)
+        taxable: formatMoney(addDecimal(prev.taxable, adjustedTaxable), precision),
+        tax: formatMoney(addDecimal(prev.tax, lineTax), precision)
       });
     }
 
-    // Keep index used explicitly
     void idx;
 
     return {
@@ -135,7 +139,7 @@ export function calculateInvoiceTotals({
       discount_type: item.original.discountType || DISCOUNT_TYPES.NONE,
       discount_value: formatMoney(item.original.discountValue || '0', 2),
       discount_amount: item.lineDiscRounded,
-      taxable_amount: formatMoney(adjustedTaxable, 2),
+      taxable_amount: formatMoney(adjustedTaxable, precision),
       tax_rate: item.taxRate,
       tax_amount: lineTax,
       line_total: lineTotal,
@@ -148,8 +152,8 @@ export function calculateInvoiceTotals({
   for (const [rate, bucket] of taxBuckets.entries()) {
     if (supplyType === SUPPLY_TYPES.INTRA_STATE && compareDecimal(rate, '0') > 0) {
       const halfRate = formatMoney(divDecimal(rate, '2', 2), 2);
-      const cgstAmount = roundHalfUp(divDecimal(bucket.tax, '2', 4), 2);
-      const sgstAmount = formatMoney(subDecimal(bucket.tax, cgstAmount), 2);
+      const cgstAmount = roundHalfUp(divDecimal(bucket.tax, '2', precision + 2), precision);
+      const sgstAmount = formatMoney(subDecimal(bucket.tax, cgstAmount), precision);
       taxSnapshots.push(
         {
           tax_component: 'CGST',
@@ -176,19 +180,19 @@ export function calculateInvoiceTotals({
         tax_component: 'ZERO_RATED',
         tax_rate: '0.00',
         taxable_amount: bucket.taxable,
-        tax_amount: '0.00'
+        tax_amount: zeroMoney
       });
     }
   }
 
-  const subtotal = formatMoney(rawSubtotal, 2);
-  const discountTotal = formatMoney(addDecimal(lineDiscountSum, headerDiscount), 2);
-  const taxableAmount = formatMoney(totalTaxable, 2);
-  const taxTotal = formatMoney(totalTax, 2);
-  const normalizedRoundOff = formatMoney(roundOff || '0', 2);
+  const subtotal = formatMoney(rawSubtotal, precision);
+  const discountTotal = formatMoney(addDecimal(lineDiscountSum, headerDiscount), precision);
+  const taxableAmount = formatMoney(totalTaxable, precision);
+  const taxTotal = formatMoney(totalTax, precision);
+  const normalizedRoundOff = formatMoney(roundOff || '0', precision);
   const grandTotal = formatMoney(
     addDecimal(addDecimal(taxableAmount, taxTotal), normalizedRoundOff),
-    2
+    precision
   );
 
   if (compareDecimal(grandTotal, '0') < 0) {
@@ -196,6 +200,7 @@ export function calculateInvoiceTotals({
   }
 
   return {
+    precision,
     lines: finalizedLines,
     taxSnapshots,
     subtotal,

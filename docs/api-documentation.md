@@ -537,15 +537,18 @@ All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org
 
 ## 8. Invoices Microservice Endpoints (`/api/v1/invoices`)
 
-All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org_uuid>`, and `invoices.*` permissions:
-- `GET /api/v1/invoices/stats` (`invoices.read`) — Real draft/issued/overdue counts and billed/outstanding totals
-- `GET | POST /api/v1/invoices` (`invoices.read` / `invoices.create`) — List/filter invoices or create invoice drafts with exact decimal math
-- `GET | PATCH /api/v1/invoices/:id` (`invoices.read` / `invoices.update`) — Inspect full document (lines, GST snapshots, status history) or update draft
-- `POST /api/v1/invoices/:id/issue` (`invoices.issue`) — Assign sequential `INV-XXXXXX` number, lock snapshots, set balance due, emit `invoice.issued.v1`
-- `POST /api/v1/invoices/:id/void` (`invoices.void`) — Void unpaid invoice with mandatory reason
-- `POST /api/v1/invoices/:id/revise` (`invoices.create`) — Clone issued invoice into a new draft revision
-- `GET /api/v1/invoices/:id/pdf` (`invoices.read`) — Render printable `%PDF-1.4` B2B invoice document
-- `GET /api/v1/invoices/:id/activity` (`invoices.read`) — View invoice audit timeline
+All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org_uuid>`, and deny-by-default `invoices.*` permissions:
+- `GET /api/v1/invoices/summary` & `GET /api/v1/invoices/stats` (`invoices.read`) — Real draft/issued/overdue counts, per-currency breakdowns, and billed/outstanding obligations (not cash receipts)
+- `GET /api/v1/invoices/search` (`invoices.read`) — Search invoice numbers, draft references, PO numbers, and customer names
+- `GET | PUT /api/v1/invoices/numbering-config` (`invoices.read` / `invoices.manage_numbering`) — Configure prefix, `{PREFIX}/{FY}/{YYYY}/{SEQ}` format, padding length, and reset policy
+- `GET | POST /api/v1/invoices` (`invoices.read` / `invoices.create`) — List/filter (`status`, `customerId`, `currency`, `dateFrom`, `dateTo`, `overdueOnly`) or create invoice drafts with exact decimal math
+- `GET | PUT | PATCH | DELETE /api/v1/invoices/:id` (`invoices.read` / `invoices.update_draft` or `invoices.update` / `invoices.delete_draft`) — Inspect full document, edit draft, or delete unissued draft (409 Conflict for issued/paid/voided)
+- `GET /api/v1/invoices/:id/preview` (`invoices.read`) — Generate structured proforma/draft or issued invoice preview from stored snapshots
+- `POST /api/v1/invoices/:id/issue` (`invoices.issue`) — Assign sequential invoice number, lock snapshots, set balance due, emit `invoice.issued.v1`
+- `POST /api/v1/invoices/:id/void` (`invoices.void`) — Void unpaid invoice with mandatory audit reason
+- `POST /api/v1/invoices/:id/revise` (`invoices.create`) — Clone invoice into a new draft revision
+- `GET /api/v1/invoices/:id/pdf` (`invoices.export` or `invoices.read`) — Render printable `%PDF-1.4` B2B invoice document from stored snapshots
+- `GET /api/v1/invoices/:id/history` & `GET /api/v1/invoices/:id/activity` (`invoices.read`) — View combined status transitions and chronological invoice audit timeline
 
 ---
 

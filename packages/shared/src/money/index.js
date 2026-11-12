@@ -127,3 +127,16 @@ export function sumDecimals(values, targetScale = 2) {
 export function formatMoney(value, scale = 2) {
   return roundHalfUp(value ?? '0', scale);
 }
+
+const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW', 'VND', 'CLP', 'ISK', 'TWD']);
+const THREE_DECIMAL_CURRENCIES = new Set(['KWD', 'BHD', 'OMR', 'JOD', 'TND']);
+
+/**
+ * Returns ISO-4217 minor-unit decimal precision for a given currency code.
+ */
+export function getCurrencyPrecision(currency = 'INR') {
+  const code = String(currency || 'INR').trim().toUpperCase();
+  if (ZERO_DECIMAL_CURRENCIES.has(code)) return 0;
+  if (THREE_DECIMAL_CURRENCIES.has(code)) return 3;
+  return 2;
+}

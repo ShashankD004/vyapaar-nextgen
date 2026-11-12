@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { uuidSchema, currencySchema, formatMoney } from '@vyapaar/shared';
+import { uuidSchema, currencySchema } from '@vyapaar/shared';
 
 function decimalStringSchema({ min = '0', maxDecimals = 4, label = 'Value' } = {}) {
   return z.union([z.number(), z.string()]).transform((val, ctx) => {
@@ -63,11 +63,11 @@ export const createInvoiceDraftSchema = z
     paymentTermsDays: z.coerce.number().int().min(0).max(365).default(30),
     currency: currencySchema.default('INR'),
     discountType: z.enum(['none', 'percentage', 'fixed']).default('none'),
-    discountValue: decimalStringSchema({ min: '0', maxDecimals: 2, label: 'Discount' }).default('0.00'),
+    discountValue: decimalStringSchema({ min: '0', maxDecimals: 3, label: 'Discount' }).default('0.00'),
     roundOff: z
       .union([z.number(), z.string()])
       .optional()
-      .transform((v) => (v === undefined || v === null || v === '' ? '0.00' : formatMoney(v, 2))),
+      .transform((v) => (v === undefined || v === null || v === '' ? '0.00' : String(v).trim())),
     notes: z.string().trim().max(4000).optional().nullable(),
     termsAndConditions: z.string().trim().max(4000).optional().nullable(),
     lines: z.array(invoiceLineSchema).min(1, 'At least one invoice line is required').max(200)
@@ -93,11 +93,11 @@ export const updateInvoiceDraftSchema = z.object({
   paymentTermsDays: z.coerce.number().int().min(0).max(365).optional(),
   currency: currencySchema.optional(),
   discountType: z.enum(['none', 'percentage', 'fixed']).optional(),
-  discountValue: decimalStringSchema({ min: '0', maxDecimals: 2, label: 'Discount' }).optional(),
+  discountValue: decimalStringSchema({ min: '0', maxDecimals: 3, label: 'Discount' }).optional(),
   roundOff: z
     .union([z.number(), z.string()])
     .optional()
-    .transform((v) => (v === undefined || v === null || v === '' ? undefined : formatMoney(v, 2))),
+    .transform((v) => (v === undefined || v === null || v === '' ? undefined : String(v).trim())),
   notes: z.string().trim().max(4000).optional().nullable(),
   termsAndConditions: z.string().trim().max(4000).optional().nullable(),
   lines: z.array(invoiceLineSchema).min(1).max(200).optional()
@@ -107,10 +107,36 @@ export const voidInvoiceSchema = z.object({
   reason: z.string().trim().min(3, 'Void reason must be at least 3 characters').max(500)
 });
 
+export const numberingConfigSchema = z.object({
+  prefix: z
+    .string()
+    .trim()
+    .min(1)
+    .max(20)
+    .regex(/^[A-Za-z0-9_-]+$/, 'Prefix may only contain letters, numbers, underscores, and hyphens')
+    .transform((v) => v.toUpperCase())
+    .optional(),
+  numberingFormat: z
+    .string()
+    .trim()
+    .min(5)
+    .max(64)
+    .refine((val) => val.includes('{SEQ}'), 'Numbering format must contain {SEQ} placeholder')
+    .optional(),
+  paddingLength: z.coerce.number().int().min(3).max(10).optional(),
+  resetPolicy: z.enum(['never', 'financial_year', 'calendar_year']).optional(),
+  financialYear: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}$/, 'Financial year must match YYYY-YY format (e.g. 2026-27)')
+    .optional()
+});
+
 export const listInvoicesQuerySchema = z.object({
   q: z.string().trim().max(120).optional(),
   status: z.enum(['draft', 'issued', 'partially_paid', 'paid', 'voided']).optional(),
   customerId: uuidSchema.optional(),
+  currency: currencySchema.optional(),
   dateFrom: dateOnlySchema.optional(),
   dateTo: dateOnlySchema.optional(),
   overdueOnly: z

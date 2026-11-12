@@ -534,3 +534,41 @@ export async function fetchInvoiceActivity(invoiceId, token, organizationId) {
   });
   return parseJsonOrThrow(res);
 }
+
+export async function fetchInvoiceHistory(invoiceId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices/${invoiceId}/history`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function previewInvoice(invoiceId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices/${invoiceId}/preview`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function deleteInvoiceDraft(invoiceId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices/${invoiceId}`, {
+    method: 'DELETE',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchInvoiceNumberingConfig(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices/numbering-config`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateInvoiceNumberingConfig(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices/numbering-config`, {
+    method: 'PUT',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}

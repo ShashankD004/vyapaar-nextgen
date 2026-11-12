@@ -1,20 +1,26 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { CheckCircle2, AlertCircle, KeyRound, RefreshCw, Plus } from 'lucide-react';
+import { CheckCircle2, AlertCircle, KeyRound, RefreshCw, Plus, Hash } from 'lucide-react';
 import { Can, PERMISSIONS, useAuthorization } from '../access-control/index.js';
 import { InvoiceDashboard } from './InvoiceDashboard.jsx';
 import { InvoiceList } from './InvoiceList.jsx';
 import { InvoiceDraftModal } from './InvoiceDraftModal.jsx';
 import { InvoiceDetail } from './InvoiceDetail.jsx';
+import { InvoicePreviewModal } from './InvoicePreviewModal.jsx';
+import { InvoiceNumberingModal } from './InvoiceNumberingModal.jsx';
 import {
   fetchInvoiceStats,
   fetchInvoices,
   createInvoiceDraft,
   updateInvoiceDraft,
+  deleteInvoiceDraft,
+  previewInvoice,
   issueInvoice,
   voidInvoice,
   reviseInvoice,
   downloadInvoicePdf,
+  fetchInvoiceNumberingConfig,
+  updateInvoiceNumberingConfig,
   fetchCustomers,
   fetchProducts
 } from '../../services/api.js';
@@ -49,6 +55,9 @@ export function InvoicesPage() {
 
   const [isDraftModalOpen, setIsDraftModalOpen] = useState(false);
   const [editingDraft, setEditingDraft] = useState(null);
+  const [previewData, setPreviewData] = useState(null);
+  const [isNumberingOpen, setIsNumberingOpen] = useState(false);
+  const [numberingConfig, setNumberingConfig] = useState(null);
   const [detailRefreshKey, setDetailRefreshKey] = useState(0);
   const [toast, setToast] = useState(null);
 
@@ -150,6 +159,45 @@ export function InvoicesPage() {
     }
   }
 
+  async function handlePreview(inv) {
+    try {
+      const res = await previewInvoice(inv.id, token, organizationId);
+      setPreviewData(res.data);
+    } catch (err) {
+      notify('error', err.message || 'Failed to load invoice preview');
+    }
+  }
+
+  async function handleDeleteDraft(inv) {
+    try {
+      await deleteInvoiceDraft(inv.id, token, organizationId);
+      notify('success', `Deleted draft ${inv.draft_reference}`);
+      if (selectedInvoiceId) {
+        navigate('/invoices');
+      } else {
+        await loadWorkspace();
+      }
+    } catch (err) {
+      notify('error', err.message || 'Failed to delete draft');
+    }
+  }
+
+  async function handleOpenNumbering() {
+    try {
+      const res = await fetchInvoiceNumberingConfig(token, organizationId);
+      setNumberingConfig(res.data);
+      setIsNumberingOpen(true);
+    } catch (err) {
+      notify('error', err.message || 'Failed to load numbering settings');
+    }
+  }
+
+  async function handleSaveNumbering(payload) {
+    const res = await updateInvoiceNumberingConfig(payload, token, organizationId);
+    setNumberingConfig(res.data);
+    notify('success', 'Invoice numbering settings updated');
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {toast && (
@@ -189,6 +237,17 @@ export function InvoicesPage() {
 
           {!selectedInvoiceId && (
             <>
+              <Can permission={PERMISSIONS.INVOICES_MANAGE_NUMBERING} auth={auth}>
+                <button
+                  type="button"
+                  onClick={handleOpenNumbering}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
+                >
+                  <Hash className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Numbering</span>
+                </button>
+              </Can>
+
               <button
                 type="button"
                 onClick={loadWorkspace}
@@ -198,7 +257,7 @@ export function InvoicesPage() {
                 <RefreshCw className="w-4 h-4" />
               </button>
 
-              <Can permission={PERMISSIONS.INVOICES_CREATE}>
+              <Can permission={PERMISSIONS.INVOICES_CREATE} auth={auth}>
                 <button
                   type="button"
                   onClick={() => {
@@ -255,12 +314,15 @@ export function InvoicesPage() {
           invoiceId={selectedInvoiceId}
           token={token}
           organizationId={organizationId}
+          auth={auth}
           refreshKey={detailRefreshKey}
           onBack={() => navigate('/invoices')}
           onEditDraft={(inv) => {
             setEditingDraft(inv);
             setIsDraftModalOpen(true);
           }}
+          onPreview={handlePreview}
+          onDeleteDraft={handleDeleteDraft}
           onIssue={handleIssue}
           onVoid={handleVoid}
           onRevise={handleRevise}
@@ -271,12 +333,16 @@ export function InvoicesPage() {
           <InvoiceDashboard stats={stats} />
           <InvoiceList
             invoices={invoices}
+            customers={customers}
             filters={filters}
             onFilterChange={setFilters}
             meta={meta}
             loading={loading}
+            auth={auth}
             onView={(inv) => navigate(`/invoices/${inv.id}`)}
+            onPreview={handlePreview}
             onIssue={handleIssue}
+            onDeleteDraft={handleDeleteDraft}
             onDownloadPdf={handleDownloadPdf}
           />
         </>
@@ -289,6 +355,18 @@ export function InvoicesPage() {
         products={products}
         onClose={() => setIsDraftModalOpen(false)}
         onSubmit={handleSaveDraft}
+      />
+
+      <InvoicePreviewModal
+        previewData={previewData}
+        onClose={() => setPreviewData(null)}
+      />
+
+      <InvoiceNumberingModal
+        isOpen={isNumberingOpen}
+        config={numberingConfig}
+        onClose={() => setIsNumberingOpen(false)}
+        onSave={handleSaveNumbering}
       />
     </div>
   );

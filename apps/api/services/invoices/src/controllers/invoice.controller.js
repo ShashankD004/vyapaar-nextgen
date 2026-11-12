@@ -4,6 +4,7 @@ import { sendCreated, sendPaginated, sendSuccess } from '../utils/response.js';
 import {
   createInvoiceDraftSchema,
   listInvoicesQuerySchema,
+  numberingConfigSchema,
   updateInvoiceDraftSchema,
   voidInvoiceSchema
 } from '../validators/invoice.validator.js';
@@ -135,6 +136,57 @@ export class InvoiceController {
       const id = uuidSchema.parse(req.params.id);
       const result = await invoiceService.getActivity(req.organizationId, id, req.query);
       return sendPaginated(res, result);
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  async history(req, res, next) {
+    try {
+      const id = uuidSchema.parse(req.params.id);
+      const result = await invoiceService.getHistory(req.organizationId, id, req.query);
+      return sendSuccess(res, result);
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  async preview(req, res, next) {
+    try {
+      const id = uuidSchema.parse(req.params.id);
+      const preview = await invoiceService.previewInvoice(req.organizationId, id);
+      return sendSuccess(res, preview);
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  async deleteDraft(req, res, next) {
+    try {
+      const id = uuidSchema.parse(req.params.id);
+      const result = await invoiceService.deleteDraft(req.organizationId, id, req.user.id, {
+        correlationId: req.correlationId
+      });
+      return sendSuccess(res, result);
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  async getNumberingConfig(req, res, next) {
+    try {
+      const config = await invoiceService.getNumberingConfig(req.organizationId);
+      return sendSuccess(res, config);
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  async updateNumberingConfig(req, res, next) {
+    try {
+      const payload = numberingConfigSchema.parse(req.body);
+      const config = await invoiceService.updateNumberingConfig(req.organizationId, payload);
+      return sendSuccess(res, config);
     } catch (err) {
       return next(err);
     }

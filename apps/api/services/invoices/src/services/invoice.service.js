@@ -3,8 +3,10 @@ import {
   BadRequestError,
   ConflictError,
   NotFoundError,
+  addDecimal,
   compareDecimal,
-  formatMoney
+  formatMoney,
+  getCurrencyPrecision
 } from '@vyapaar/shared';
 import { sequelize } from '../config/database.js';
 import { INVOICE_ACTIVITY_TYPES, INVOICE_STATUSES } from '../constants/invoice.constants.js';
@@ -32,27 +34,45 @@ function addDaysToDateOnly(dateStr, days) {
 export function serializeInvoice(invoice) {
   if (!invoice) return null;
   const plain = typeof invoice.toJSON === 'function' ? invoice.toJSON() : { ...invoice };
-  plain.discount_value = formatMoney(plain.discount_value);
-  plain.subtotal = formatMoney(plain.subtotal);
-  plain.discount_total = formatMoney(plain.discount_total);
-  plain.taxable_amount = formatMoney(plain.taxable_amount);
-  plain.tax_total = formatMoney(plain.tax_total);
-  plain.round_off = formatMoney(plain.round_off);
-  plain.grand_total = formatMoney(plain.grand_total);
-  plain.paid_amount = formatMoney(plain.paid_amount);
-  plain.credited_amount = formatMoney(plain.credited_amount);
-  plain.balance_due = formatMoney(plain.balance_due);
+  const prec = getCurrencyPrecision(plain.currency || 'INR');
+  plain.discount_value = formatMoney(plain.discount_value, prec);
+  plain.subtotal = formatMoney(plain.subtotal, prec);
+  plain.discount_total = formatMoney(plain.discount_total, prec);
+  plain.taxable_amount = formatMoney(plain.taxable_amount, prec);
+  plain.tax_total = formatMoney(plain.tax_total, prec);
+  plain.round_off = formatMoney(plain.round_off, prec);
+  plain.grand_total = formatMoney(plain.grand_total, prec);
+  plain.paid_amount = formatMoney(plain.paid_amount, prec);
+  plain.credited_amount = formatMoney(plain.credited_amount, prec);
+  plain.balance_due = formatMoney(plain.balance_due, prec);
+
+  const today = new Date().toISOString().slice(0, 10);
+  plain.is_overdue = Boolean(
+    (plain.status === INVOICE_STATUSES.ISSUED ||
+      plain.status === INVOICE_STATUSES.PARTIALLY_PAID) &&
+      compareDecimal(plain.balance_due, '0') > 0 &&
+      plain.due_date < today
+  );
+
   if (Array.isArray(plain.lines)) {
     plain.lines = plain.lines.map((l) => ({
       ...l,
       quantity: formatMoney(l.quantity, 4),
       unit_price: formatMoney(l.unit_price, 4),
-      discount_value: formatMoney(l.discount_value),
-      discount_amount: formatMoney(l.discount_amount),
-      taxable_amount: formatMoney(l.taxable_amount),
-      tax_rate: formatMoney(l.tax_rate),
-      tax_amount: formatMoney(l.tax_amount),
-      line_total: formatMoney(l.line_total)
+      discount_value: formatMoney(l.discount_value, 2),
+      discount_amount: formatMoney(l.discount_amount, prec),
+      taxable_amount: formatMoney(l.taxable_amount, prec),
+      tax_rate: formatMoney(l.tax_rate, 2),
+      tax_amount: formatMoney(l.tax_amount, prec),
+      line_total: formatMoney(l.line_total, prec)
+    }));
+  }
+  if (Array.isArray(plain.taxSnapshots)) {
+    plain.taxSnapshots = plain.taxSnapshots.map((t) => ({
+      ...t,
+      tax_rate: formatMoney(t.tax_rate, 2),
+      taxable_amount: formatMoney(t.taxable_amount, prec),
+      tax_amount: formatMoney(t.tax_amount, prec)
     }));
   }
   return plain;
@@ -68,7 +88,8 @@ export class InvoiceService {
         product = await upstreamClientService.fetchProductSnapshot(line.productId, {
           authorization,
           organizationId,
-          correlationId
+          correlationId,
+          requireIfOffline: !line.name || line.unitPrice === undefined
         });
       }
 
@@ -134,8 +155,12 @@ export class InvoiceService {
       correlationId
     });
 
+    const invoiceCurrency = payload.currency || customerSnapshot.currency || 'INR';
+    const precision = getCurrencyPrecision(invoiceCurrency);
+
     const totals = calculateInvoiceTotals({
       lines: resolvedLines,
+      currency: invoiceCurrency,
       discountType: payload.discountType,
       discountValue: payload.discountValue,
       supplyType: payload.supplyType,
@@ -171,18 +196,18 @@ export class InvoiceService {
           issue_date: issueDate,
           due_date: dueDate,
           payment_terms_days: paymentTermsDays,
-          currency: payload.currency || customerSnapshot.currency || 'INR',
+          currency: invoiceCurrency,
           discount_type: payload.discountType || 'none',
-          discount_value: formatMoney(payload.discountValue || '0.00'),
+          discount_value: formatMoney(payload.discountValue || '0', 2),
           subtotal: totals.subtotal,
           discount_total: totals.discountTotal,
           taxable_amount: totals.taxableAmount,
           tax_total: totals.taxTotal,
           round_off: totals.roundOff,
           grand_total: totals.grandTotal,
-          paid_amount: '0.00',
-          credited_amount: '0.00',
-          balance_due: '0.00',
+          paid_amount: formatMoney('0', precision),
+          credited_amount: formatMoney('0', precision),
+          balance_due: formatMoney('0', precision),
           status: INVOICE_STATUSES.DRAFT,
           notes: payload.notes || null,
           terms_and_conditions: payload.termsAndConditions || null,
@@ -352,9 +377,11 @@ export class InvoiceService {
       const discountValue =
         payload.discountValue !== undefined ? payload.discountValue : invoice.discount_value;
       const roundOff = payload.roundOff !== undefined ? payload.roundOff : invoice.round_off;
+      const nextCurrency = payload.currency || invoice.currency;
 
       const totals = calculateInvoiceTotals({
         lines: nextLinesInput,
+        currency: nextCurrency,
         discountType,
         discountValue,
         supplyType,
@@ -486,11 +513,13 @@ export class InvoiceService {
       );
 
       const issuedAt = new Date();
+      const prec = getCurrencyPrecision(invoice.currency);
+      const formattedGrandTotal = formatMoney(invoice.grand_total, prec);
       await invoice.update(
         {
           invoice_number: invoiceNumber,
           status: INVOICE_STATUSES.ISSUED,
-          balance_due: formatMoney(invoice.grand_total),
+          balance_due: formattedGrandTotal,
           issued_at: issuedAt,
           issued_by: actorId || null,
           updated_by: actorId || null
@@ -707,6 +736,88 @@ export class InvoiceService {
       throw new NotFoundError('Invoice not found');
     }
     return invoiceRepository.listActivity(invoiceId, organizationId, query);
+  }
+
+  async getHistory(organizationId, invoiceId, query) {
+    const invoice = await invoiceRepository.findByIdAndOrg(invoiceId, organizationId, {
+      includeDetails: true
+    });
+    if (!invoice) {
+      throw new NotFoundError('Invoice not found');
+    }
+    const activity = await invoiceRepository.listActivity(invoiceId, organizationId, query);
+    return {
+      statusHistory: invoice.statusHistory || [],
+      activities: activity.items,
+      pagination: activity.pagination
+    };
+  }
+
+  async previewInvoice(organizationId, invoiceId) {
+    const serialized = await this.getInvoiceById(organizationId, invoiceId);
+    const totalTaxByComponent = {};
+    const prec = getCurrencyPrecision(serialized.currency);
+    for (const snap of serialized.taxSnapshots || []) {
+      const comp = snap.tax_component;
+      totalTaxByComponent[comp] = formatMoney(
+        addDecimal(totalTaxByComponent[comp] || '0', snap.tax_amount || '0'),
+        prec
+      );
+    }
+
+    return {
+      previewMode: serialized.status === INVOICE_STATUSES.DRAFT,
+      documentTitle: serialized.status === INVOICE_STATUSES.DRAFT ? 'PROFORMA / DRAFT INVOICE PREVIEW' : 'TAX INVOICE',
+      displayNumber: serialized.invoice_number || serialized.draft_reference,
+      invoice: serialized,
+      taxSummaryByComponent: totalTaxByComponent,
+      generatedAt: new Date().toISOString()
+    };
+  }
+
+  async deleteDraft(organizationId, invoiceId, actorId, { correlationId } = {}) {
+    return sequelize.transaction(async (transaction) => {
+      const invoice = await invoiceRepository.findByIdAndOrg(invoiceId, organizationId, {
+        transaction
+      });
+      if (!invoice) {
+        throw new NotFoundError('Invoice not found');
+      }
+      if (invoice.status !== INVOICE_STATUSES.DRAFT) {
+        throw new ConflictError(
+          `Cannot delete invoice in '${invoice.status}' state. Only unissued drafts may be deleted; issued invoices must be voided.`
+        );
+      }
+
+      const snapshot = {
+        id: invoice.id,
+        organization_id: organizationId,
+        draft_reference: invoice.draft_reference,
+        customer_id: invoice.customer_id
+      };
+
+      await invoicePublisher.publish({
+        type: INVOICE_EVENT_TYPES.INVOICE_DRAFT_DELETED,
+        aggregateId: invoice.id,
+        organizationId,
+        actorId,
+        correlationId,
+        transaction,
+        data: snapshot
+      });
+
+      await invoice.destroy({ transaction });
+
+      return { deleted: true, id: snapshot.id, draft_reference: snapshot.draft_reference };
+    });
+  }
+
+  async getNumberingConfig(organizationId) {
+    return invoiceNumberSequenceRepository.getConfig(organizationId);
+  }
+
+  async updateNumberingConfig(organizationId, payload) {
+    return invoiceNumberSequenceRepository.updateConfig(organizationId, payload);
   }
 }
 
