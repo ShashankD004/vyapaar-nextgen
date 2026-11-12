@@ -51,7 +51,26 @@ const PERMISSIONS = [
 
   // Organization Settings
   { key: 'organization.settings.read', module: 'organization', action: 'settings.read', desc: 'View organization configuration, currency, and timezone settings', resource: 'settings' },
-  { key: 'organization.settings.update', module: 'organization', action: 'settings.update', desc: 'Update organization operational preferences and compliance profile', resource: 'settings' }
+  { key: 'organization.settings.update', module: 'organization', action: 'settings.update', desc: 'Update organization operational preferences and compliance profile', resource: 'settings' },
+
+  // Products & Service Catalogue
+  { key: 'products.read', module: 'products', action: 'read', desc: 'View products, services, and SKU catalogue listings', resource: 'product' },
+  { key: 'products.create', module: 'products', action: 'create', desc: 'Create new product and service catalogue entries', resource: 'product' },
+  { key: 'products.update', module: 'products', action: 'update', desc: 'Modify product descriptions, classifications, and details', resource: 'product' },
+  { key: 'products.archive', module: 'products', action: 'archive', desc: 'Soft-archive products from active catalogue use', resource: 'product' },
+  { key: 'products.restore', module: 'products', action: 'restore', desc: 'Restore previously archived catalogue products', resource: 'product' },
+  { key: 'products.price.read', module: 'products', action: 'price.read', desc: 'View selling price and historical selling price trends', resource: 'product' },
+  { key: 'products.price.update', module: 'products', action: 'price.update', desc: 'Update product catalogue selling prices', resource: 'product' },
+  { key: 'products.cost.read', module: 'products', action: 'cost.read', desc: 'View confidential purchase/reference product costs', resource: 'product' },
+  { key: 'products.cost.update', module: 'products', action: 'cost.update', desc: 'Update confidential purchase/reference product costs', resource: 'product' },
+  { key: 'products.categories.read', module: 'products', action: 'categories.read', desc: 'View product category hierarchy', resource: 'category' },
+  { key: 'products.categories.manage', module: 'products', action: 'categories.manage', desc: 'Create, update, and archive product categories', resource: 'category' },
+  { key: 'products.units.read', module: 'products', action: 'units.read', desc: 'View units of measurement', resource: 'unit' },
+  { key: 'products.units.manage', module: 'products', action: 'units.manage', desc: 'Create, update, and manage custom units of measurement', resource: 'unit' },
+  { key: 'products.tax.read', module: 'products', action: 'tax.read', desc: 'View tax classifications and rates', resource: 'tax_category' },
+  { key: 'products.tax.manage', module: 'products', action: 'tax.manage', desc: 'Create, update, and manage tax classifications', resource: 'tax_category' },
+  { key: 'products.duplicates.check', module: 'products', action: 'duplicates.check', desc: 'Check for potential duplicate catalogue entries', resource: 'product' },
+  { key: 'products.activity.read', module: 'products', action: 'activity.read', desc: 'View product catalogue activity and audit history', resource: 'product' }
 ];
 
 const SYSTEM_ROLES = [
@@ -78,7 +97,13 @@ const SYSTEM_ROLES = [
       'reports.read', 'reports.export',
       'members.read', 'members.invite', 'members.remove',
       'roles.read', 'roles.create', 'roles.update', 'roles.assign',
-      'organization.settings.read', 'organization.settings.update'
+      'organization.settings.read', 'organization.settings.update',
+      'products.read', 'products.create', 'products.update', 'products.archive', 'products.restore',
+      'products.price.read', 'products.price.update', 'products.cost.read', 'products.cost.update',
+      'products.categories.read', 'products.categories.manage',
+      'products.units.read', 'products.units.manage',
+      'products.tax.read', 'products.tax.manage',
+      'products.duplicates.check', 'products.activity.read'
     ]
   },
   {
@@ -93,7 +118,11 @@ const SYSTEM_ROLES = [
       'payments.read', 'payments.record', 'payments.allocate',
       'reconciliation.read', 'reconciliation.create', 'reconciliation.approve',
       'collections.read', 'collections.manage_promises',
-      'reports.read', 'reports.export'
+      'reports.read', 'reports.export',
+      'products.read', 'products.price.read', 'products.price.update',
+      'products.cost.read', 'products.cost.update',
+      'products.categories.read', 'products.categories.manage',
+      'products.units.read', 'products.tax.read', 'products.tax.manage', 'products.activity.read'
     ]
   },
   {
@@ -107,7 +136,9 @@ const SYSTEM_ROLES = [
       'invoices.read', 'invoices.create',
       'payments.read', 'payments.record',
       'reconciliation.read', 'reconciliation.create',
-      'reports.read'
+      'reports.read',
+      'products.read', 'products.price.read', 'products.cost.read',
+      'products.categories.read', 'products.units.read', 'products.tax.read'
     ]
   },
   {
@@ -119,7 +150,9 @@ const SYSTEM_ROLES = [
     permissions: [
       'customers.read',
       'invoices.read',
-      'collections.read', 'collections.assign', 'collections.manage_promises'
+      'collections.read', 'collections.assign', 'collections.manage_promises',
+      'products.read', 'products.price.read', 'products.categories.read',
+      'products.units.read', 'products.tax.read'
     ]
   },
   {
@@ -136,7 +169,9 @@ const SYSTEM_ROLES = [
       'collections.read',
       'reports.read',
       'members.read',
-      'organization.settings.read'
+      'organization.settings.read',
+      'products.read', 'products.price.read', 'products.categories.read',
+      'products.units.read', 'products.tax.read'
     ]
   }
 ];

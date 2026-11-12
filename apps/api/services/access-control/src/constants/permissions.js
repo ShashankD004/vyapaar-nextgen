@@ -244,7 +244,26 @@ export const PERMISSION_CATALOGUE = Object.freeze([
     action: 'settings.update',
     description: 'Update organization operational preferences and compliance profile',
     resource_type: 'settings'
-  }
+  },
+
+  // --- Products & Service Catalogue Domain ---
+  { permission_key: 'products.read', module: 'products', action: 'read', description: 'View products, services, and SKU catalogue listings', resource_type: 'product' },
+  { permission_key: 'products.create', module: 'products', action: 'create', description: 'Create new product and service catalogue entries', resource_type: 'product' },
+  { permission_key: 'products.update', module: 'products', action: 'update', description: 'Modify product descriptions, classifications, and details', resource_type: 'product' },
+  { permission_key: 'products.archive', module: 'products', action: 'archive', description: 'Soft-archive products from active catalogue use', resource_type: 'product' },
+  { permission_key: 'products.restore', module: 'products', action: 'restore', description: 'Restore previously archived catalogue products', resource_type: 'product' },
+  { permission_key: 'products.price.read', module: 'products', action: 'price.read', description: 'View selling price and historical selling price trends', resource_type: 'product' },
+  { permission_key: 'products.price.update', module: 'products', action: 'price.update', description: 'Update product catalogue selling prices', resource_type: 'product' },
+  { permission_key: 'products.cost.read', module: 'products', action: 'cost.read', description: 'View confidential purchase/reference product costs', resource_type: 'product' },
+  { permission_key: 'products.cost.update', module: 'products', action: 'cost.update', description: 'Update confidential purchase/reference product costs', resource_type: 'product' },
+  { permission_key: 'products.categories.read', module: 'products', action: 'categories.read', description: 'View product category hierarchy', resource_type: 'category' },
+  { permission_key: 'products.categories.manage', module: 'products', action: 'categories.manage', description: 'Create, update, and archive product categories', resource_type: 'category' },
+  { permission_key: 'products.units.read', module: 'products', action: 'units.read', description: 'View units of measurement', resource_type: 'unit' },
+  { permission_key: 'products.units.manage', module: 'products', action: 'units.manage', description: 'Create, update, and manage custom units of measurement', resource_type: 'unit' },
+  { permission_key: 'products.tax.read', module: 'products', action: 'tax.read', description: 'View tax classifications and rates', resource_type: 'tax_category' },
+  { permission_key: 'products.tax.manage', module: 'products', action: 'tax.manage', description: 'Create, update, and manage tax classifications', resource_type: 'tax_category' },
+  { permission_key: 'products.duplicates.check', module: 'products', action: 'duplicates.check', description: 'Check for potential duplicate catalogue entries', resource_type: 'product' },
+  { permission_key: 'products.activity.read', module: 'products', action: 'activity.read', description: 'View product catalogue activity and audit history', resource_type: 'product' }
 ]);
 
 export const VALID_PERMISSION_KEYS = new Set(
