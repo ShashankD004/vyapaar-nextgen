@@ -80,3 +80,29 @@ export function requirePermission(permissionKey) {
     }
   };
 }
+
+export function requireAnyPermission(permissionKeys) {
+  return async (req, _res, next) => {
+    try {
+      if (!req.user || !req.user.id) {
+        return next(new UnauthorizedError('Authentication required'));
+      }
+
+      if (!req.organizationId) {
+        return next(new BadRequestError('Organization context is required'));
+      }
+
+      for (const key of permissionKeys) {
+        if (await checkCallerPermission(req, key)) {
+          return next();
+        }
+      }
+
+      return next(
+        new ForbiddenError(`Forbidden: Missing one of permissions [${permissionKeys.join(', ')}]`)
+      );
+    } catch (err) {
+      return next(err);
+    }
+  };
+}

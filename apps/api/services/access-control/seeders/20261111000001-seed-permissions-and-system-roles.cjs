@@ -15,6 +15,10 @@ const PERMISSIONS = [
   { key: 'invoices.update', module: 'invoices', action: 'update', desc: 'Modify draft invoices and line items prior to issuance', resource: 'invoice' },
   { key: 'invoices.issue', module: 'invoices', action: 'issue', desc: 'Finalize, generate IRN, and legally issue GST tax invoices', resource: 'invoice' },
   { key: 'invoices.void', module: 'invoices', action: 'void', desc: 'Cancel or void issued invoices with audit trail', resource: 'invoice' },
+  { key: 'invoices.update_draft', module: 'invoices', action: 'update_draft', desc: 'Edit draft invoices prior to official issuance', resource: 'invoice' },
+  { key: 'invoices.delete_draft', module: 'invoices', action: 'delete_draft', desc: 'Delete unissued draft invoices without affecting issued sequences', resource: 'invoice' },
+  { key: 'invoices.export', module: 'invoices', action: 'export', desc: 'Export invoice PDFs, JSON payloads, and billing schedules', resource: 'invoice' },
+  { key: 'invoices.manage_numbering', module: 'invoices', action: 'manage_numbering', desc: 'Configure organization invoice numbering prefixes, formats, and financial year reset policies', resource: 'invoice_config' },
 
   // Payments
   { key: 'payments.read', module: 'payments', action: 'read', desc: 'View incoming customer payment records, receipts, and allocations', resource: 'payment' },
@@ -90,7 +94,7 @@ const SYSTEM_ROLES = [
     is_default: false,
     permissions: [
       'customers.read', 'customers.create', 'customers.update',
-      'invoices.read', 'invoices.create', 'invoices.update', 'invoices.issue',
+      'invoices.read', 'invoices.create', 'invoices.update', 'invoices.update_draft', 'invoices.issue', 'invoices.delete_draft', 'invoices.export', 'invoices.manage_numbering',
       'payments.read', 'payments.record', 'payments.allocate',
       'reconciliation.read',
       'collections.read', 'collections.assign', 'collections.manage_promises',
@@ -114,7 +118,7 @@ const SYSTEM_ROLES = [
     is_default: false,
     permissions: [
       'customers.read',
-      'invoices.read', 'invoices.create', 'invoices.update', 'invoices.issue',
+      'invoices.read', 'invoices.create', 'invoices.update', 'invoices.update_draft', 'invoices.issue', 'invoices.void', 'invoices.delete_draft', 'invoices.export', 'invoices.manage_numbering',
       'payments.read', 'payments.record', 'payments.allocate',
       'reconciliation.read', 'reconciliation.create', 'reconciliation.approve',
       'collections.read', 'collections.manage_promises',
@@ -133,7 +137,7 @@ const SYSTEM_ROLES = [
     is_default: false,
     permissions: [
       'customers.read',
-      'invoices.read', 'invoices.create',
+      'invoices.read', 'invoices.create', 'invoices.update_draft', 'invoices.export',
       'payments.read', 'payments.record',
       'reconciliation.read', 'reconciliation.create',
       'reports.read',

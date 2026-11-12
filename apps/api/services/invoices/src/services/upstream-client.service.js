@@ -1,11 +1,16 @@
-import { BadRequestError } from '@vyapaar/shared';
+import { BadRequestError, ServiceUnavailableError } from '@vyapaar/shared';
 import { config } from '../config/env.js';
 
 /**
  * Authorized synchronous HTTP integration client for fetching verified Customers & Products data.
  */
 export class UpstreamClientService {
-  async fetchCustomerSnapshot(customerId, { authorization, organizationId, correlationId, fallbackSnapshot }) {
+  async fetchCustomerSnapshot(
+    customerId,
+    { authorization, organizationId, correlationId, fallbackSnapshot }
+  ) {
+    let networkFailure = false;
+
     if (authorization && config.customers?.url) {
       try {
         const controller = new AbortController();
@@ -25,6 +30,14 @@ export class UpstreamClientService {
           const json = await resp.json();
           const c = json?.data;
           if (c) {
+            if (c.status === 'archived') {
+              throw new BadRequestError(`Customer '${customerId}' is archived and cannot be billed`);
+            }
+            if (c.credit_status === 'blocked') {
+              throw new BadRequestError(
+                `Customer '${customerId}' is blocked under credit policy`
+              );
+            }
             const billingAddress =
               Array.isArray(c.addresses) && c.addresses.length > 0
                 ? c.addresses.find((a) => a.address_type === 'billing' && a.is_default) ||
@@ -44,12 +57,14 @@ export class UpstreamClientService {
               billing_address: billingAddress
             };
           }
-        } else if (resp.status === 404 || resp.status === 400) {
+        } else if (resp.status === 404 || resp.status === 400 || resp.status === 403) {
           throw new BadRequestError(`Customer '${customerId}' not found in this organization`);
+        } else {
+          networkFailure = true;
         }
       } catch (err) {
         if (err instanceof BadRequestError) throw err;
-        // Network error when standalone services are offline: fall through to explicit fallback if supplied
+        networkFailure = true;
       }
     }
 
@@ -68,12 +83,21 @@ export class UpstreamClientService {
       };
     }
 
+    if (networkFailure) {
+      throw new ServiceUnavailableError(
+        'Customers Service unavailable and no explicit customer snapshot provided'
+      );
+    }
+
     throw new BadRequestError(
       'Unable to verify customer details. Provide customerSnapshot.customer_name or connect Customers Service.'
     );
   }
 
-  async fetchProductSnapshot(productId, { authorization, organizationId, correlationId }) {
+  async fetchProductSnapshot(
+    productId,
+    { authorization, organizationId, correlationId, requireIfOffline = false }
+  ) {
     if (!productId || !authorization || !config.products?.url) {
       return null;
     }
@@ -94,13 +118,23 @@ export class UpstreamClientService {
 
       if (resp.ok) {
         const json = await resp.json();
-        return json?.data || null;
+        const prod = json?.data || null;
+        if (prod && prod.status === 'archived') {
+          throw new BadRequestError(`Product '${productId}' is archived and cannot be invoiced`);
+        }
+        return prod;
       }
-      if (resp.status === 404) {
+      if (resp.status === 404 || resp.status === 400 || resp.status === 403) {
         throw new BadRequestError(`Product '${productId}' not found in this organization`);
       }
+      if (requireIfOffline) {
+        throw new ServiceUnavailableError('Products Service returned an unexpected error');
+      }
     } catch (err) {
-      if (err instanceof BadRequestError) throw err;
+      if (err instanceof BadRequestError || err instanceof ServiceUnavailableError) throw err;
+      if (requireIfOffline) {
+        throw new ServiceUnavailableError('Products Service is unavailable to resolve product details');
+      }
     }
 
     return null;

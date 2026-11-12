@@ -154,11 +154,12 @@ The Products Service test suite features **11 automated tests** organized across
 - **U7 (`security/products-security.test.js` — 3 tests)**: Cross-tenant isolation across Org A & Org B, cross-tenant category assignment block, `products.cost.read` redaction for viewers, separate `products.price.update` enforcement, JWT org anti-spoofing, and RabbitMQ suspension blocking.
 - **U8–U9 (`integration/products-concurrency-outbox.test.js` — 2 tests)**: Parallel `Promise.all` SKU generation yielding 8 unique `PRD-000001..000008` SKUs, CloudEvents v1.0 outbox validation, idempotent bulk import deduplication, `/health`, and `/docs/openapi.json`.
 
-### 3.7. Invoices Microservice Tests (`apps/api/services/invoices/tests/`)
-The Invoices Service test suite features **7 automated tests** organized across `unit/`, `security/`, and `integration/`:
-- **`unit/invoices-lifecycle.test.js` (3 tests)**: Draft creation with exact fixed-point decimal math (line/header discounts, CGST/SGST & IGST breakdowns), draft edit + sequential `INV-000001` issuance + post-issuance immutability (`409 Conflict`), controlled revision draft, PDF 1.4 rendering, unpaid void vs partially-paid void block, and real dashboard stats.
-- **`security/invoices-security.test.js` (2 tests)**: Strict cross-tenant isolation across Org A & Org B, deny-by-default RBAC (`invoices.read`/`create`/`update`/`issue`/`void`), JWT org anti-spoofing, and RabbitMQ suspension enforcement.
-- **`integration/invoices-concurrency-events.test.js` (2 tests)**: Parallel issuance generating 6 unique gap-free sequential `INV-000001..000006` numbers, live upstream Customer/Product HTTP snapshot verification + immutability after upstream mutation, idempotent `payment.allocated.v1` consumption, `/health`, and `/docs/openapi.json`.
+### 3.7. Invoices Microservice & UI Tests (`apps/api/services/invoices/tests/` & `apps/web`)
+The Invoices Service backend suite features **9 automated tests** across `unit/`, `security/`, and `integration/`, plus **3 frontend React Testing Library suites**:
+- **`unit/invoices-lifecycle.test.js` (4 tests)**: Draft creation with exact fixed-point decimal math (line/header discounts, CGST/SGST & IGST breakdowns), multi-currency ISO precision (`JPY` 0 decimals, `KWD` 3 decimals), custom numbering formats (`/numbering-config`), `PUT` update, `/preview`, `/history`, `/summary`, `/search`, draft-only `DELETE` vs `409 Conflict` on issued invoices, `is_overdue === false` when paid past due date, PDF 1.4 rendering, and unpaid void vs partially-paid void block.
+- **`security/invoices-security.test.js` (2 tests)**: Strict cross-tenant isolation across Org A & Org B, deny-by-default RBAC (`invoices.read`/`create`/`update`/`update_draft`/`issue`/`void`/`delete_draft`/`manage_numbering`), JWT org anti-spoofing, and RabbitMQ suspension enforcement.
+- **`integration/invoices-concurrency-events.test.js` (3 tests)**: Parallel issuance generating 6 unique gap-free sequential numbers, live upstream Customer/Product HTTP snapshot verification + immutability after upstream mutation, rejection of archived/cross-tenant customer or product & `503` upstream failure handling, idempotent `payment.allocated.v1` consumption, `/health`, and `/docs/openapi.json`.
+- **`apps/web/src/features/invoices/__tests__/invoices-ui.test.jsx` (3 tests)**: React Testing Library verification of invoice table rendering, overdue badge, loading/empty states, search/filters, draft line add/remove & error display, issue confirmation modal, preview modal, and `<Can>` permission gating.
 
 ---
 
@@ -166,7 +167,8 @@ The Invoices Service test suite features **7 automated tests** organized across 
 
 | Workspace | Test Suite File | Test Framework | Tests Passed | Tests Failed | Status |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| **`apps/api/services/invoices`** | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **7** | 0 | **PASSED** |
+| **`apps/api/services/invoices`** | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **9** | 0 | **PASSED** |
+| **`apps/web`** | `src/features/invoices/__tests__/invoices-ui.test.jsx` | Vitest + RTL | **3** | 0 | **PASSED** |
 | `apps/api/services/products` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **11** | 0 | **PASSED** |
 | `apps/api/services/customers` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **25** | 0 | **PASSED** |
 | `apps/api/services/access-control` | `tests/access-control.test.js` | Vitest 2.1 | **30** | 0 | **PASSED** |
@@ -175,4 +177,4 @@ The Invoices Service test suite features **7 automated tests** organized across 
 | `apps/api/gateway` | `tests/gateway.test.js` & `health.test.js` | Node test runner | **25** | 0 | **PASSED** |
 | `packages/shared` | `tests/shared.test.js` | Node test runner | **13** | 0 | **PASSED** |
 | `apps/web` | `vite build` | Vite 6 | **Pass** | 0 | **PASSED** |
-| **Total Monorepo** | **Full Verification** | - | **163** | **0** | **100% PASS** |
+| **Total Monorepo** | **Full Verification** | - | **168** | **0** | **100% PASS** |

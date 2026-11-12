@@ -25,5 +25,6 @@ export const INVOICE_ACTIVITY_TYPES = Object.freeze({
   INVOICE_VOIDED: 'invoice.voided',
   INVOICE_REVISED_DRAFT_CREATED: 'invoice.revised_draft_created',
   INVOICE_PAYMENT_STATUS_SYNCED: 'invoice.payment_status_synced',
-  INVOICE_CREDIT_APPLIED: 'invoice.credit_applied'
+  INVOICE_CREDIT_APPLIED: 'invoice.credit_applied',
+  INVOICE_DRAFT_DELETED: 'invoice.draft_deleted'
 });

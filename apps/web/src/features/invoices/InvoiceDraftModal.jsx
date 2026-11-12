@@ -138,7 +138,7 @@ export function InvoiceDraftModal({
               ? `Edit Draft — ${editingInvoice.draft_reference}`
               : 'Create Invoice Draft'}
           </h2>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-white">
+          <button type="button" aria-label="Close modal" onClick={onClose} className="text-slate-400 hover:text-white">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -348,6 +348,7 @@ export function InvoiceDraftModal({
                 <div className="sm:col-span-1 flex justify-end">
                   <button
                     type="button"
+                    aria-label={`Remove line ${idx + 1}`}
                     disabled={lines.length === 1}
                     onClick={() => setLines((prev) => prev.filter((_, i) => i !== idx))}
                     className="p-1.5 rounded text-slate-400 hover:text-rose-400 disabled:opacity-30"

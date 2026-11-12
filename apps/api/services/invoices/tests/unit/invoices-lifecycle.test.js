@@ -208,4 +208,130 @@ describe('Invoices Service - Lifecycle, Exact Decimals & GST Snapshot Tests', ()
     expect(voidOk.body.data.status).toBe('voided');
     expect(voidOk.body.data.balance_due).toBe('0.00');
   });
+
+  it('I4: supports JPY/KWD currency precision, PUT update, preview, history, summary, search, numbering config, and draft-only delete', async () => {
+    // 1. Custom numbering config
+    const cfgGet = await request(app)
+      .get('/api/v1/invoices/numbering-config')
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-organization-id', orgId);
+    expect(cfgGet.status).toBe(200);
+    expect(cfgGet.body.data.numbering_format).toBe('{PREFIX}-{SEQ}');
+
+    const cfgPut = await request(app)
+      .put('/api/v1/invoices/numbering-config')
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-organization-id', orgId)
+      .send({
+        prefix: 'TAX',
+        numberingFormat: '{PREFIX}/{FY}/{SEQ}',
+        paddingLength: 4,
+        financialYear: '2026-27',
+        resetPolicy: 'financial_year'
+      });
+    expect(cfgPut.status).toBe(200);
+    expect(cfgPut.body.data.next_number_preview).toBe('TAX/2026-27/0001');
+
+    // 2. Zero-decimal currency (JPY) and Three-decimal currency (KWD)
+    const jpyDraft = await request(app)
+      .post('/api/v1/invoices')
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-organization-id', orgId)
+      .send({
+        customerId,
+        currency: 'JPY',
+        customerSnapshot: { customer_name: 'Tokyo Client' },
+        lines: [{ name: 'Server Node', quantity: 2, unitPrice: '1000', taxRate: '10' }]
+      });
+    expect(jpyDraft.status).toBe(201);
+    expect(jpyDraft.body.data.subtotal).toBe('2000');
+    expect(jpyDraft.body.data.tax_total).toBe('200');
+    expect(jpyDraft.body.data.grand_total).toBe('2200');
+
+    // PUT draft update & preview & history
+    const putDraft = await request(app)
+      .put(`/api/v1/invoices/${jpyDraft.body.data.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-organization-id', orgId)
+      .send({ notes: 'Updated via PUT' });
+    expect(putDraft.status).toBe(200);
+    expect(putDraft.body.data.notes).toBe('Updated via PUT');
+
+    const previewRes = await request(app)
+      .get(`/api/v1/invoices/${jpyDraft.body.data.id}/preview`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-organization-id', orgId);
+    expect(previewRes.status).toBe(200);
+    expect(previewRes.body.data.previewMode).toBe(true);
+
+    // Issue with custom numbering format
+    const issuedJpy = await request(app)
+      .post(`/api/v1/invoices/${jpyDraft.body.data.id}/issue`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-organization-id', orgId);
+    expect(issuedJpy.status).toBe(200);
+    expect(issuedJpy.body.data.invoice_number).toBe('TAX/2026-27/0001');
+
+    // Issued invoice CANNOT be deleted via DELETE
+    const delIssued = await request(app)
+      .delete(`/api/v1/invoices/${jpyDraft.body.data.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-organization-id', orgId);
+    expect(delIssued.status).toBe(409);
+
+    // Paid invoice past due_date MUST NOT be overdue
+    await Invoice.update(
+      { paid_amount: '2200', balance_due: '0', status: 'paid', due_date: '2020-01-01' },
+      { where: { id: jpyDraft.body.data.id } }
+    );
+    const readPaid = await request(app)
+      .get(`/api/v1/invoices/${jpyDraft.body.data.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-organization-id', orgId);
+    expect(readPaid.body.data.is_overdue).toBe(false);
+
+    // History, Summary & Search endpoints
+    const histRes = await request(app)
+      .get(`/api/v1/invoices/${jpyDraft.body.data.id}/history`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-organization-id', orgId);
+    expect(histRes.status).toBe(200);
+    expect(histRes.body.data.statusHistory.length).toBeGreaterThanOrEqual(2);
+
+    const kwdDraft = await request(app)
+      .post('/api/v1/invoices')
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-organization-id', orgId)
+      .send({
+        customerId,
+        currency: 'KWD',
+        customerSnapshot: { customer_name: 'Kuwait Client' },
+        lines: [{ name: 'Audit', quantity: 1, unitPrice: '100.125', taxRate: '0' }]
+      });
+    expect(kwdDraft.status).toBe(201);
+    expect(kwdDraft.body.data.grand_total).toBe('100.125');
+
+    // Summary & search by currency
+    const summaryRes = await request(app)
+      .get('/api/v1/invoices/summary')
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-organization-id', orgId);
+    expect(summaryRes.status).toBe(200);
+    expect(summaryRes.body.data.totalInvoices).toBe(2);
+
+    const searchRes = await request(app)
+      .get('/api/v1/invoices/search?currency=KWD')
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-organization-id', orgId);
+    expect(searchRes.status).toBe(200);
+    expect(searchRes.body.data.length).toBe(1);
+
+    // Draft deletion succeeds and leaves zero record
+    const delDraft = await request(app)
+      .delete(`/api/v1/invoices/${kwdDraft.body.data.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-organization-id', orgId);
+    expect(delDraft.status).toBe(200);
+    expect(delDraft.body.data.deleted).toBe(true);
+  });
 });

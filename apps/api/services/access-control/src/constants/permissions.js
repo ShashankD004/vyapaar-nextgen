@@ -70,6 +70,34 @@ export const PERMISSION_CATALOGUE = Object.freeze([
     description: 'Cancel or void issued invoices with audit trail',
     resource_type: 'invoice'
   },
+  {
+    permission_key: 'invoices.update_draft',
+    module: 'invoices',
+    action: 'update_draft',
+    description: 'Edit draft invoices prior to official issuance',
+    resource_type: 'invoice'
+  },
+  {
+    permission_key: 'invoices.delete_draft',
+    module: 'invoices',
+    action: 'delete_draft',
+    description: 'Delete unissued draft invoices without affecting issued sequences',
+    resource_type: 'invoice'
+  },
+  {
+    permission_key: 'invoices.export',
+    module: 'invoices',
+    action: 'export',
+    description: 'Export invoice PDFs, JSON payloads, and billing schedules',
+    resource_type: 'invoice'
+  },
+  {
+    permission_key: 'invoices.manage_numbering',
+    module: 'invoices',
+    action: 'manage_numbering',
+    description: 'Configure organization invoice numbering prefixes, formats, and financial year reset policies',
+    resource_type: 'invoice_config'
+  },
 
   // --- Payments Domain ---
   {

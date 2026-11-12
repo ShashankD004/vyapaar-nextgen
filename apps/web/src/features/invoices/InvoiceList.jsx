@@ -4,6 +4,8 @@ import {
   Eye,
   Send,
   Download,
+  Trash2,
+  FileCheck2,
   ChevronLeft,
   ChevronRight,
   FileX2
@@ -20,12 +22,16 @@ const STATUS_BADGE = {
 
 export function InvoiceList({
   invoices,
+  customers = [],
   filters,
   onFilterChange,
   meta,
   loading,
+  auth = null,
   onView,
+  onPreview,
   onIssue,
+  onDeleteDraft,
   onDownloadPdf
 }) {
   const pagination = meta?.pagination || {
@@ -38,10 +44,11 @@ export function InvoiceList({
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-900/60 overflow-hidden">
       <div className="p-4 border-b border-slate-800 flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[220px]">
+        <div className="relative flex-1 min-w-[210px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
+            aria-label="Search invoices"
             value={filters.q || ''}
             onChange={(e) => onFilterChange({ ...filters, q: e.target.value, page: 1 })}
             placeholder="Search invoice #, draft ref, customer name, or PO #..."
@@ -50,6 +57,7 @@ export function InvoiceList({
         </div>
 
         <select
+          aria-label="Filter by status"
           value={filters.status || ''}
           onChange={(e) =>
             onFilterChange({ ...filters, status: e.target.value || undefined, page: 1 })
@@ -64,7 +72,57 @@ export function InvoiceList({
           <option value="voided">Voided</option>
         </select>
 
-        <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none px-2">
+        {customers.length > 0 && (
+          <select
+            aria-label="Filter by customer"
+            value={filters.customerId || ''}
+            onChange={(e) =>
+              onFilterChange({ ...filters, customerId: e.target.value || undefined, page: 1 })
+            }
+            className="px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-sky-500 max-w-[180px]"
+          >
+            <option value="">All Customers</option>
+            {customers.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.customer_name}
+              </option>
+            ))}
+          </select>
+        )}
+
+        <input
+          type="date"
+          aria-label="Issue date from"
+          value={filters.dateFrom || ''}
+          onChange={(e) =>
+            onFilterChange({ ...filters, dateFrom: e.target.value || undefined, page: 1 })
+          }
+          className="px-2.5 py-2 text-xs bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-sky-500"
+        />
+
+        <input
+          type="date"
+          aria-label="Issue date to"
+          value={filters.dateTo || ''}
+          onChange={(e) =>
+            onFilterChange({ ...filters, dateTo: e.target.value || undefined, page: 1 })
+          }
+          className="px-2.5 py-2 text-xs bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-sky-500"
+        />
+
+        <select
+          aria-label="Sort invoices"
+          value={filters.sortBy || 'created_at'}
+          onChange={(e) => onFilterChange({ ...filters, sortBy: e.target.value, page: 1 })}
+          className="px-2.5 py-2 text-xs bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-sky-500"
+        >
+          <option value="created_at">Sort: Created</option>
+          <option value="issue_date">Sort: Issue Date</option>
+          <option value="due_date">Sort: Due Date</option>
+          <option value="grand_total">Sort: Amount</option>
+        </select>
+
+        <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none px-1">
           <input
             type="checkbox"
             checked={Boolean(filters.overdueOnly)}
@@ -137,16 +195,23 @@ export function InvoiceList({
                     {inv.currency} {inv.balance_due}
                   </td>
                   <td className="py-3 px-4">
-                    <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize border ${
-                        STATUS_BADGE[inv.status] || STATUS_BADGE.draft
-                      }`}
-                    >
-                      {inv.status.replace('_', ' ')}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize border ${
+                          STATUS_BADGE[inv.status] || STATUS_BADGE.draft
+                        }`}
+                      >
+                        {inv.status.replace('_', ' ')}
+                      </span>
+                      {inv.is_overdue && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                          Overdue
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="py-3 px-4">
-                    <div className="flex items-center justify-end gap-1.5">
+                    <div className="flex items-center justify-end gap-1">
                       <button
                         type="button"
                         onClick={() => onView(inv)}
@@ -156,26 +221,53 @@ export function InvoiceList({
                         <Eye className="w-4 h-4" />
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => onDownloadPdf(inv)}
-                        title="Download PDF"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800"
-                      >
-                        <Download className="w-4 h-4" />
-                      </button>
+                      {onPreview && (
+                        <button
+                          type="button"
+                          onClick={() => onPreview(inv)}
+                          title="Preview invoice"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-violet-400 hover:bg-slate-800"
+                        >
+                          <FileCheck2 className="w-4 h-4" />
+                        </button>
+                      )}
+
+                      <Can any={[PERMISSIONS.INVOICES_EXPORT, PERMISSIONS.INVOICES_READ]} auth={auth}>
+                        <button
+                          type="button"
+                          onClick={() => onDownloadPdf(inv)}
+                          title="Download PDF"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800"
+                        >
+                          <Download className="w-4 h-4" />
+                        </button>
+                      </Can>
 
                       {inv.status === 'draft' && (
-                        <Can permission={PERMISSIONS.INVOICES_ISSUE}>
-                          <button
-                            type="button"
-                            onClick={() => onIssue(inv)}
-                            title="Issue official invoice"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-sky-400 hover:bg-slate-800"
-                          >
-                            <Send className="w-4 h-4" />
-                          </button>
-                        </Can>
+                        <>
+                          <Can permission={PERMISSIONS.INVOICES_ISSUE} auth={auth}>
+                            <button
+                              type="button"
+                              onClick={() => onIssue(inv)}
+                              title="Issue official invoice"
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-sky-400 hover:bg-slate-800"
+                            >
+                              <Send className="w-4 h-4" />
+                            </button>
+                          </Can>
+                          {onDeleteDraft && (
+                            <Can permission={PERMISSIONS.INVOICES_DELETE_DRAFT} auth={auth}>
+                              <button
+                                type="button"
+                                onClick={() => onDeleteDraft(inv)}
+                                title="Delete draft"
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </Can>
+                          )}
+                        </>
                       )}
                     </div>
                   </td>

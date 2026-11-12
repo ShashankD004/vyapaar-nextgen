@@ -15,8 +15,12 @@ export const PERMISSIONS = Object.freeze({
   INVOICES_CREATE: 'invoices.create',
   INVOICES_READ: 'invoices.read',
   INVOICES_UPDATE: 'invoices.update',
+  INVOICES_UPDATE_DRAFT: 'invoices.update_draft',
   INVOICES_ISSUE: 'invoices.issue',
   INVOICES_VOID: 'invoices.void',
+  INVOICES_DELETE_DRAFT: 'invoices.delete_draft',
+  INVOICES_EXPORT: 'invoices.export',
+  INVOICES_MANAGE_NUMBERING: 'invoices.manage_numbering',
   INVOICES_DELETE: 'invoices.delete',
   INVOICES_APPROVE: 'invoices.approve',
 

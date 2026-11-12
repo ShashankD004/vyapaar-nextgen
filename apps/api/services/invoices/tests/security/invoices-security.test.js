@@ -128,5 +128,13 @@ describe('Invoices Service - Tenant Isolation & RBAC Security Tests', () => {
     expect(
       (await request(app).get('/api/v1/invoices').set('Authorization', `Bearer ${tokenA}`).set('x-organization-id', orgA)).status
     ).toBe(403);
+
+    // Unauthorized delete_draft & manage_numbering rejected with 403
+    expect(
+      (await request(app).put('/api/v1/invoices/numbering-config').set('Authorization', `Bearer ${accountantA}`).set('x-organization-id', orgA).send({ prefix: 'HACK' })).status
+    ).toBe(403);
+    expect(
+      (await request(app).delete(`/api/v1/invoices/${createdByAcc.body.data.id}`).set('Authorization', `Bearer ${accountantA}`).set('x-organization-id', orgA)).status
+    ).toBe(403);
   });
 });

@@ -6,6 +6,8 @@ import {
   Ban,
   CopyPlus,
   Download,
+  FileCheck2,
+  Trash2,
   History,
   Activity
 } from 'lucide-react';
@@ -16,9 +18,12 @@ export function InvoiceDetail({
   invoiceId,
   token,
   organizationId,
+  auth = null,
   refreshKey = 0,
   onBack,
   onEditDraft,
+  onPreview,
+  onDeleteDraft,
   onIssue,
   onVoid,
   onRevise,
@@ -29,6 +34,7 @@ export function InvoiceDetail({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [voidModalOpen, setVoidModalOpen] = useState(false);
+  const [issueConfirmOpen, setIssueConfirmOpen] = useState(false);
   const [voidReason, setVoidReason] = useState('');
 
   const loadDetail = useCallback(async () => {
@@ -97,18 +103,31 @@ export function InvoiceDetail({
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onDownloadPdf(invoice)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-700 bg-slate-900 text-emerald-300 hover:bg-slate-800"
-          >
-            <Download className="w-4 h-4" />
-            <span>Download PDF</span>
-          </button>
+          {onPreview && (
+            <button
+              type="button"
+              onClick={() => onPreview(invoice)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-700 bg-slate-900 text-violet-300 hover:bg-slate-800"
+            >
+              <FileCheck2 className="w-4 h-4" />
+              <span>Preview</span>
+            </button>
+          )}
+
+          <Can any={[PERMISSIONS.INVOICES_EXPORT, PERMISSIONS.INVOICES_READ]} auth={auth}>
+            <button
+              type="button"
+              onClick={() => onDownloadPdf(invoice)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-700 bg-slate-900 text-emerald-300 hover:bg-slate-800"
+            >
+              <Download className="w-4 h-4" />
+              <span>Download PDF</span>
+            </button>
+          </Can>
 
           {invoice.status === 'draft' && (
             <>
-              <Can permission={PERMISSIONS.INVOICES_UPDATE}>
+              <Can any={[PERMISSIONS.INVOICES_UPDATE, PERMISSIONS.INVOICES_UPDATE_DRAFT]} auth={auth}>
                 <button
                   type="button"
                   onClick={() => onEditDraft(invoice)}
@@ -119,23 +138,33 @@ export function InvoiceDetail({
                 </button>
               </Can>
 
-              <Can permission={PERMISSIONS.INVOICES_ISSUE}>
+              <Can permission={PERMISSIONS.INVOICES_ISSUE} auth={auth}>
                 <button
                   type="button"
-                  onClick={async () => {
-                    await onIssue(invoice);
-                    loadDetail();
-                  }}
+                  onClick={() => setIssueConfirmOpen(true)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-500 text-slate-950 hover:bg-sky-400"
                 >
                   <Send className="w-4 h-4" />
                   <span>Issue Invoice</span>
                 </button>
               </Can>
+
+              {onDeleteDraft && (
+                <Can permission={PERMISSIONS.INVOICES_DELETE_DRAFT} auth={auth}>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteDraft(invoice)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    <span>Delete Draft</span>
+                  </button>
+                </Can>
+              )}
             </>
           )}
 
-          <Can permission={PERMISSIONS.INVOICES_CREATE}>
+          <Can permission={PERMISSIONS.INVOICES_CREATE} auth={auth}>
             <button
               type="button"
               onClick={() => onRevise(invoice)}
@@ -147,7 +176,7 @@ export function InvoiceDetail({
           </Can>
 
           {invoice.status !== 'voided' && (
-            <Can permission={PERMISSIONS.INVOICES_VOID}>
+            <Can permission={PERMISSIONS.INVOICES_VOID} auth={auth}>
               <button
                 type="button"
                 onClick={() => setVoidModalOpen(true)}
@@ -332,6 +361,38 @@ export function InvoiceDetail({
           </div>
         </div>
       </div>
+
+      {/* Issue Confirmation Modal */}
+      {issueConfirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4">
+          <div className="w-full max-w-md rounded-xl border border-slate-800 bg-slate-900 p-6 space-y-4">
+            <h3 className="text-lg font-semibold text-white">Issue Official Invoice</h3>
+            <p className="text-xs text-slate-300">
+              Issuing locks customer/product snapshots and assigns an official sequential invoice number. Issued invoices cannot be edited directly. Proceed?
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setIssueConfirmOpen(false)}
+                className="px-3 py-1.5 text-xs rounded border border-slate-700 text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  setIssueConfirmOpen(false);
+                  await onIssue(invoice);
+                  loadDetail();
+                }}
+                className="px-3 py-1.5 text-xs font-semibold rounded bg-sky-500 text-slate-950 hover:bg-sky-400"
+              >
+                Confirm &amp; Issue
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Void Confirmation Modal */}
       {voidModalOpen && (

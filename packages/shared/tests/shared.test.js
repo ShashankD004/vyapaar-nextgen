@@ -20,7 +20,8 @@ import {
   roundHalfUp,
   compareDecimal,
   sumDecimals,
-  formatMoney
+  formatMoney,
+  getCurrencyPrecision
 } from '../src/index.js';
 
 describe('Shared - Error Handling Utilities', () => {
@@ -152,6 +153,9 @@ describe('Shared - Exact Fixed-Point Decimal Arithmetic', () => {
     assert.equal(compareDecimal('100.50', '100.5'), 0);
     assert.equal(compareDecimal('99.99', '100.00'), -1);
     assert.equal(sumDecimals(['10.10', '20.20', '30.30']), '60.60');
+    assert.equal(getCurrencyPrecision('INR'), 2);
+    assert.equal(getCurrencyPrecision('JPY'), 0);
+    assert.equal(getCurrencyPrecision('KWD'), 3);
   });
 });
 
