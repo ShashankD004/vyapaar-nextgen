@@ -43,15 +43,25 @@ export class CodeSequenceRepository {
       });
 
       if (!seq) {
-        [seq] = await CustomerCodeSequence.findOrCreate({
-          where: { organization_id: organizationId },
-          defaults: {
-            organization_id: organizationId,
-            prefix: customPrefix,
-            next_val: 1
-          },
-          transaction
-        });
+        try {
+          seq = await CustomerCodeSequence.create(
+            {
+              organization_id: organizationId,
+              prefix: customPrefix,
+              next_val: 1
+            },
+            { transaction }
+          );
+        } catch (err) {
+          if (err.name === 'SequelizeUniqueConstraintError') {
+            seq = await CustomerCodeSequence.findByPk(organizationId, {
+              transaction,
+              lock: transaction ? transaction.LOCK.UPDATE : undefined
+            });
+          } else {
+            throw err;
+          }
+        }
       }
 
       const assignedNumber = seq.next_val;

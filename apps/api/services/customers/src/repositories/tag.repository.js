@@ -36,20 +36,25 @@ export class TagRepository {
   }
 
   async assign(organizationId, customerId, tagId, options = {}) {
-    const [assignment] = await CustomerTagAssignment.findOrCreate({
+    const existing = await CustomerTagAssignment.findOne({
       where: {
-        organization_id: organizationId,
-        customer_id: customerId,
-        tag_id: tagId
-      },
-      defaults: {
         organization_id: organizationId,
         customer_id: customerId,
         tag_id: tagId
       },
       transaction: options.transaction
     });
-    return assignment;
+    if (existing) {
+      return existing;
+    }
+    return CustomerTagAssignment.create(
+      {
+        organization_id: organizationId,
+        customer_id: customerId,
+        tag_id: tagId
+      },
+      { transaction: options.transaction }
+    );
   }
 
   async removeAssignment(organizationId, customerId, tagId, options = {}) {

@@ -19,3 +19,22 @@ export const sequelize = isSqlite
         idle: 10000
       }
     });
+
+// SQLite :memory: shares a single DB connection; serialize top-level transactions in tests cleanly
+if (isSqlite) {
+  const originalTransaction = sequelize.transaction.bind(sequelize);
+  let sqliteTxQueue = Promise.resolve();
+  sequelize.transaction = (optionsOrCallback, maybeCallback) => {
+    const isNested =
+      optionsOrCallback &&
+      typeof optionsOrCallback === 'object' &&
+      Boolean(optionsOrCallback.transaction);
+    if (isNested) {
+      return originalTransaction(optionsOrCallback, maybeCallback);
+    }
+    const execute = () => originalTransaction(optionsOrCallback, maybeCallback);
+    const result = sqliteTxQueue.then(execute, execute);
+    sqliteTxQueue = result.catch(() => {});
+    return result;
+  };
+}
