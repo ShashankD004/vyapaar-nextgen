@@ -8,6 +8,7 @@ export const PERMISSIONS = Object.freeze({
   CUSTOMERS_CREATE: 'customers.create',
   CUSTOMERS_READ: 'customers.read',
   CUSTOMERS_UPDATE: 'customers.update',
+  CUSTOMERS_ARCHIVE: 'customers.archive',
   CUSTOMERS_DELETE: 'customers.delete',
 
   // Invoices & Billing

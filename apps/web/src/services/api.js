@@ -4,12 +4,20 @@
 
 const API_BASE_URL = import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:4000';
 
+async function parseJsonOrThrow(res) {
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(payload.error?.message || payload.message || `HTTP ${res.status}`);
+  }
+  return payload;
+}
+
 export async function fetchGatewayHealth() {
   try {
     const response = await fetch(`${API_BASE_URL}/health`, {
       method: 'GET',
       headers: {
-        'Accept': 'application/json'
+        Accept: 'application/json'
       }
     });
 
@@ -33,17 +41,257 @@ export async function fetchMyPermissions(token, organizationId) {
   const response = await fetch(`${API_BASE_URL}/api/v1/access-control/me/permissions`, {
     method: 'GET',
     headers: {
-      'Accept': 'application/json',
-      'Authorization': `Bearer ${token}`,
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
       'X-Organization-Id': organizationId
     }
   });
 
-  if (!response.ok) {
-    throw new Error(`Failed to fetch permissions: ${response.status}`);
-  }
-
-  return await response.json();
+  return parseJsonOrThrow(response);
 }
 
+/* =====================================================================
+   CUSTOMERS MICROSERVICE API CLIENT
+   ===================================================================== */
 
+function getHeaders(token, organizationId) {
+  const headers = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json'
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  if (organizationId) {
+    headers['X-Organization-Id'] = organizationId;
+  }
+  return headers;
+}
+
+export async function fetchCustomerDashboardStats(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/stats/dashboard`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCustomers(params = {}, token, organizationId) {
+  const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
+  if (params.status) query.set('status', params.status);
+  if (params.customer_type) query.set('customerType', params.customer_type);
+  if (params.customerType) query.set('customerType', params.customerType);
+  if (params.category) query.set('category', params.category);
+  if (params.industry) query.set('industry', params.industry);
+  if (params.hasGstin !== undefined) query.set('hasGstin', String(params.hasGstin));
+  if (params.tagId) query.set('tagId', params.tagId);
+  if (params.page) query.set('page', params.page);
+  if (params.limit) query.set('limit', params.limit);
+  if (params.sortBy) query.set('sortBy', params.sortBy);
+  if (params.sortOrder) query.set('sortOrder', params.sortOrder);
+
+  const qs = query.toString();
+  const url = `${API_BASE_URL}/api/v1/customers${qs ? `?${qs}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCustomer(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${id}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createCustomer(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateCustomer(id, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${id}`, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function archiveCustomer(id, reason, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${id}/archive`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ reason })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function restoreCustomer(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${id}/restore`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCustomerCreditTerms(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${id}/credit-terms`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateCustomerCreditTerms(id, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${id}/credit-terms`, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function checkCustomerDuplicates(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/duplicates/check`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function bulkCreateCustomers(customers, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/bulk`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ customers })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function addCustomerContact(customerId, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${customerId}/contacts`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateCustomerContact(customerId, contactId, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${customerId}/contacts/${contactId}`, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function setPrimaryCustomerContact(customerId, contactId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${customerId}/contacts/${contactId}/primary`, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function deleteCustomerContact(customerId, contactId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${customerId}/contacts/${contactId}`, {
+    method: 'DELETE',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function addCustomerAddress(customerId, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${customerId}/addresses`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateCustomerAddress(customerId, addressId, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${customerId}/addresses/${addressId}`, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function setDefaultCustomerAddress(customerId, addressId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${customerId}/addresses/${addressId}/default`, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function deleteCustomerAddress(customerId, addressId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${customerId}/addresses/${addressId}`, {
+    method: 'DELETE',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCustomerNotes(customerId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${customerId}/notes`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function addCustomerNote(customerId, noteText, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${customerId}/notes`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ note: noteText })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCustomerActivity(customerId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${customerId}/activity`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCustomerTags(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/tags`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createCustomerTag(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/tags`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function assignCustomerTags(customerId, tagIds, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${customerId}/tags`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ tagIds })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function removeCustomerTag(customerId, tagId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/customers/${customerId}/tags/${tagId}`, {
+    method: 'DELETE',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
