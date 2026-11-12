@@ -535,7 +535,21 @@ All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org
 
 ---
 
-## 8. Standard Error Envelope Format
+## 8. Invoices Microservice Endpoints (`/api/v1/invoices`)
+
+All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org_uuid>`, and `invoices.*` permissions:
+- `GET /api/v1/invoices/stats` (`invoices.read`) — Real draft/issued/overdue counts and billed/outstanding totals
+- `GET | POST /api/v1/invoices` (`invoices.read` / `invoices.create`) — List/filter invoices or create invoice drafts with exact decimal math
+- `GET | PATCH /api/v1/invoices/:id` (`invoices.read` / `invoices.update`) — Inspect full document (lines, GST snapshots, status history) or update draft
+- `POST /api/v1/invoices/:id/issue` (`invoices.issue`) — Assign sequential `INV-XXXXXX` number, lock snapshots, set balance due, emit `invoice.issued.v1`
+- `POST /api/v1/invoices/:id/void` (`invoices.void`) — Void unpaid invoice with mandatory reason
+- `POST /api/v1/invoices/:id/revise` (`invoices.create`) — Clone issued invoice into a new draft revision
+- `GET /api/v1/invoices/:id/pdf` (`invoices.read`) — Render printable `%PDF-1.4` B2B invoice document
+- `GET /api/v1/invoices/:id/activity` (`invoices.read`) — View invoice audit timeline
+
+---
+
+## 9. Standard Error Envelope Format
 
 All unhandled errors and operational client exceptions return a structured error response:
 

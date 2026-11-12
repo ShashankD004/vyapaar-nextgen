@@ -7,4 +7,5 @@ export * from './errors/index.js';
 export * from './logger/index.js';
 export * from './events/index.js';
 export * from './validation/index.js';
+export * from './money/index.js';
 

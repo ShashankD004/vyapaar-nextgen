@@ -443,3 +443,94 @@ export async function createProductTaxCategory(data, token, organizationId) {
   });
   return parseJsonOrThrow(res);
 }
+
+// ============================================================================
+// Invoices Service APIs (Module 7)
+// ============================================================================
+
+export async function fetchInvoiceStats(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices/stats`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchInvoices(params = {}, token, organizationId) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') {
+      query.set(k, String(v));
+    }
+  });
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices?${query.toString()}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchInvoiceById(invoiceId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices/${invoiceId}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createInvoiceDraft(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateInvoiceDraft(invoiceId, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices/${invoiceId}`, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function issueInvoice(invoiceId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices/${invoiceId}/issue`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function voidInvoice(invoiceId, reason, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices/${invoiceId}/void`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ reason })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function reviseInvoice(invoiceId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices/${invoiceId}/revise`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function downloadInvoicePdf(invoiceId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices/${invoiceId}/pdf`, {
+    headers: getHeaders(token, organizationId)
+  });
+  if (!res.ok) {
+    throw new Error('Failed to download invoice PDF');
+  }
+  return res.blob();
+}
+
+export async function fetchInvoiceActivity(invoiceId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/invoices/${invoiceId}/activity`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}

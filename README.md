@@ -1,6 +1,6 @@
 # Vyapaar NextGEN &mdash; Enterprise Microservices Platform
 
-[![Module 6](https://img.shields.io/badge/Module%206-Products%20Active-emerald.svg)](#)
+[![Module 7](https://img.shields.io/badge/Module%207-Invoices%20Active-emerald.svg)](#)
 [![Node.js](https://img.shields.io/badge/Node.js-v24.20.0-green.svg)](https://nodejs.org)
 [![Docker](https://img.shields.io/badge/Docker-v29.7.2-blue.svg)](https://www.docker.com)
 [![License](https://img.shields.io/badge/License-Proprietary-slate.svg)](#)
@@ -23,6 +23,7 @@ Vyapaar NextGEN/
 │       │   ├── access-control/  # Access Control Microservice (Port 4003: RBAC, 49 Permissions, Cache)
 │       │   ├── customers/       # Customers Microservice (Port 4004: Customer MDM, Contacts, Credit Policy)
 │   │       │   └── products/        # Products Microservice (Port 4005: Catalog, SKUs, Categories, Units, Tax, Price History)
+│   │       │   └── invoices/        # Invoices Microservice (Port 4006: B2B GST Invoices, Snapshots, Sequential INV-#, PDF)
 │       └── infrastructure/      # Shared backend infrastructure
 ├── packages/
 │   └── shared/                  # Standard errors, logger, CloudEvents, validation
@@ -129,6 +130,13 @@ npm run dev:products
 ```
 *Health endpoint: http://localhost:4005/health*
 *OpenAPI spec: http://localhost:4005/docs/openapi.json*
+
+**Invoices Microservice (Port 4006):**
+```powershell
+npm run dev:invoices
+```
+*Health endpoint: http://localhost:4006/health*
+*OpenAPI spec: http://localhost:4006/docs/openapi.json*
 
 **Web Frontend (Port 5173):**
 ```powershell

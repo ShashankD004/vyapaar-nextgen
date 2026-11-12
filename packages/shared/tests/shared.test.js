@@ -11,7 +11,16 @@ import {
   validateEventEnvelope,
   uuidSchema,
   gstinSchema,
-  validate
+  validate,
+  addDecimal,
+  subDecimal,
+  mulDecimal,
+  divDecimal,
+  pctOf,
+  roundHalfUp,
+  compareDecimal,
+  sumDecimals,
+  formatMoney
 } from '../src/index.js';
 
 describe('Shared - Error Handling Utilities', () => {
@@ -128,6 +137,21 @@ describe('Shared - Common Validation Primitives', () => {
       () => validate(uuidSchema, 'bad-input'),
       (err) => err instanceof ValidationError && err.statusCode === 422
     );
+  });
+});
+
+describe('Shared - Exact Fixed-Point Decimal Arithmetic', () => {
+  test('eliminates IEEE-754 float errors in addition, subtraction, multiplication, and percentages', () => {
+    assert.equal(formatMoney(addDecimal('0.1', '0.2')), '0.30');
+    assert.equal(formatMoney(subDecimal('1000.00', '333.33')), '666.67');
+    assert.equal(mulDecimal('12.345', '3'), '37.035');
+    assert.equal(roundHalfUp('37.035', 2), '37.04');
+    assert.equal(pctOf('199.99', '18'), '35.9982');
+    assert.equal(roundHalfUp(pctOf('199.99', '18'), 2), '36.00');
+    assert.equal(divDecimal('100', '3', 4), '33.3333');
+    assert.equal(compareDecimal('100.50', '100.5'), 0);
+    assert.equal(compareDecimal('99.99', '100.00'), -1);
+    assert.equal(sumDecimals(['10.10', '20.20', '30.30']), '60.60');
   });
 });
 
