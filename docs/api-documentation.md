@@ -497,7 +497,28 @@ Dynamically evaluates permission requirements for caller in active organization.
 
 ---
 
-## 6. Standard Error Envelope Format
+## 6. Customers Microservice Endpoints (`/api/v1/customers`)
+
+All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org_uuid>`, and deny-by-default RBAC permissions:
+- `GET /api/v1/customers/stats/dashboard` (`customers.read`) — Real-time dashboard counts
+- `POST /api/v1/customers/duplicates/check` (`customers.read`) — Explainable duplicate match check
+- `POST /api/v1/customers/bulk` (`customers.create`) — Idempotent bulk customer creation (max 100 rows, `Idempotency-Key` header)
+- `GET /api/v1/customers` (`customers.read`) — Search (`search`), filter (`status`, `customerType`, `category`, `industry`, `hasGstin`, `tagId`, `createdFrom`, `createdTo`), sort (`sortBy`, `sortOrder`), paginate (`page`, `limit`)
+- `POST /api/v1/customers` (`customers.create`) — Create customer + optional embedded contacts & addresses
+- `GET /api/v1/customers/:id` (`customers.read`) — Customer master detail + contacts + addresses + tags + notes + recent activity
+- `PATCH / PUT /api/v1/customers/:id` (`customers.update`) — Update customer profile (preserves customer code)
+- `DELETE / POST /api/v1/customers/:id(/archive)` (`customers.archive`) — Soft-archive customer
+- `POST /api/v1/customers/:id/restore` (`customers.update`) — Restore archived customer
+- `GET / PATCH / PUT /api/v1/customers/:id/credit-terms` (`customers.read` / `customers.update`) — Credit limit, payment terms, currency, credit status
+- `GET / POST /api/v1/customers/:id/notes` (`customers.read` / `customers.update`) — View or add historical notes
+- `GET /api/v1/customers/:id/activity` (`customers.read`) — Paginated audit timeline
+- `GET / POST / PATCH / PUT / DELETE /api/v1/customers/:customerId/contacts(/*)` — Contact CRUD + `/primary` designation
+- `GET / POST / PATCH / PUT / DELETE /api/v1/customers/:customerId/addresses(/*)` — Address CRUD + `/default` designation
+- `GET / POST / PATCH / PUT / DELETE /api/v1/customers/tags(/:tagId)` & `POST / DELETE /api/v1/customers/:customerId/tags(/:tagId)` — Master tags & assignments
+
+---
+
+## 7. Standard Error Envelope Format
 
 All unhandled errors and operational client exceptions return a structured error response:
 

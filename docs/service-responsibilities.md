@@ -12,10 +12,10 @@ This document defines the exact boundary, ownership, key operations, and phase a
 | **Auth Service** | `apps/api/services/auth` | Module 2 | **Implemented** | Identity management, registration, login, refresh rotation, reuse detection, session revocation, password reset |
 | **Organizations Service** | `apps/api/services/organizations` | Module 3 | **Implemented** | Multi-tenant organization boundaries, memberships, tenant RBAC, owner safeguards, invitations, settings |
 | **Access Control Service** | `apps/api/services/access-control` | Module 4 | **Implemented** | Granular permissions catalogue (32 entries), system & custom roles, owner invariant safeguards, permission caching, authorization engine |
-| **Web Frontend** | `apps/web` | Module 0 | **Implemented** | Single-page UI, layout shells, gateway health display, useAuthorization hook, Can component |
+| **Customers Service** | `apps/api/services/customers` | Module 5 | **Implemented** | Customer master records, auto customer codes, contacts, addresses, tags, credit policy, duplicate detection, notes, activity timeline |
+| **Web Frontend** | `apps/web` | Module 0 | **Implemented** | Single-page UI, layout shells, gateway health display, useAuthorization hook, Can component, Customer Portal |
 | **Shared Package** | `packages/shared` | Module 0 | **Implemented** | Standard errors, structured logger, CloudEvents envelopes, Zod primitives |
-| **Customer Service** | `apps/api/services/customer` | Module 4 | Planned | Customer master record, contact details, GSTIN verification, credit limits |
-| **Vendor Service** | `apps/api/services/vendor` | Module 4 | Planned | Supplier records, procurement agreements, bank details, vendor ledger links |
+| **Vendor Service** | `apps/api/services/vendor` | Future | Planned | Supplier records, procurement agreements, bank details, vendor ledger links |
 | **Catalog Service** | `apps/api/services/catalog` | Module 5 | Planned | Products, HSN codes, tax slabs, variant matrix, unit of measures (UoM) |
 | **Inventory Service** | `apps/api/services/inventory` | Module 5 | Planned | Multi-warehouse stock tracking, reservations, batch/serial tracking, transfers |
 | **Order Service** | `apps/api/services/order` | Module 6 | Planned | Sales & purchase order lifecycles, approval workflows, fulfillment status |

@@ -61,7 +61,12 @@ The Gateway routes multi-tenant management requests to the Organizations microse
   - `DELETE /api/v1/organizations/:id/invitations/:invitationId` &rarr; `http://localhost:4002/api/v1/organizations/:id/invitations/:invitationId`
   - `GET /api/v1/organizations/docs` &rarr; `http://localhost:4002/api/v1/organizations/docs`
 
-### 2.4. Distributed Tracing (`x-correlation-id`)
+### 2.4. Gateway to Access Control & Customers Services Integration (Modules 4 & 5)
+The Gateway routes RBAC and Customer Master Data requests downstream:
+- **Access Control Service**: `http://localhost:4003` (`ACCESS_CONTROL_SERVICE_URL`), Prefix `/api/v1/access-control`, Timeout `3000ms`
+- **Customers Service**: `http://localhost:4004` (`CUSTOMERS_SERVICE_URL`), Prefix `/api/v1/customers`, Timeout `5000ms`
+
+### 2.5. Distributed Tracing (`x-correlation-id`)
 - Every HTTP request entering through the API Gateway is tagged with a unique `x-correlation-id` header (preserving valid incoming UUIDs or generating a UUID v4).
 - Downstream HTTP requests to Auth and Organizations microservices and asynchronous RabbitMQ event envelopes propagate this correlation ID, ensuring end-to-end distributed traceability across logs, metrics, and dead-letter queues.
 

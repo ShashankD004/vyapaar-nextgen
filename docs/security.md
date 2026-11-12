@@ -152,3 +152,12 @@ All containerized infrastructure services in `docker-compose.yml` are strictly b
 - Access Control Microservice validates Auth Service JWTs via the shared secret and issuer verification.
 - Organization context is verified via request headers and middleware.
 - Zero cross-database foreign keys or joins against Auth or Organizations database tables.
+
+---
+
+## 7. Customer Master Data Security & Isolation (Module 5 Implemented)
+
+- **Strict Deny-by-Default Authorization**: Customers Service never allows unauthenticated or unpermissioned fallback access in any environment. Every route enforces `customers.read`, `customers.create`, `customers.update`, or `customers.archive` via propagated permissions, token claims, or live Module 4 `/api/v1/access-control/authorize` evaluation.
+- **Anti-Tampering Tenant Context**: `organization_id` / `organizationId` submitted in request bodies is stripped and ignored; tenant ownership is strictly derived from validated authentication and `X-Organization-Id` context.
+- **RabbitMQ Suspension Enforcement**: Subscribes to `organization.suspended.v1`, `organization.reactivated.v1`, `membership.updated.v1`, and `membership.removed.v1` to block suspended tenants and suspended/removed members immediately (`403 Forbidden`).
+- **Elevated Manual Code Override**: Manually specifying `customerCode` is rejected with `403 Forbidden` unless the actor possesses `customers.update` or `roles.manage` permission.

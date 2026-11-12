@@ -292,12 +292,24 @@ Tenant member role bindings with active/revoked lifecycle.
 
 ---
 
-## 6. Planned Schemas for Subsequent Modules
+## 6. Implemented Database Schema: Customers Microservice (`apps/api/services/customers`)
+
+1. **`customers`**: Multi-tenant customer master (`id`, `organization_id`, `customer_code`, `customer_name`, `customer_type`, `display_name`, `email`, `phone`, `alternate_phone`, `website`, `gstin`, `pan`, `industry`, `category`, `currency`, `credit_limit` `NUMERIC(18,2)`, `payment_terms_days`, `credit_status`, `credit_notes`, `status`, `notes`, `created_by`, `updated_by`, `archived_at`). Unique index `(organization_id, customer_code)`. **Zero fabricated financial balances.**
+2. **`customer_contacts`**: Multiple contacts per customer with single active `is_primary` invariant.
+3. **`customer_addresses`**: Multi-format billing, shipping, office, and other international addresses with single `is_default` per `(customer_id, address_type)`.
+4. **`customer_tags`** & **`customer_tag_assignments`**: Organization-scoped unique tags and relational mappings.
+5. **`customer_notes`**: Immutable historical notes with `created_by`.
+6. **`customer_activity`**: Append-only chronological timeline (`activity_type`, `description`, `metadata` JSON, `correlation_id`).
+7. **`customer_code_sequences`**: Concurrency-safe per-organization counter (`organization_id`, `prefix`, `next_val`).
+8. **`outbox_events`**: Transactional outbox table storing CloudEvents v1.0 payloads prior to RabbitMQ dispatch.
+
+---
+
+## 7. Planned Schemas for Subsequent Modules
 
 | Schema Name | Target Service | Key Tables Planned |
 | :--- | :--- | :--- |
-| `customer_schema` | Customer Service (Module 4) | `customers`, `contacts`, `credit_profiles`, `addresses` |
-| `vendor_schema` | Vendor Service (Module 4) | `vendors`, `payment_terms`, `bank_accounts` |
+| `vendor_schema` | Vendor Service (Future) | `vendors`, `payment_terms`, `bank_accounts` |
 | `catalog_schema` | Catalog Service (Module 5) | `products`, `variants`, `price_lists`, `hsn_codes` |
 | `inventory_schema` | Inventory Service (Module 5) | `warehouses`, `stock_ledger`, `batches`, `reservations` |
 | `order_schema` | Order Service (Module 6) | `sales_orders`, `purchase_orders`, `order_items` |

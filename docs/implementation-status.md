@@ -9,8 +9,8 @@
 | **Module 2** | **Authentication Microservice & Gateway Integration** | **COMPLETE** | Auth Microservice (`apps/api/services/auth`), PostgreSQL + Sequelize, JWT + Refresh Token Rotation, Reuse Detection, Session Revocation, Password Reset, Gateway Proxying, 31 Vitest Security Tests |
 | **Module 3** | **Organizations Microservice & Multi-Tenancy** | **COMPLETE** | Organizations Microservice (`apps/api/services/organizations`), PostgreSQL multi-tenant schema, Owner/Admin/Member RBAC, Owner Safeguards, Cryptographic Invitations, Settings, Transactional Outbox, Gateway Proxying, 21 Vitest Tests |
 | **Module 4** | **Access Control Microservice (RBAC & Permissions)** | **COMPLETE** | Access Control Microservice (`apps/api/services/access-control`), 32 Granular Permissions Catalogue, 6 Seeded System Roles, Custom Tenant Roles, Invariant & Privilege Escalation Safeguards, Redis/Memory Permission Cache, Authorization Engine & Middleware, Gateway Proxying, Frontend useAuthorization Hook & Can Component, 30 Vitest Tests |
-| Module 5 | Parties & CRM | Up Next | Customer Service, Vendor / Supplier Service |
-| Module 6 | Products & Inventory | Planned | Catalog Service, Inventory Management, Warehouses |
+| **Module 5** | **Customers Microservice (Customer MDM)** | **COMPLETE** | Customers Microservice (`apps/api/services/customers`, Port 4004), PostgreSQL 9-table multi-tenant schema, Concurrency-safe `CUS-XXXXXX` codes, Contacts, Multi-Address Registry, Tags, Credit Terms Policy, Duplicate Detection, Notes & Activity Timeline, Bulk Idempotent Ingestion, Deny-by-Default RBAC & RabbitMQ Suspension Consumer, Gateway Proxying, React Customer Dashboard & 360 Detail Portal, Dockerfile, 25 Vitest Tests |
+| Module 6 | Products & Inventory | Up Next | Catalog Service, Inventory Management, Warehouses |
 | Module 7 | Sales & Invoicing | Planned | Order Service, GST Invoicing Service, e-Way Bills |
 | Module 8 | Payments & Core Accounting | Planned | Payment Gateway Integration, Double-Entry General Ledger |
 | Module 9 | Taxation & Banking | Planned | Indian GST Engine (GSTR), Bank Statement Auto-Reconciliation |
@@ -20,7 +20,43 @@
 
 ---
 
-## 2. Module 4 Completion Audit Checklist
+## 2. Module 5 Completion Audit Checklist
+
+### 2.1. Version Control & Git Strategy
+- [x] Dedicated branch `module-05-customers` branched cleanly from latest verified `develop`.
+- [x] Modules 0, 1, 2, 3, and 4 verified and preserved without regression.
+- [x] Monorepo workspace configuration updated cleanly (`apps/api/services/customers`).
+- [x] Zero sensitive files committed (no `.env`, secrets, or credentials).
+
+### 2.2. Customers Microservice Architecture (`apps/api/services/customers`)
+- [x] Standalone Node.js microservice on port 4004 with Express, ES modules, Zod validation, Pino logging, and OpenAPI Swagger UI (`/api/v1/customers/docs`).
+- [x] PostgreSQL persistence via Sequelize ORM and dedicated migration suite (`migrations/20261111000002-create-customers-tables.cjs`) creating 9 tables (`customers`, `customer_contacts`, `customer_addresses`, `customer_tags`, `customer_tag_assignments`, `customer_notes`, `customer_activity`, `customer_code_sequences`, `outbox_events`).
+- [x] Containerized via `apps/api/services/customers/Dockerfile` and integrated into `docker-compose.yml` with dependency health checks and non-exposed internal port.
+
+### 2.3. Customer Master Data, Invariants & Multi-Tenant Security
+- [x] **Customer CRUD & Lifecycle**: Create, search/filter/sort/paginate, inspect, update (preserving code), soft-archive, restore.
+- [x] **Concurrency-Safe Code Generation**: `customer_code_sequences` table + per-tenant serialization + row locking (`CUS-000001`). Manual code override restricted to elevated permissions.
+- [x] **Contacts & Addresses**: Multiple contacts with transactional single active primary contact; multiple billing/shipping/international addresses with single default per address type.
+- [x] **Tags, Credit Policy, Duplicate Detection, Notes & Timeline**: Organization-unique tags, `NUMERIC(18,2)` credit limit & status, explainable GSTIN/PAN/email/phone/name duplicate detection, append-only notes & activity timeline, idempotent `/bulk` preparation endpoint.
+- [x] **Deny-by-Default RBAC & Isolation**: JWT verification + Module 4 Access Control authorization + RabbitMQ suspension consumer + strict `organization_id` isolation (request body tenant tampering rejected/ignored).
+- [x] **Transactional Outbox**: CloudEvents v1.0 payloads persisted atomically in `outbox_events` and published to RabbitMQ `vyapaar.events.topic`.
+
+### 2.4. API Gateway & Frontend Integration
+- [x] API Gateway (`apps/api/gateway`): `SERVICE_REGISTRY.customers.enabled = true`, proxies `/api/v1/customers/*` to port 4004 (`activeServicesCount: 4`).
+- [x] React Frontend (`apps/web`): `CustomersPage`, `CustomerDashboard`, `CustomerList`, `CreateCustomerModal`, `EditCustomerModal`, and `CustomerDetail` routed at `/customers` and `/customers/:id` with `<Can>` RBAC guards and zero fabricated balances.
+
+### 2.5. Quality & Verification
+- [x] Customers Service automated tests: **25 tests passing** (unit, security, concurrency, outbox).
+- [x] Access Control Service automated tests: **30 tests passing**.
+- [x] Organizations Service automated tests: **21 tests passing**.
+- [x] Auth Service automated tests: **31 tests passing**.
+- [x] API Gateway automated tests: **23 tests passing**.
+- [x] Shared package automated tests: **12 tests passing**.
+- [x] **Total monorepo automated test suite: 142 tests passing, 0 failures**.
+
+---
+
+## 3. Module 4 Completion Audit Checklist
 
 ### 2.1. Version Control & Git Strategy
 - [x] Dedicated branch `module-04-access-control` branched cleanly from latest verified `develop`.
