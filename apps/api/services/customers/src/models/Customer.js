@@ -71,12 +71,27 @@ Customer.init(
     credit_limit: {
       type: DataTypes.DECIMAL(18, 2),
       allowNull: true,
-      defaultValue: 0.00
+      defaultValue: 0.00,
+      validate: {
+        min: 0
+      }
     },
     payment_terms_days: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      defaultValue: 0
+      defaultValue: 0,
+      validate: {
+        min: 0
+      }
+    },
+    credit_status: {
+      type: DataTypes.ENUM('good', 'on_hold', 'blocked'),
+      allowNull: false,
+      defaultValue: 'good'
+    },
+    credit_notes: {
+      type: DataTypes.TEXT,
+      allowNull: true
     },
     status: {
       type: DataTypes.ENUM('active', 'inactive', 'archived'),

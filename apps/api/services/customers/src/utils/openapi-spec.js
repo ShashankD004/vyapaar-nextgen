@@ -124,6 +124,19 @@ export const openApiSpec = {
           '404': { description: 'Customer not found' }
         }
       },
+      patch: {
+        summary: 'Update Customer Record',
+        tags: ['Customers'],
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'x-organization-id', in: 'header', required: true, schema: { type: 'string' } },
+          { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }
+        ],
+        responses: {
+          '200': { description: 'Customer updated successfully' },
+          '404': { description: 'Customer not found' }
+        }
+      },
       put: {
         summary: 'Update Customer Record',
         tags: ['Customers'],

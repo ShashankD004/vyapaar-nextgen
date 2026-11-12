@@ -34,8 +34,9 @@ export function authenticate(req, res, next) {
     req.user = {
       id: decoded.sub,
       email: decoded.email,
-      role: decoded.role,
-      permissions: decoded.permissions || []
+      role: decoded.role || null,
+      organizationId: decoded.organizationId || decoded.orgId || null,
+      permissions: Array.isArray(decoded.permissions) ? decoded.permissions : undefined
     };
 
     next();

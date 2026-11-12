@@ -1,18 +1,10 @@
 import { customerService } from '../services/customer.service.js';
-import {
-  createTagSchema,
-  assignTagsSchema
-} from '../validators/tag.validator.js';
 import { sendSuccess } from '../utils/response.js';
 
 export class TagController {
   async createTag(req, res, next) {
     try {
-      const validated = createTagSchema.parse(req.body);
-      const tag = await customerService.createTag(
-        req.organizationId,
-        validated
-      );
+      const tag = await customerService.createTag(req.organizationId, req.body);
       return sendSuccess(res, tag, 201, 'Tag created successfully');
     } catch (err) {
       next(err);
@@ -28,16 +20,41 @@ export class TagController {
     }
   }
 
+  async updateTag(req, res, next) {
+    try {
+      const tag = await customerService.updateTag(
+        req.organizationId,
+        req.params.tagId,
+        req.body
+      );
+      return sendSuccess(res, tag, 200, 'Tag updated successfully');
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async deleteTag(req, res, next) {
+    try {
+      const result = await customerService.deleteTag(
+        req.organizationId,
+        req.params.tagId
+      );
+      return sendSuccess(res, result, 200, 'Tag deleted successfully');
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async assignTags(req, res, next) {
     try {
-      const validated = assignTagsSchema.parse(req.body);
-      const tags = await customerService.assignTagsToCustomer(
+      const assignments = await customerService.assignTagsToCustomer(
         req.organizationId,
         req.params.customerId,
-        validated.tagIds,
-        req.user.id
+        req.body,
+        req.user,
+        req.correlationId
       );
-      return sendSuccess(res, tags, 200, 'Tags assigned successfully');
+      return sendSuccess(res, assignments, 200, 'Tags assigned successfully');
     } catch (err) {
       next(err);
     }
@@ -45,13 +62,14 @@ export class TagController {
 
   async removeTag(req, res, next) {
     try {
-      await customerService.removeTagFromCustomer(
+      const result = await customerService.removeTagFromCustomer(
         req.organizationId,
         req.params.customerId,
         req.params.tagId,
-        req.user.id
+        req.user,
+        req.correlationId
       );
-      return sendSuccess(res, { removed: true }, 200, 'Tag removed successfully');
+      return sendSuccess(res, result, 200, 'Tag removed successfully');
     } catch (err) {
       next(err);
     }

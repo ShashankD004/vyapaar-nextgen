@@ -48,3 +48,16 @@ export function getRedisClient() {
 export function isRedisAvailable() {
   return isConnected && redisClient !== null;
 }
+
+export function closeRedis() {
+  if (redisClient) {
+    try {
+      redisClient.disconnect();
+    } catch (_err) {
+      // ignore disconnect errors
+    } finally {
+      redisClient = null;
+      isConnected = false;
+    }
+  }
+}

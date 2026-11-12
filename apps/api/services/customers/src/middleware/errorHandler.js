@@ -4,7 +4,16 @@ import { config } from '../config/env.js';
 export function errorHandler(err, req, res, _next) {
   const correlationId = req.correlationId || req.headers['x-correlation-id'] || 'unknown';
 
-  if (err.name === 'SequelizeUniqueConstraintError') {
+  if (err.name === 'ZodError') {
+    const details = err.errors
+      ? err.errors.map((e) => ({
+          path: e.path.join('.'),
+          message: e.message,
+          code: e.code
+        }))
+      : [];
+    err = new ValidationError('Validation failed', details);
+  } else if (err.name === 'SequelizeUniqueConstraintError') {
     const fields = err.errors ? err.errors.map((e) => e.path).join(', ') : 'field';
     err = new ConflictError(`Record already exists with this ${fields}`);
   } else if (err.name === 'SequelizeValidationError') {
@@ -16,7 +25,7 @@ export function errorHandler(err, req, res, _next) {
   const formatted = formatErrorResponse(err, correlationId);
   formatted.error.statusCode = statusCode;
 
-  if (!config.isProduction && err.stack) {
+  if (!config.isProd && err.stack) {
     formatted.error.stack = err.stack;
   }
 

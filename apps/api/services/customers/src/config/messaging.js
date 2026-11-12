@@ -17,8 +17,9 @@ export async function connectRabbitMQ() {
     connection = await amqplib.connect(config.rabbitmq.url);
     channel = await connection.createChannel();
 
-    // Assert main domain topic exchange
+    // Assert main domain topic exchange & dead-letter exchange
     await channel.assertExchange('vyapaar.events.topic', 'topic', { durable: true });
+    await channel.assertExchange('vyapaar.events.dlx', 'topic', { durable: true });
 
     connection.on('error', (err) => {
       console.error('[RabbitMQ] Connection error:', err.message);

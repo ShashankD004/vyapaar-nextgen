@@ -7,6 +7,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4004),
   CUSTOMERS_PORT: z.coerce.number().optional(),
+  CUSTOMERS_SERVICE_PORT: z.coerce.number().optional(),
   SERVICE_NAME: z.string().default('customers-service'),
   SERVICE_VERSION: z.string().default('0.1.0'),
   DATABASE_URL: z.string().optional(),
@@ -17,6 +18,7 @@ const envSchema = z.object({
   REDIS_URL: z.string().optional(),
   RABBITMQ_URL: z.string().optional(),
   ACCESS_CONTROL_SERVICE_URL: z.string().default('http://localhost:4003'),
+  ORG_SERVICE_URL: z.string().default('http://localhost:4002'),
   CORS_ORIGINS: z.string().default('http://localhost:5173,http://localhost:4000,*'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info')
 });
@@ -37,7 +39,7 @@ export const config = Object.freeze({
   isTest,
   isDev: parsed.NODE_ENV === 'development',
   isProd: parsed.NODE_ENV === 'production',
-  port: parsed.CUSTOMERS_PORT || parsed.PORT,
+  port: parsed.CUSTOMERS_SERVICE_PORT || parsed.CUSTOMERS_PORT || parsed.PORT,
   serviceName: parsed.SERVICE_NAME,
   version: parsed.SERVICE_VERSION,
   databaseUrl: effectiveDbUrl,
@@ -54,6 +56,9 @@ export const config = Object.freeze({
   },
   accessControl: {
     url: parsed.ACCESS_CONTROL_SERVICE_URL
+  },
+  organizations: {
+    url: parsed.ORG_SERVICE_URL
   },
   corsOrigins: parsed.CORS_ORIGINS.split(',').map((o) => o.trim()),
   logLevel: parsed.LOG_LEVEL

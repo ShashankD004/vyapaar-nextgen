@@ -78,6 +78,15 @@ module.exports = {
         allowNull: false,
         defaultValue: 0
       },
+      credit_status: {
+        type: Sequelize.ENUM('good', 'on_hold', 'blocked'),
+        allowNull: false,
+        defaultValue: 'good'
+      },
+      credit_notes: {
+        type: Sequelize.TEXT,
+        allowNull: true
+      },
       status: {
         type: Sequelize.ENUM('active', 'inactive', 'archived'),
         allowNull: false,

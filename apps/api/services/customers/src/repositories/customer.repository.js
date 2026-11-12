@@ -55,19 +55,25 @@ export class CustomerRepository {
     });
   }
 
-  async list(organizationId, {
-    search,
-    status,
-    customerType,
-    category,
-    industry,
-    hasGstin,
-    tagId,
-    sortBy = 'created_at',
-    sortOrder = 'DESC',
-    limit = 50,
-    offset = 0
-  } = {}, options = {}) {
+  async list(
+    organizationId,
+    {
+      search,
+      status,
+      customerType,
+      category,
+      industry,
+      hasGstin,
+      tagId,
+      createdFrom,
+      createdTo,
+      sortBy = 'created_at',
+      sortOrder = 'DESC',
+      limit = 50,
+      offset = 0
+    } = {},
+    options = {}
+  ) {
     const where = { organization_id: organizationId };
 
     if (status) {
@@ -90,6 +96,16 @@ export class CustomerRepository {
       where.gstin = hasGstin ? { [Op.ne]: null } : null;
     }
 
+    if (createdFrom || createdTo) {
+      where.created_at = {};
+      if (createdFrom) {
+        where.created_at[Op.gte] = new Date(createdFrom);
+      }
+      if (createdTo) {
+        where.created_at[Op.lte] = new Date(createdTo);
+      }
+    }
+
     if (search && search.trim()) {
       const term = `%${search.trim()}%`;
       where[Op.or] = [
@@ -97,7 +113,8 @@ export class CustomerRepository {
         { customer_code: { [Op.like]: term } },
         { email: { [Op.like]: term } },
         { phone: { [Op.like]: term } },
-        { gstin: { [Op.like]: term } }
+        { gstin: { [Op.like]: term } },
+        { pan: { [Op.like]: term } }
       ];
     }
 
@@ -117,6 +134,13 @@ export class CustomerRepository {
     const sortColumn = allowedSortFields[sortBy] || 'created_at';
     const sortDirection = sortOrder.toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
 
+    const tagIds =
+      typeof tagId === 'string' && tagId.includes(',')
+        ? tagId.split(',').map((t) => t.trim()).filter(Boolean)
+        : tagId
+          ? [tagId]
+          : [];
+
     const include = [
       {
         model: CustomerContact,
@@ -128,8 +152,8 @@ export class CustomerRepository {
         model: CustomerTag,
         as: 'tags',
         through: { attributes: [] },
-        required: Boolean(tagId),
-        where: tagId ? { id: tagId } : undefined
+        required: tagIds.length > 0,
+        where: tagIds.length > 0 ? { id: { [Op.in]: tagIds } } : undefined
       }
     ];
 
@@ -164,11 +188,11 @@ export class CustomerRepository {
     const conditions = [];
 
     if (gstin && gstin.trim()) {
-      conditions.push({ gstin: gstin.trim() });
+      conditions.push({ gstin: gstin.trim().toUpperCase() });
     }
 
     if (pan && pan.trim()) {
-      conditions.push({ pan: pan.trim() });
+      conditions.push({ pan: pan.trim().toUpperCase() });
     }
 
     if (email && email.trim()) {
@@ -176,13 +200,19 @@ export class CustomerRepository {
     }
 
     if (phone && phone.trim()) {
+      const digits = phone.replace(/[^0-9]/g, '');
+      const tailDigits = digits.length >= 7 ? digits.slice(-10) : digits;
       conditions.push({ phone: phone.trim() });
+      if (tailDigits) {
+        conditions.push({ phone: { [Op.like]: `%${tailDigits}%` } });
+      }
     }
 
     if (customerName && customerName.trim()) {
+      const cleanName = customerName.trim();
       conditions.push({
         customer_name: {
-          [Op.like]: `%${customerName.trim()}%`
+          [Op.like]: `%${cleanName}%`
         }
       });
     }
@@ -196,7 +226,7 @@ export class CustomerRepository {
         organization_id: organizationId,
         [Op.or]: conditions
       },
-      limit: 10,
+      limit: 20,
       transaction: options.transaction
     });
   }

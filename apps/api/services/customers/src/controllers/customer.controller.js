@@ -1,23 +1,24 @@
 import { customerService } from '../services/customer.service.js';
-import {
-  createCustomerSchema,
-  updateCustomerSchema,
-  updateCreditTermsSchema,
-  checkDuplicatesSchema,
-  bulkCreateCustomersSchema,
-  listCustomersQuerySchema
-} from '../validators/customer.validator.js';
-import { createNoteSchema } from '../validators/note.validator.js';
+import { checkCallerPermission } from '../middleware/authorization.js';
 import { sendSuccess } from '../utils/response.js';
 
 export class CustomerController {
   async create(req, res, next) {
     try {
-      const validated = createCustomerSchema.parse(req.body);
+      let canOverrideCode = false;
+      if (req.body?.customerCode || req.body?.customer_code) {
+        canOverrideCode =
+          (await checkCallerPermission(req, 'customers.update')) ||
+          (await checkCallerPermission(req, 'roles.manage')) ||
+          (await checkCallerPermission(req, 'customers.code.override'));
+      }
+
       const customer = await customerService.createCustomer(
         req.organizationId,
-        validated,
-        req.user.id
+        req.user,
+        req.body,
+        req.correlationId,
+        { canOverrideCode }
       );
       return sendSuccess(res, customer, 201, 'Customer created successfully');
     } catch (err) {
@@ -27,9 +28,10 @@ export class CustomerController {
 
   async list(req, res, next) {
     try {
-      const query = listCustomersQuerySchema.parse(req.query);
-      const result = await customerService.listCustomers(req.organizationId, query);
-      return sendSuccess(res, result.customers, 200, 'Customers retrieved successfully', result.meta);
+      const result = await customerService.listCustomers(req.organizationId, req.query);
+      return sendSuccess(res, result.customers, 200, 'Customers retrieved successfully', {
+        pagination: result.pagination
+      });
     } catch (err) {
       next(err);
     }
@@ -49,12 +51,12 @@ export class CustomerController {
 
   async update(req, res, next) {
     try {
-      const validated = updateCustomerSchema.parse(req.body);
       const customer = await customerService.updateCustomer(
         req.organizationId,
         req.params.id,
-        validated,
-        req.user.id
+        req.user,
+        req.body,
+        req.correlationId
       );
       return sendSuccess(res, customer, 200, 'Customer updated successfully');
     } catch (err) {
@@ -68,8 +70,9 @@ export class CustomerController {
       const customer = await customerService.archiveCustomer(
         req.organizationId,
         req.params.id,
-        reason,
-        req.user.id
+        req.user,
+        req.correlationId,
+        reason
       );
       return sendSuccess(res, customer, 200, 'Customer archived successfully');
     } catch (err) {
@@ -82,7 +85,8 @@ export class CustomerController {
       const customer = await customerService.restoreCustomer(
         req.organizationId,
         req.params.id,
-        req.user.id
+        req.user,
+        req.correlationId
       );
       return sendSuccess(res, customer, 200, 'Customer restored successfully');
     } catch (err) {
@@ -104,12 +108,12 @@ export class CustomerController {
 
   async updateCreditTerms(req, res, next) {
     try {
-      const validated = updateCreditTermsSchema.parse(req.body);
       const terms = await customerService.updateCreditTerms(
         req.organizationId,
         req.params.id,
-        validated,
-        req.user.id
+        req.user,
+        req.body,
+        req.correlationId
       );
       return sendSuccess(res, terms, 200, 'Customer credit terms updated successfully');
     } catch (err) {
@@ -119,10 +123,9 @@ export class CustomerController {
 
   async checkDuplicates(req, res, next) {
     try {
-      const validated = checkDuplicatesSchema.parse(req.body);
       const report = await customerService.checkDuplicates(
         req.organizationId,
-        validated
+        req.body
       );
       return sendSuccess(res, report, 200, 'Duplicate check completed successfully');
     } catch (err) {
@@ -132,11 +135,17 @@ export class CustomerController {
 
   async bulkCreate(req, res, next) {
     try {
-      const validated = bulkCreateCustomersSchema.parse(req.body);
+      const idempotencyKey = req.headers['idempotency-key'] || null;
+      const canOverrideCode =
+        (await checkCallerPermission(req, 'customers.update')) ||
+        (await checkCallerPermission(req, 'roles.manage'));
       const result = await customerService.bulkCreateCustomers(
         req.organizationId,
-        validated.customers,
-        req.user.id
+        req.user,
+        req.body,
+        req.correlationId,
+        idempotencyKey,
+        { canOverrideCode }
       );
       return sendSuccess(res, result, 200, 'Bulk customer processing complete');
     } catch (err) {
@@ -155,12 +164,12 @@ export class CustomerController {
 
   async addNote(req, res, next) {
     try {
-      const validated = createNoteSchema.parse(req.body);
       const note = await customerService.addNote(
         req.organizationId,
         req.params.id,
-        validated,
-        req.user.id
+        req.user,
+        req.body,
+        req.correlationId
       );
       return sendSuccess(res, note, 201, 'Customer note added successfully');
     } catch (err) {
@@ -182,13 +191,18 @@ export class CustomerController {
 
   async getActivityTimeline(req, res, next) {
     try {
-      const { limit, offset } = req.query;
       const timeline = await customerService.getActivityTimeline(
         req.organizationId,
         req.params.id,
-        { limit: limit ? Number(limit) : 50, offset: offset ? Number(offset) : 0 }
+        req.query
       );
-      return sendSuccess(res, timeline.activities, 200, 'Customer activity timeline retrieved successfully', timeline.meta);
+      return sendSuccess(
+        res,
+        timeline.activities,
+        200,
+        'Customer activity timeline retrieved successfully',
+        { pagination: timeline.pagination }
+      );
     } catch (err) {
       next(err);
     }

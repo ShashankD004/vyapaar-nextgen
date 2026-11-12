@@ -2,7 +2,8 @@ import { createApp, logger } from './app.js';
 import { config } from './config/env.js';
 import { sequelize } from './config/database.js';
 import { connectRabbitMQ, closeRabbitMQ } from './config/messaging.js';
-import { redisClient } from './config/redis.js';
+import { closeRedis, getRedisClient } from './config/redis.js';
+import { setupOrganizationEventConsumer } from './consumers/organization.consumer.js';
 
 const app = createApp();
 
@@ -13,10 +14,11 @@ async function startServer() {
     await sequelize.authenticate();
     logger.info({ database: config.databaseUrl }, 'Connected to Customers Service database');
 
-    // Connect to RabbitMQ non-blockingly
     if (!config.isTest) {
+      getRedisClient();
       try {
         await connectRabbitMQ();
+        await setupOrganizationEventConsumer();
       } catch (messagingErr) {
         logger.warn({ err: messagingErr.message }, 'Proceeding without active RabbitMQ connection');
       }
@@ -50,9 +52,7 @@ function handleShutdown(signal) {
     server.close(async () => {
       logger.info('HTTP server closed');
       try {
-        if (redisClient) {
-          redisClient.disconnect();
-        }
+        closeRedis();
         await closeRabbitMQ();
         await sequelize.close();
         logger.info('Database, Redis, and RabbitMQ connections closed');
