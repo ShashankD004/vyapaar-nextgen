@@ -52,7 +52,24 @@ export const SYSTEM_ROLES = Object.freeze([
       'roles.assign',
       'roles.manage',
       'organization.settings.read',
-      'organization.settings.update'
+      'organization.settings.update',
+      'products.read',
+      'products.create',
+      'products.update',
+      'products.archive',
+      'products.restore',
+      'products.price.read',
+      'products.price.update',
+      'products.cost.read',
+      'products.cost.update',
+      'products.categories.read',
+      'products.categories.manage',
+      'products.units.read',
+      'products.units.manage',
+      'products.tax.read',
+      'products.tax.manage',
+      'products.duplicates.check',
+      'products.activity.read'
     ]
   },
   {
@@ -87,7 +104,24 @@ export const SYSTEM_ROLES = Object.freeze([
       'roles.update',
       'roles.assign',
       'organization.settings.read',
-      'organization.settings.update'
+      'organization.settings.update',
+      'products.read',
+      'products.create',
+      'products.update',
+      'products.archive',
+      'products.restore',
+      'products.price.read',
+      'products.price.update',
+      'products.cost.read',
+      'products.cost.update',
+      'products.categories.read',
+      'products.categories.manage',
+      'products.units.read',
+      'products.units.manage',
+      'products.tax.read',
+      'products.tax.manage',
+      'products.duplicates.check',
+      'products.activity.read'
     ]
   },
   {
@@ -112,7 +146,18 @@ export const SYSTEM_ROLES = Object.freeze([
       'collections.read',
       'collections.manage_promises',
       'reports.read',
-      'reports.export'
+      'reports.export',
+      'products.read',
+      'products.price.read',
+      'products.price.update',
+      'products.cost.read',
+      'products.cost.update',
+      'products.categories.read',
+      'products.categories.manage',
+      'products.units.read',
+      'products.tax.read',
+      'products.tax.manage',
+      'products.activity.read'
     ]
   },
   {
@@ -130,7 +175,13 @@ export const SYSTEM_ROLES = Object.freeze([
       'payments.record',
       'reconciliation.read',
       'reconciliation.create',
-      'reports.read'
+      'reports.read',
+      'products.read',
+      'products.price.read',
+      'products.cost.read',
+      'products.categories.read',
+      'products.units.read',
+      'products.tax.read'
     ]
   },
   {
@@ -145,7 +196,12 @@ export const SYSTEM_ROLES = Object.freeze([
       'invoices.read',
       'collections.read',
       'collections.assign',
-      'collections.manage_promises'
+      'collections.manage_promises',
+      'products.read',
+      'products.price.read',
+      'products.categories.read',
+      'products.units.read',
+      'products.tax.read'
     ]
   },
   {
@@ -163,7 +219,12 @@ export const SYSTEM_ROLES = Object.freeze([
       'collections.read',
       'reports.read',
       'members.read',
-      'organization.settings.read'
+      'organization.settings.read',
+      'products.read',
+      'products.price.read',
+      'products.categories.read',
+      'products.units.read',
+      'products.tax.read'
     ]
   }
 ]);

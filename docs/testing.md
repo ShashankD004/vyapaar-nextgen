@@ -148,17 +148,24 @@ The Customers Service test suite features **25 automated tests** organized acros
 - **V7 (`security/customers-security.test.js` — 7 tests)**: Unauthenticated (`401`), missing org context (`400`), deny-by-default authorization (`403`), Viewer/Collections write denial (`403`), manual code override restriction (`403`), suspended organization & suspended member enforcement (`403`), cross-tenant isolation across Org A & Org B (`404`), and request-body `organizationId` tampering protection.
 - **V8–V9 (`integration/customers-concurrency-outbox.test.js` — 6 tests)**: Health & OpenAPI specs, 10x concurrent customer creation generating strictly unique `CUS-000001..000010` codes, concurrent primary contact switch invariant, CloudEvents v1.0 transactional outbox validation, idempotent bulk creation (`Idempotency-Key`) with partial row failure reporting, and full transaction rollback on child failure.
 
+### 3.6. Products Microservice Tests (`apps/api/services/products/tests/`)
+The Products Service test suite features **11 automated tests** organized across `unit/`, `security/`, and `integration/`:
+- **U1–U6 (`unit/products-crud.test.js` — 6 tests)**: Goods & services creation with explicit/auto SKUs (`PRD-XXXXXX`), negative price rejection, nested category tree cycle & safe-delete guards, 13 seeded system UOMs + 7 GST slabs + custom org UOM/tax creation, immutable price history & activity recording, archive/restore lifecycle, duplicate check & real dashboard stats.
+- **U7 (`security/products-security.test.js` — 3 tests)**: Cross-tenant isolation across Org A & Org B, cross-tenant category assignment block, `products.cost.read` redaction for viewers, separate `products.price.update` enforcement, JWT org anti-spoofing, and RabbitMQ suspension blocking.
+- **U8–U9 (`integration/products-concurrency-outbox.test.js` — 2 tests)**: Parallel `Promise.all` SKU generation yielding 8 unique `PRD-000001..000008` SKUs, CloudEvents v1.0 outbox validation, idempotent bulk import deduplication, `/health`, and `/docs/openapi.json`.
+
 ---
 
 ## 4. Test Results Summary
 
 | Workspace | Test Suite File | Test Framework | Tests Passed | Tests Failed | Status |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| **`apps/api/services/customers`** | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **25** | 0 | **PASSED** |
+| **`apps/api/services/products`** | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **11** | 0 | **PASSED** |
+| `apps/api/services/customers` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **25** | 0 | **PASSED** |
 | `apps/api/services/access-control` | `tests/access-control.test.js` | Vitest 2.1 | **30** | 0 | **PASSED** |
 | `apps/api/services/organizations` | `tests/organizations.test.js` | Vitest 2.1 | **21** | 0 | **PASSED** |
 | `apps/api/services/auth` | `tests/auth.test.js` | Vitest 2.1 | **31** | 0 | **PASSED** |
-| `apps/api/gateway` | `tests/gateway.test.js` & `health.test.js` | Node test runner | **23** | 0 | **PASSED** |
+| `apps/api/gateway` | `tests/gateway.test.js` & `health.test.js` | Node test runner | **24** | 0 | **PASSED** |
 | `packages/shared` | `tests/shared.test.js` | Node test runner | **12** | 0 | **PASSED** |
 | `apps/web` | `vite build` | Vite 6 | **Pass** | 0 | **PASSED** |
-| **Total Monorepo** | **Full Verification** | - | **142** | **0** | **100% PASS** |
+| **Total Monorepo** | **Full Verification** | - | **154** | **0** | **100% PASS** |

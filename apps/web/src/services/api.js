@@ -295,3 +295,151 @@ export async function removeCustomerTag(customerId, tagId, token, organizationId
   });
   return parseJsonOrThrow(res);
 }
+
+// ============================================================================
+// Products Service APIs (Module 6)
+// ============================================================================
+
+export async function fetchProductStats(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/stats`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchProducts(params = {}, token, organizationId) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') {
+      query.set(k, String(v));
+    }
+  });
+  const res = await fetch(`${API_BASE_URL}/api/v1/products?${query.toString()}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchProductById(productId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/${productId}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createProduct(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateProduct(productId, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/${productId}`, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function archiveProduct(productId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/${productId}/archive`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function restoreProduct(productId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/${productId}/restore`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function checkProductDuplicates(params = {}, token, organizationId) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') {
+      query.set(k, String(v));
+    }
+  });
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/duplicates?${query.toString()}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchProductPriceHistory(productId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/${productId}/price-history`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchProductActivity(productId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/${productId}/activity`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchProductCategories(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/categories`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createProductCategory(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/categories`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function deleteProductCategory(categoryId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/categories/${categoryId}`, {
+    method: 'DELETE',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchProductUnits(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/units`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createProductUnit(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/units`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchProductTaxCategories(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/tax-categories`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createProductTaxCategory(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/tax-categories`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}

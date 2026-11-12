@@ -66,7 +66,23 @@ AMQP Topic Routing Keys follow the versioned pattern:
 
 ---
 
-## 6. Contract Envelope Definition (TypeScript / JSDoc Reference)
+## 6. Products Microservice Event Matrix (Implemented in Module 6)
+
+| Event Type | Routing Key | Aggregate | Payload Highlights | Trigger Condition |
+| :--- | :--- | :--- | :--- | :--- |
+| `vyapaar.product.created` | `product.created.v1` | `product` | `id`, `organization_id`, `sku`, `name`, `product_type`, `selling_price` | Product or service created |
+| `vyapaar.product.updated` | `product.updated.v1` | `product` | `id`, `organization_id`, `sku`, `name`, `status` | Product details updated |
+| `vyapaar.product.price_changed` | `product.price_changed.v1` | `product` | `id`, `sku`, `previous_selling_price`, `new_selling_price`, `reason` | Selling price or purchase cost modified |
+| `vyapaar.product.archived` | `product.archived.v1` | `product` | `id`, `organization_id`, `sku`, `status` | Product soft-archived |
+| `vyapaar.product.restored` | `product.restored.v1` | `product` | `id`, `organization_id`, `sku`, `status` | Archived product restored |
+| `vyapaar.product.category.created` | `product.category.created.v1` | `product_category` | `id`, `organization_id`, `name`, `slug`, `parent_id` | Category created |
+| `vyapaar.product.category.updated` | `product.category.updated.v1` | `product_category` | `id`, `organization_id`, `name`, `status`, `parent_id` | Category updated |
+| `vyapaar.product.category.deleted` | `product.category.deleted.v1` | `product_category` | `id`, `organization_id`, `name` | Unused category deleted |
+| `vyapaar.product.tax_category.updated` | `product.tax_category.updated.v1` | `product_tax_category` | `id`, `organization_id`, `code`, `tax_rate`, `tax_type` | Custom tax category added |
+
+---
+
+## 7. Contract Envelope Definition (TypeScript / JSDoc Reference)
 
 ```typescript
 interface EventEnvelope<T = unknown> {

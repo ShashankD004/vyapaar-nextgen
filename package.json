@@ -10,6 +10,7 @@
     "apps/api/services/organizations",
     "apps/api/services/access-control",
     "apps/api/services/customers",
+    "apps/api/services/products",
     "packages/shared"
   ],
   "scripts": {
@@ -19,11 +20,14 @@
     "dev:organizations": "npm run dev --workspace=@vyapaar/organizations",
     "dev:access-control": "npm run dev --workspace=@vyapaar/access-control",
     "dev:customers": "npm run dev --workspace=@vyapaar/customers",
+    "dev:products": "npm run dev --workspace=@vyapaar/products",
     "migrate:auth": "npm run migrate --workspace=@vyapaar/auth",
     "migrate:organizations": "npm run migrate --workspace=@vyapaar/organizations",
     "migrate:access-control": "npm run migrate --workspace=@vyapaar/access-control",
     "migrate:customers": "npm run migrate --workspace=@vyapaar/customers",
+    "migrate:products": "npm run migrate --workspace=@vyapaar/products",
     "seed:access-control": "npm run seed --workspace=@vyapaar/access-control",
+    "seed:products": "npm run seed --workspace=@vyapaar/products",
     "lint": "eslint .",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",

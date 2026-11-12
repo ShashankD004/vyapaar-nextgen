@@ -10,17 +10,28 @@
 | **Module 3** | **Organizations Microservice & Multi-Tenancy** | **COMPLETE** | Organizations Microservice (`apps/api/services/organizations`), PostgreSQL multi-tenant schema, Owner/Admin/Member RBAC, Owner Safeguards, Cryptographic Invitations, Settings, Transactional Outbox, Gateway Proxying, 21 Vitest Tests |
 | **Module 4** | **Access Control Microservice (RBAC & Permissions)** | **COMPLETE** | Access Control Microservice (`apps/api/services/access-control`), 32 Granular Permissions Catalogue, 6 Seeded System Roles, Custom Tenant Roles, Invariant & Privilege Escalation Safeguards, Redis/Memory Permission Cache, Authorization Engine & Middleware, Gateway Proxying, Frontend useAuthorization Hook & Can Component, 30 Vitest Tests |
 | **Module 5** | **Customers Microservice (Customer MDM)** | **COMPLETE** | Customers Microservice (`apps/api/services/customers`, Port 4004), PostgreSQL 9-table multi-tenant schema, Concurrency-safe `CUS-XXXXXX` codes, Contacts, Multi-Address Registry, Tags, Credit Terms Policy, Duplicate Detection, Notes & Activity Timeline, Bulk Idempotent Ingestion, Deny-by-Default RBAC & RabbitMQ Suspension Consumer, Gateway Proxying, React Customer Dashboard & 360 Detail Portal, Dockerfile, 25 Vitest Tests |
-| Module 6 | Products & Inventory | Up Next | Catalog Service, Inventory Management, Warehouses |
-| Module 7 | Sales & Invoicing | Planned | Order Service, GST Invoicing Service, e-Way Bills |
-| Module 8 | Payments & Core Accounting | Planned | Payment Gateway Integration, Double-Entry General Ledger |
-| Module 9 | Taxation & Banking | Planned | Indian GST Engine (GSTR), Bank Statement Auto-Reconciliation |
-| Module 10| Documents & HR/Payroll | Planned | Headless PDF Generation, Employee Payroll & Compliance |
-| Module 11| Messaging & Cloud Storage | Planned | Notification Engine (WhatsApp/SMS/Email), Object Storage |
-| Module 12| Extensibility & Intelligence | Planned | Workflow Automation, AI Copilot, External Integrations |
+| **Module 6** | **Products Microservice (Catalogue)** | **COMPLETE** | Products Microservice (`apps/api/services/products`, Port 4005), 8-table multi-tenant catalog schema (`products`, `product_categories`, `units_of_measurement`, `product_tax_categories`, `product_price_history`, `product_activity`, `product_sku_sequences`, `outbox_events`), 17 `products.*` RBAC permissions, concurrency-safe `PRD-XXXXXX` SKUs, nested categories & GST/HSN classification, immutable price history, cost redaction (`products.cost.read`), transactional CloudEvents outbox, Gateway `/api/v1/products` proxy (`activeServicesCount: 5`), React Catalogue UI (`/products`), Dockerfile, 11 Vitest Tests |
+| Module 7 | Sales & Invoicing | Up Next | Order Service, GST Invoicing Service, e-Way Bills |
 
 ---
 
-## 2. Module 5 Completion Audit Checklist
+## 2. Module 6 Completion Audit Checklist
+
+### 2.1. Version Control & Git Strategy
+- [x] Dedicated branch `module-06-products` branched cleanly from latest verified `develop`.
+- [x] Modules 0–5 verified and preserved without regression.
+- [x] Monorepo workspace configuration updated cleanly (`apps/api/services/products`).
+
+### 2.2. Products Microservice Architecture (`apps/api/services/products`)
+- [x] Standalone Express microservice on port `4005` with ES modules, Zod validation, Pino logging, `/health`, and `/docs/openapi.json`.
+- [x] Sequelize persistence & migration (`migrations/20261112000001-create-products-tables.cjs`) + system defaults seeder (13 UOMs, 7 GST slabs).
+- [x] Containerized via `apps/api/services/products/Dockerfile` and added to `docker-compose.yml` under `services` profile.
+- [x] 17 granular `products.*` permissions added to Access Control Service & system roles (`49` total catalog permissions).
+- [x] Gateway proxy enabled at `/api/v1/products` (`activeServicesCount: 5`) and React Catalogue UI available at `/products`.
+
+---
+
+## 3. Module 5 Completion Audit Checklist
 
 ### 2.1. Version Control & Git Strategy
 - [x] Dedicated branch `module-05-customers` branched cleanly from latest verified `develop`.

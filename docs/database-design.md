@@ -305,13 +305,25 @@ Tenant member role bindings with active/revoked lifecycle.
 
 ---
 
-## 7. Planned Schemas for Subsequent Modules
+## 7. Implemented Database Schema: Products Microservice (`apps/api/services/products`)
+
+1. **`products`**: Multi-tenant product & service catalog master (`id`, `organization_id`, `sku`, `name`, `normalized_name`, `product_type` `'good' | 'service'`, `description`, `category_id`, `subcategory_id`, `unit_id`, `tax_category_id`, `hsn_sac_code`, `selling_price` `NUMERIC(18,2)`, `purchase_cost` `NUMERIC(18,2)` nullable, `currency`, `is_tax_inclusive`, `status`, `metadata` JSON, `archived_at`, `archived_by`, `created_by`, `updated_by`). Unique composite index `(organization_id, sku)`. **Zero fabricated sales or stock figures.**
+2. **`product_categories`**: Tenant-scoped category & nested subcategory tree (`parent_id` self-FK, `slug`, uniqueness `(organization_id, slug)`).
+3. **`units_of_measurement`**: 13 global system units (`organization_id IS NULL, is_system = true`) plus custom tenant units.
+4. **`product_tax_categories`**: 7 seeded GST slabs (`GST_0`, `GST_5`, `GST_12`, `GST_18`, `GST_28`, `EXEMPT`, `ZERO_RATED`) plus custom tenant tax categories (`tax_rate` `DECIMAL(6,2)`).
+5. **`product_price_history`**: Immutable chronological selling price & purchase cost change audit trail.
+6. **`product_activity`**: Append-only catalog lifecycle timeline (`activity_type`, `title`, `description`, `metadata` JSON).
+7. **`product_sku_sequences`**: Per-organization sequential counter generating `PRD-XXXXXX`.
+8. **`outbox_events`**: CloudEvents v1.0 transactional outbox table.
+
+---
+
+## 8. Planned Schemas for Subsequent Modules
 
 | Schema Name | Target Service | Key Tables Planned |
 | :--- | :--- | :--- |
 | `vendor_schema` | Vendor Service (Future) | `vendors`, `payment_terms`, `bank_accounts` |
-| `catalog_schema` | Catalog Service (Module 5) | `products`, `variants`, `price_lists`, `hsn_codes` |
-| `inventory_schema` | Inventory Service (Module 5) | `warehouses`, `stock_ledger`, `batches`, `reservations` |
+| `inventory_schema` | Inventory Service (Future) | `warehouses`, `stock_ledger`, `batches`, `reservations` |
 | `order_schema` | Order Service (Module 6) | `sales_orders`, `purchase_orders`, `order_items` |
 | `invoice_schema` | Invoicing Service (Module 6) | `invoices`, `invoice_lines`, `credit_debit_notes`, `e_way_bills` |
 | `payment_schema` | Payment Service (Module 7) | `transactions`, `settlements`, `refunds`, `payment_links` |

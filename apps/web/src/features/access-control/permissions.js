@@ -52,5 +52,24 @@ export const PERMISSIONS = Object.freeze({
   ROLES_ASSIGN: 'roles.assign',
 
   // Organization Settings
-  ORG_SETTINGS_UPDATE: 'org.settings.update'
+  ORG_SETTINGS_UPDATE: 'org.settings.update',
+
+  // Products & Service Catalogue
+  PRODUCTS_READ: 'products.read',
+  PRODUCTS_CREATE: 'products.create',
+  PRODUCTS_UPDATE: 'products.update',
+  PRODUCTS_ARCHIVE: 'products.archive',
+  PRODUCTS_RESTORE: 'products.restore',
+  PRODUCTS_PRICE_READ: 'products.price.read',
+  PRODUCTS_PRICE_UPDATE: 'products.price.update',
+  PRODUCTS_COST_READ: 'products.cost.read',
+  PRODUCTS_COST_UPDATE: 'products.cost.update',
+  PRODUCTS_CATEGORIES_READ: 'products.categories.read',
+  PRODUCTS_CATEGORIES_MANAGE: 'products.categories.manage',
+  PRODUCTS_UNITS_READ: 'products.units.read',
+  PRODUCTS_UNITS_MANAGE: 'products.units.manage',
+  PRODUCTS_TAX_READ: 'products.tax.read',
+  PRODUCTS_TAX_MANAGE: 'products.tax.manage',
+  PRODUCTS_DUPLICATES_CHECK: 'products.duplicates.check',
+  PRODUCTS_ACTIVITY_READ: 'products.activity.read'
 });

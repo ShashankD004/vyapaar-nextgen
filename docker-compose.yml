@@ -108,6 +108,40 @@ services:
       retries: 5
       start_period: 15s
 
+  products-service:
+    build:
+      context: .
+      dockerfile: apps/api/services/products/Dockerfile
+    container_name: vyapaar-products
+    restart: unless-stopped
+    profiles:
+      - services
+    expose:
+      - "${PRODUCTS_SERVICE_PORT:-4005}"
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PRODUCTS_SERVICE_PORT: ${PRODUCTS_SERVICE_PORT:-4005}
+      PRODUCTS_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
+      JWT_ISSUER: ${JWT_ISSUER:-vyapaar.auth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
+      ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:4005/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
 volumes:
   postgres_data:
     name: vyapaar_postgres_data

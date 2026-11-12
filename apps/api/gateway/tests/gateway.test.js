@@ -55,12 +55,13 @@ describe('API Gateway — Core Endpoints & Functionality', () => {
     assert.equal(res.body.version, 'v1');
     assert.equal(res.body.status, 'operational');
     assert.equal(res.body.documentation, '/api/v1/docs');
-    assert.equal(res.body.activeServicesCount, 4);
+    assert.equal(res.body.activeServicesCount, 5);
     const serviceNames = res.body.services.map((s) => s.name);
     assert.ok(serviceNames.includes('auth-service'));
     assert.ok(serviceNames.includes('organization-service'));
     assert.ok(serviceNames.includes('access-control-service'));
     assert.ok(serviceNames.includes('customer-service'));
+    assert.ok(serviceNames.includes('products-service'));
   });
 
   test('GET /api/v1/docs/openapi.json returns raw OpenAPI 3.0 specification', async () => {
@@ -392,6 +393,30 @@ describe('API Gateway — Service Proxy Integration (Auth Service Routing)', () 
     assert.equal(res.body.success, true);
     assert.equal(res.body.path, '/api/v1/customers');
     assert.equal(receivedHeaders['x-correlation-id'], 'trace-gw-customer-test');
+    assert.equal(receivedHeaders['authorization'], 'Bearer dummy-token');
+  });
+
+  test('successfully proxies GET request to upstream products service', async () => {
+    const proxyApp = express();
+    proxyApp.use(express.json());
+    proxyApp.use((req, res, next) => {
+      req.correlationId = 'trace-gw-products-test';
+      next();
+    });
+    proxyApp.use('/api/v1/products', createServiceProxy({
+      name: 'products-service',
+      url: `http://127.0.0.1:${mockPort}`,
+      timeoutMs: 3000
+    }));
+
+    const res = await request(proxyApp)
+      .get('/api/v1/products')
+      .set('Authorization', 'Bearer dummy-token');
+
+    assert.equal(res.status, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.path, '/api/v1/products');
+    assert.equal(receivedHeaders['x-correlation-id'], 'trace-gw-products-test');
     assert.equal(receivedHeaders['authorization'], 'Bearer dummy-token');
   });
 });
