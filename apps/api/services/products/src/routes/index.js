@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { sequelize } from '../config/database.js';
-import { getRabbitMQChannel, isRabbitMQConnected } from '../config/messaging.js';
+import { getRabbitMQChannel } from '../config/messaging.js';
 import { isRedisAvailable } from '../config/redis.js';
 import { productOpenApiSpec } from '../utils/openapi-spec.js';
 import { productRouter } from './product.routes.js';
@@ -24,7 +24,7 @@ rootRouter.get('/health', async (req, res) => {
     dependencies: {
       database: dbStatus,
       redis: isRedisAvailable() ? 'connected' : 'degraded_in_memory',
-      rabbitmq: isRabbitMQConnected() || getRabbitMQChannel() ? 'connected' : 'offline'
+      rabbitmq: getRabbitMQChannel() ? 'connected' : 'offline'
     },
     timestamp: new Date().toISOString()
   });
