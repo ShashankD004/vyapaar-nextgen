@@ -6,6 +6,7 @@ import { CustomersPage } from '../features/customers/index.js';
 import { ProductsPage } from '../features/products/index.js';
 import { InvoicesPage } from '../features/invoices/index.js';
 import { PaymentsPage } from '../features/payments/index.js';
+import { ReconciliationPage } from '../features/reconciliation/index.js';
 
 export const router = createBrowserRouter([
   {
@@ -47,6 +48,14 @@ export const router = createBrowserRouter([
       {
         path: 'payments/:id',
         element: <PaymentsPage />
+      },
+      {
+        path: 'reconciliation',
+        element: <ReconciliationPage />
+      },
+      {
+        path: 'reconciliation/:id',
+        element: <ReconciliationPage />
       }
     ]
   }

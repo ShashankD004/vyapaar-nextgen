@@ -13,7 +13,38 @@
 | **Module 6** | **Products Microservice (Catalogue)** | **COMPLETE** | Products Microservice (`apps/api/services/products`, Port 4005), 8-table multi-tenant catalog schema (`products`, `product_categories`, `units_of_measurement`, `product_tax_categories`, `product_price_history`, `product_activity`, `product_sku_sequences`, `outbox_events`), 17 `products.*` RBAC permissions, concurrency-safe `PRD-XXXXXX` SKUs, nested categories & GST/HSN classification, immutable price history, cost redaction (`products.cost.read`), transactional CloudEvents outbox, Gateway `/api/v1/products` proxy (`activeServicesCount: 5`), React Catalogue UI (`/products`), Dockerfile, 11 Vitest Tests |
 | **Module 7** | **Invoices Microservice (B2B GST Invoicing)** | **COMPLETE** | Invoices Microservice (`apps/api/services/invoices`, Port 4006), 8-table schema (`invoices`, `invoice_lines`, `invoice_number_sequences`, `invoice_status_history`, `invoice_tax_snapshots`, `invoice_activity`, `outbox_events`, `processed_events`), exact BigInt fixed-point decimal engine (`@vyapaar/shared/money`) with ISO currency precision (`JPY`=0, `KWD`=3, `INR`=2), configurable concurrency-safe sequential numbering (`/numbering-config`), draft edit/preview/delete & immutable issuance snapshots, controlled void/revise & PDF 1.4 rendering, idempotent settlement consumer, Gateway `/api/v1/invoices` proxy (`activeServicesCount: 6`), React Invoices UI (`/invoices`) + React Testing Library tests, Dockerfile |
 | **Module 8** | **Payments Microservice (Payments & Settlement)** | **COMPLETE** | Payments Microservice (`apps/api/services/payments`, Port 4007), 8-table schema (`payments`, `payment_allocations`, `payment_reversals`, `payment_refunds`, `payment_activity`, `payment_reference_sequences`, `outbox_events`, `processed_events`), concurrency-safe `PAY-XXXXXX` references, multi-invoice allocations, partial settlement & unallocated tracking, controlled reversals & refunds, exact BigInt decimal math, Transactional Outbox CloudEvents v1.0, Gateway `/api/v1/payments` proxy (`activeServicesCount: 7`), React Payments UI (`/payments`), 19 backend Vitest tests + 6 frontend RTL tests, Dockerfile |
-| Module 9 | Credit Notes & Tax Engine | Up Next | Credit notes, debit notes, GSTR-1/GSTR-3B tax engine |
+| **Module 9** | **Reconciliation Microservice (Bank Statement Matching)** | **COMPLETE** | Reconciliation Microservice (`apps/api/services/reconciliation`, Port 4008), 10-table schema (`bank_accounts`, `bank_statements`, `bank_transactions`, `reconciliation_sessions`, `reconciliation_matches`, `reconciliation_exceptions`, `reconciliation_activity`, `reconciliation_sequences`, `outbox_events`, `processed_events`), 11 new permissions (68 master catalogue total), masked bank accounts, robust CSV parser with column mapping and balance discrepancy validation, deterministic SHA-256 transaction hash deduplication, 5-tier explainable matching engine (Rules 1-5) with 0-100 confidence scoring, interactive manual matching split-view, session lifecycle with strict separation of duties, discrepancy exception registry with assignment and resolution notes, payment reversal compensation consumer, Transactional CloudEvents Outbox, Gateway `/api/v1/reconciliation` proxy (`activeServicesCount: 8`), React Reconciliation UI (`/reconciliation`), 25 backend Vitest tests + 5 frontend RTL tests, Dockerfile |
+| Module 10 | Collections Intelligence & Workflow Engine | Up Next | Automated dunning, payment reminders, aging analysis, workflow state machine |
+
+---
+
+## 2. Module 9 Completion Audit Checklist
+
+### 2.1. Version Control & Git Strategy
+- [x] Dedicated branch `module-09-reconciliation` branched cleanly from latest verified `develop`.
+- [x] Modules 0–8 verified and preserved without regression.
+- [x] Monorepo workspace configuration updated cleanly (`apps/api/services/reconciliation`).
+- [x] Zero sensitive files committed (no `.env`, secrets, or credentials).
+
+### 2.2. Reconciliation Microservice Architecture (`apps/api/services/reconciliation`)
+- [x] Standalone Express microservice on port `4008` with ES modules, Zod validation, Pino logging, `/health`, `/ready`, and `/api/v1/reconciliation/docs/openapi.json`.
+- [x] Sequelize persistence & migration (`migrations/20261112000005-create-reconciliation-tables.cjs`) creating 10 tables (`bank_accounts`, `bank_statements`, `bank_transactions`, `reconciliation_sessions`, `reconciliation_matches`, `reconciliation_exceptions`, `reconciliation_activity`, `reconciliation_sequences`, `outbox_events`, `processed_events`).
+- [x] Concurrency-safe atomic reference generator `REC-YYYYMM-XXXXX` per organization tenant.
+- [x] Bank account configuration with masked identifiers (`••••1234`), currency, type, and status without exposing raw credentials.
+- [x] Bank statement CSV parser with delimiter auto-detection, RFC-4180 parsing, multi-format date extraction, Indian and US number formatting, opening/closing balance validation, and SHA-256 duplicate file detection (`409 Conflict`).
+- [x] Transaction normalization and deterministic SHA-256 row deduplication (`transaction_hash`).
+- [x] Explainable 5-tier matching engine: Rule 1 (Exact reference, amount, currency - 100%), Rule 2 (External reference, amount, currency - 90-95%), Rule 3 (Amount + date window - 80-85%), Rule 4 (Payer consistency + amount - 75-80%), Rule 5 (Candidate suggestions for human review - <80%).
+- [x] Mandatory invariants enforced: strict currency matching (zero cross-currency), no conflicting references, no cross-tenant matching.
+- [x] Interactive manual matching workflow linking bank statement transactions with recorded payments from Payments Service (Port 4007).
+- [x] Controlled match reversals restoring bank transactions to `unmatched` with audit reason capture.
+- [x] Reconciliation exception registry for unmatched credits, unmatched debits, unmatched payments, amount discrepancies, and reversal discrepancies with assignees and audit resolution notes.
+- [x] Session lifecycle (`draft` → `in_progress` → `completed` → `approved`) with strict separation of duties preventing creators or completers from approving their own sessions.
+- [x] Transactional Outbox publishing CloudEvents v1.0 standard events to RabbitMQ topic exchange `vyapaar.events.topic`.
+- [x] Inbound AMQP consumer handling `payment.reversed.v1` and `payment.allocation_reversed.v1` to automatically reverse linked matches and log discrepancy exceptions.
+- [x] API Gateway proxy active at `/api/v1/reconciliation` (`activeServicesCount: 8`).
+- [x] Full React Reconciliation UI (`apps/web/src/features/reconciliation/`): `ReconciliationDashboard`, `BankAccountModal`, `StatementUploadModal` (3-step wizard), `MatchingWorkspace` (split-view), `ExceptionModal`, and `ReconciliationPage`.
+- [x] Containerized via `Dockerfile` and configured in `docker-compose.yml` under `services` profile.
+- [x] 25 backend Vitest tests (unit, security, concurrency, outbox) + 5 frontend React Testing Library tests passing.
 
 ---
 

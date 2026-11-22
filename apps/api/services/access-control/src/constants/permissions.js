@@ -179,6 +179,83 @@ export const PERMISSION_CATALOGUE = Object.freeze([
     description: 'Approve reconciled items and trigger general ledger postings',
     resource_type: 'reconciliation'
   },
+  {
+    permission_key: 'reconciliation.bank_accounts.manage',
+    module: 'reconciliation',
+    action: 'bank_accounts.manage',
+    description: 'Create, update, and manage tenant bank account configurations',
+    resource_type: 'reconciliation'
+  },
+  {
+    permission_key: 'reconciliation.statements.upload',
+    module: 'reconciliation',
+    action: 'statements.upload',
+    description: 'Upload bank statement files (CSV, MT940, etc.) for import',
+    resource_type: 'reconciliation'
+  },
+  {
+    permission_key: 'reconciliation.statements.process',
+    module: 'reconciliation',
+    action: 'statements.process',
+    description: 'Trigger parsing, validation, and ingestion of bank statements',
+    resource_type: 'reconciliation'
+  },
+  {
+    permission_key: 'reconciliation.matches.view',
+    module: 'reconciliation',
+    action: 'matches.view',
+    description: 'View suggested and confirmed bank-to-payment match candidates',
+    resource_type: 'reconciliation'
+  },
+  {
+    permission_key: 'reconciliation.matches.create',
+    module: 'reconciliation',
+    action: 'matches.create',
+    description: 'Execute automatic matching or create manual match links',
+    resource_type: 'reconciliation'
+  },
+  {
+    permission_key: 'reconciliation.matches.approve',
+    module: 'reconciliation',
+    action: 'matches.approve',
+    description: 'Formally approve candidate matches for financial settlement',
+    resource_type: 'reconciliation'
+  },
+  {
+    permission_key: 'reconciliation.matches.reverse',
+    module: 'reconciliation',
+    action: 'matches.reverse',
+    description: 'Reverse confirmed or approved reconciliation matches',
+    resource_type: 'reconciliation'
+  },
+  {
+    permission_key: 'reconciliation.exceptions.manage',
+    module: 'reconciliation',
+    action: 'exceptions.manage',
+    description: 'Investigate, assign, classify, and resolve reconciliation exceptions',
+    resource_type: 'reconciliation'
+  },
+  {
+    permission_key: 'reconciliation.sessions.complete',
+    module: 'reconciliation',
+    action: 'sessions.complete',
+    description: 'Mark reconciliation sessions as completed for managerial review',
+    resource_type: 'reconciliation'
+  },
+  {
+    permission_key: 'reconciliation.sessions.approve',
+    module: 'reconciliation',
+    action: 'sessions.approve',
+    description: 'Provide final managerial or owner sign-off and approval on sessions',
+    resource_type: 'reconciliation'
+  },
+  {
+    permission_key: 'reconciliation.reports.export',
+    module: 'reconciliation',
+    action: 'reports.export',
+    description: 'Export reconciliation summaries, discrepancies, and unmatched reports',
+    resource_type: 'reconciliation'
+  },
 
   // --- Collections & Cash Recovery Domain ---
   {

@@ -71,11 +71,11 @@ export const SERVICE_REGISTRY = Object.freeze({
   },
   reconciliation: {
     name: 'reconciliation-service',
-    url: process.env.RECONCILIATION_SERVICE_URL || 'http://localhost:4009',
+    url: process.env.RECONCILIATION_SERVICE_URL || 'http://localhost:4008',
     timeoutMs: parseInt(process.env.RECONCILIATION_TIMEOUT_MS || '10000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/reconciliation',
-    enabled: false
+    enabled: true
   },
   collections: {
     name: 'collections-service',

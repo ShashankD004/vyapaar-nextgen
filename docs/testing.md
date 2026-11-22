@@ -17,10 +17,11 @@ Vyapaar NextGEN follows an automated testing strategy based on the standard test
 
 ---
 
-## 2. Test Execution in Module 8
+## 2. Test Execution in Module 9
 
 ### 2.1. Monorepo Scripts
 - **Run all monorepo tests**: `npm run test` (executes across all workspaces).
+- **Run Reconciliation Service tests**: `npm run test --workspace=@vyapaar/reconciliation` (Vitest).
 - **Run Payments Service tests**: `npm run test --workspace=@vyapaar/payments` (Vitest).
 - **Run Invoices Service tests**: `npm run test --workspace=@vyapaar/invoices` (Vitest).
 - **Run Products Service tests**: `npm run test --workspace=@vyapaar/products` (Vitest).
@@ -173,15 +174,23 @@ The Payments Service backend suite features **19 automated tests** across `unit/
 - **`integration/payments-concurrency-outbox.test.js` (4 tests)**: Parallel payment creation generating 5 strictly unique gap-free sequential numbers (`PAY-000001..000005`), CloudEvents v1.0 transactional outbox validation with standard envelope structure, end-to-end synchronization between Payments and Invoices services (emitted `payment.allocated.v1` and `payment.allocation_reversed.v1` updating Invoices paid amount, balance due, and status), `/health`, and `/docs/openapi.json`.
 - **`apps/web/src/features/payments/__tests__/payments-ui.test.jsx` (6 tests)**: React Testing Library verification of Payments table rendering, stats summary cards, empty states, search/filter controls, Record Payment modal validation & submission, Allocate Payment modal with open invoice selection, and View Receipt modal presentation.
 
+### 3.9. Reconciliation Microservice & UI Tests (`apps/api/services/reconciliation/tests/` & `apps/web`)
+The Reconciliation Service backend suite features **25 automated tests** across `unit/`, `security/`, and `integration/`, plus **5 frontend React Testing Library tests**:
+- **`unit/reconciliation-crud.test.js` (14 tests)**: Bank account creation, listing, masking (`••••1234`), balance updates, CSV statement header inspection, statement processing with column mapping & transaction normalization, 5-tier explainable matching engine evaluation (Rule 1: 100% exact reference match, Rule 2: 90-95% external reference match, Rule 3: 80-85% date window match, Rule 4: 75-80% payer match, Rule 5: candidate suggestion), manual match creation, controlled match reversal with audit reason restoring transaction to unmatched, discrepancy exception logging, assignment, and resolution notes, session creation, completion, and approval with separation of duties enforcement, and dashboard KPI summary calculation.
+- **`security/reconciliation-security.test.js` (6 tests)**: Deny unauthenticated access (`401`), deny missing organization context (`400`), deny-by-default RBAC without required permissions (`403`), strict cross-tenant isolation (Tenant B cannot read or access Tenant A's bank accounts &rarr; `404`), anti-spoofing header rejection (`403`), and suspended organization blocking (`403`).
+- **`integration/reconciliation-concurrency-outbox.test.js` (5 tests)**: SHA-256 duplicate statement file rejection (`409 Conflict`), parallel session creation generating 5 strictly unique gap-free sequential numbers (`REC-YYYYMM-XXXXX`), CloudEvents v1.0 transactional outbox validation, inbound AMQP consumer compensation (reversing linked matches and logging discrepancy exceptions on `payment.reversed.v1`), `/health`, and `/docs/openapi.json`.
+- **`apps/web/src/features/reconciliation/__tests__/reconciliation-ui.test.jsx` (5 tests)**: React Testing Library verification of Reconciliation dashboard rendering with KPI statistics and progress metrics, Bank Account modal validation & creation, Statement Upload 3-step import wizard navigation and column mapping inspection, Matching Workspace split-view rendering with candidate scoring and match confirmation, and Exception modal resolution notes submission.
+
 ---
 
 ## 4. Test Results Summary
 
 | Workspace | Test Suite File | Test Framework | Tests Passed | Tests Failed | Status |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| **`apps/api/services/payments`** | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **19** | 0 | **PASSED** |
-| **`apps/api/services/invoices`** | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **9** | 0 | **PASSED** |
-| **`apps/web`** | `src/features/**/__tests__/*.test.jsx` | Vitest + RTL | **9** | 0 | **PASSED** |
+| **`apps/api/services/reconciliation`** | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **25** | 0 | **PASSED** |
+| `apps/api/services/payments` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **19** | 0 | **PASSED** |
+| `apps/api/services/invoices` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **9** | 0 | **PASSED** |
+| **`apps/web`** | `src/features/**/__tests__/*.test.jsx` | Vitest + RTL | **14** | 0 | **PASSED** |
 | `apps/api/services/products` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **11** | 0 | **PASSED** |
 | `apps/api/services/customers` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **25** | 0 | **PASSED** |
 | `apps/api/services/access-control` | `tests/access-control.test.js` | Vitest 2.1 | **30** | 0 | **PASSED** |
@@ -190,4 +199,4 @@ The Payments Service backend suite features **19 automated tests** across `unit/
 | `apps/api/gateway` | `tests/gateway.test.js` & `health.test.js` | Node test runner | **26** | 0 | **PASSED** |
 | `packages/shared` | `tests/shared.test.js` | Node test runner | **13** | 0 | **PASSED** |
 | `apps/web` | `vite build` | Vite 6 | **Pass** | 0 | **PASSED** |
-| **Total Monorepo** | **Full Verification** | - | **194** | **0** | **100% PASS** |
+| **Total Monorepo** | **Full Verification** | - | **224** | **0** | **100% PASS** |

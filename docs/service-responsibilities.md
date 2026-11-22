@@ -11,12 +11,13 @@ This document defines the exact boundary, ownership, key operations, and phase a
 | **API Gateway** | `apps/api/gateway` | Module 1 | **Implemented** | Central routing, CORS, Helmet, correlation tracking, rate limiting, OpenAPI docs, service proxies |
 | **Auth Service** | `apps/api/services/auth` | Module 2 | **Implemented** | Identity management, registration, login, refresh rotation, reuse detection, session revocation, password reset |
 | **Organizations Service** | `apps/api/services/organizations` | Module 3 | **Implemented** | Multi-tenant organization boundaries, memberships, tenant RBAC, owner safeguards, invitations, settings |
-| **Access Control Service** | `apps/api/services/access-control` | Module 4 | **Implemented** | Granular permissions catalogue (49 entries), system & custom roles, owner invariant safeguards, permission caching, authorization engine |
+| **Access Control Service** | `apps/api/services/access-control` | Module 4 | **Implemented** | Granular permissions catalogue (68 entries), system & custom roles, owner invariant safeguards, permission caching, authorization engine |
 | **Customers Service** | `apps/api/services/customers` | Module 5 | **Implemented** | Customer master records, auto customer codes, contacts, addresses, tags, credit policy, duplicate detection, notes, activity timeline |
 | **Products Service** | `apps/api/services/products` | Module 6 | **Implemented** | Product & service catalog, concurrency-safe `PRD-XXXXXX` SKUs, nested categories, UOMs, GST tax slabs, HSN/SAC codes, price history, activity timeline |
 | **Invoicing Service** | `apps/api/services/invoices` | Module 7 | **Implemented** | B2B GST invoice drafts, issuance, sequential `INV-XXXXXX` numbers, immutable customer/product & tax snapshots, voiding, revisions, PDF rendering |
 | **Payment Service** | `apps/api/services/payments` | Module 8 | **Implemented** | Manual payment recording across methods, sequential `PAY-XXXXXX` numbers, multi-invoice allocation, controlled reversals, bounded refunds, receipt generation |
-| **Web Frontend** | `apps/web` | Module 0–8 | **Implemented** | Single-page UI, layout shells, useAuthorization hook, Can component, Customers, Products, Invoices & Payments Portals |
+| **Reconciliation Service** | `apps/api/services/reconciliation` | Module 9 | **Implemented** | Bank account config, CSV parsing & mapping, transaction deduplication, 5-tier explainable matching, session lifecycle, separation of duties, exceptions |
+| **Web Frontend** | `apps/web` | Module 0–9 | **Implemented** | Single-page UI, layout shells, useAuthorization hook, Can component, Customers, Products, Invoices, Payments & Reconciliation Portals |
 | **Shared Package** | `packages/shared` | Module 0 | **Implemented** | Standard errors, structured logger, CloudEvents envelopes, Zod primitives |
 | **Vendor Service** | `apps/api/services/vendor` | Future | Planned | Supplier records, procurement agreements, bank details, vendor ledger links |
 | **Inventory Service** | `apps/api/services/inventory` | Future | Planned | Multi-warehouse stock tracking, reservations, batch/serial tracking, transfers |

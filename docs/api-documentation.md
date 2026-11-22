@@ -568,9 +568,36 @@ All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org
 - `GET /api/v1/payments/:id/activity` (`payments.read`) &mdash; Chronological payment audit timeline.
 - `GET /api/v1/payments/customer/:customerId/history` (`payments.view_customer_history` or `payments.read`) &mdash; Complete payment and settlement history for a customer.
 
+## 10. Reconciliation Microservice Endpoints (`/api/v1/reconciliation`)
+
+All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org_uuid>`, and deny-by-default `reconciliation.*` RBAC permissions:
+- `GET /api/v1/reconciliation/reports/summary` & `GET /api/v1/reconciliation/summary` (`reconciliation.read` or `reconciliation.reports.export`) &mdash; Aggregated KPIs: completion rate, active bank accounts, unreconciled items, open exceptions, and per-currency matched/unmatched balances.
+- `GET /api/v1/reconciliation/reports/unmatched-transactions` & `GET /api/v1/reconciliation/reports/discrepancies` (`reconciliation.read` or `reconciliation.reports.export`) &mdash; Transaction breakdown and discrepancy reports.
+- `GET | POST /api/v1/reconciliation/bank-accounts` (`reconciliation.read` / `reconciliation.bank_accounts.manage`) &mdash; List bank accounts or configure a new bank account with masked identifier (`••••1234`), balances, currency, and cryptographic hashes without exposing raw credentials.
+- `GET | PUT | PATCH /api/v1/reconciliation/bank-accounts/:id` (`reconciliation.read` / `reconciliation.bank_accounts.manage`) &mdash; View detail, update account settings, or activate/deactivate account status.
+- `POST /api/v1/reconciliation/statements/inspect` (`reconciliation.statements.upload` or `reconciliation.read`) &mdash; Parse raw CSV data or uploaded file, detect delimiters and encoding, return detected headers and preview rows for frontend column mapping.
+- `POST /api/v1/reconciliation/statements/process` & `POST /api/v1/reconciliation/statements/upload` (`reconciliation.statements.process` or `reconciliation.statements.upload`) &mdash; Import bank statement with column mapping, opening/closing balance verification, and SHA-256 duplicate file rejection (`409 Conflict`).
+- `GET /api/v1/reconciliation/statements` & `GET /api/v1/reconciliation/statements/:id` (`reconciliation.read` or `reconciliation.statements.upload`) &mdash; List statements or fetch statement details with transactions.
+- `GET /api/v1/reconciliation/matching/candidates` & `GET /api/v1/reconciliation/matching/candidates/:id` (`reconciliation.matches.view` or `reconciliation.read`) &mdash; Query ranked payment candidates for a bank transaction using explainable 5-tier scoring rules (0–100 score).
+- `POST /api/v1/reconciliation/matching/manual` (`reconciliation.matches.create`) &mdash; Link bank statement transaction with recorded payment, verify currency, lock status, and record audit activity.
+- `POST /api/v1/reconciliation/matching/auto` (`reconciliation.matches.create`) &mdash; Execute batch automated matching across unmatched transactions with duplicate claim prevention.
+- `GET /api/v1/reconciliation/matching/matches` (`reconciliation.matches.view` or `reconciliation.read`) &mdash; List matching records with filters (`status`, `type`, `sessionId`).
+- `POST /api/v1/reconciliation/matching/:id/approve` (`reconciliation.matches.approve`) &mdash; Formally approve a confirmed match.
+- `POST /api/v1/reconciliation/matching/:id/reverse` (`reconciliation.matches.reverse`) &mdash; Reverse a match with mandatory audit reason, restoring the bank transaction to `unmatched`.
+- `POST /api/v1/reconciliation/sessions` (`reconciliation.sessions.complete` or `reconciliation.create`) &mdash; Create sequential reconciliation session (`REC-YYYYMM-XXXXX`).
+- `GET /api/v1/reconciliation/sessions` & `GET /api/v1/reconciliation/sessions/:id` (`reconciliation.read` or `reconciliation.sessions.complete`) &mdash; List sessions or view detail.
+- `POST /api/v1/reconciliation/sessions/:id/complete` (`reconciliation.sessions.complete`) &mdash; Finalize matching and mark session completed for approval.
+- `POST /api/v1/reconciliation/sessions/:id/approve` (`reconciliation.sessions.approve`) &mdash; Approve session (separation of duties strictly enforced: creator/completer cannot approve).
+- `POST /api/v1/reconciliation/exceptions` (`reconciliation.exceptions.manage`) &mdash; Log discrepancy exception (`unmatched_bank_credit`, `unmatched_bank_debit`, `unmatched_payment`, `amount_mismatch`, `reversal_discrepancy`).
+- `GET /api/v1/reconciliation/exceptions` & `GET /api/v1/reconciliation/exceptions/:id` (`reconciliation.exceptions.manage` or `reconciliation.read`) &mdash; List or view exception details.
+- `PUT | PATCH /api/v1/reconciliation/exceptions/:id/assign` (`reconciliation.exceptions.manage`) &mdash; Assign exception to user for investigation.
+- `POST /api/v1/reconciliation/exceptions/:id/resolve` (`reconciliation.exceptions.manage`) &mdash; Resolve exception with audit notes.
+- `GET /api/v1/reconciliation/docs/openapi.json` &mdash; OpenAPI 3.0 specification.
+- `GET /health` &mdash; Microservice health probe.
+
 ---
 
-## 10. Standard Error Envelope Format
+## 11. Standard Error Envelope Format
 
 All unhandled errors and operational client exceptions return a structured error response:
 

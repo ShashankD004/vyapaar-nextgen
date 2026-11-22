@@ -4,7 +4,7 @@
 
 Vyapaar NextGEN follows the **Database-per-Service** architectural pattern to ensure loose coupling, independent scalability, and strict bounded context encapsulation across microservices.
 
-> **Current Implementation Status (Module 8):**
+> **Current Implementation Status (Module 9):**
 > - **Authentication Microservice (`auth-service`)**: PostgreSQL persistence implemented via Sequelize (`auth_users`, `auth_refresh_sessions`, `auth_password_reset_tokens`, `auth_email_verification_tokens`).
 > - **Organizations Microservice (`organizations-service`)**: PostgreSQL persistence implemented via Sequelize (`organizations`, `organization_members`, `organization_invitations`, `organization_settings`, `outbox_events`).
 > - **Access Control Microservice (`access-control-service`)**: PostgreSQL persistence implemented via Sequelize (`permissions`, `roles`, `role_permissions`, `user_role_assignments`, `outbox_events`).
@@ -12,6 +12,7 @@ Vyapaar NextGEN follows the **Database-per-Service** architectural pattern to en
 > - **Products Microservice (`products-service`)**: PostgreSQL persistence implemented via Sequelize (`products`, `product_categories`, `units_of_measurement`, `product_tax_categories`, `product_price_history`, `product_activity`, `product_sku_sequences`, `outbox_events`).
 > - **Invoices Microservice (`invoice-service`)**: PostgreSQL persistence implemented via Sequelize (`invoices`, `invoice_lines`, `invoice_number_sequences`, `invoice_status_history`, `invoice_tax_snapshots`, `invoice_activity`, `outbox_events`, `processed_events`).
 > - **Payments Microservice (`payments-service`)**: PostgreSQL persistence implemented via Sequelize (`payments`, `payment_allocations`, `payment_reversals`, `payment_refunds`, `payment_activity`, `payment_reference_sequences`, `outbox_events`, `processed_events`).
+> - **Reconciliation Microservice (`reconciliation-service`)**: PostgreSQL persistence implemented via Sequelize (`bank_accounts`, `bank_statements`, `bank_transactions`, `reconciliation_sessions`, `reconciliation_matches`, `reconciliation_exceptions`, `reconciliation_activity`, `reconciliation_sequences`, `outbox_events`, `processed_events`).
 > - Dual-dialect capability: PostgreSQL for production and dev; SQLite in-memory for zero-dependency test automation across all services.
 
 ---
@@ -346,7 +347,22 @@ Tenant member role bindings with active/revoked lifecycle.
 
 ---
 
-## 10. Planned Schemas for Subsequent Modules
+## 10. Implemented Database Schema: Reconciliation Microservice (`apps/api/services/reconciliation`)
+
+1. **`bank_accounts`**: Master bank account registry per organization (`id`, `organization_id`, `account_name`, `bank_name`, `account_identifier_masked` e.g. `••••1234`, `account_number_hash` SHA-256, `account_currency`, `account_type`, `account_status`, `current_balance` `DECIMAL(18,2)`, `notes`, `created_by`, `updated_by`). Unique composite index `(organization_id, account_number_hash)`. Never stores raw unmasked bank account numbers.
+2. **`bank_statements`**: Ingested bank statements (`id`, `organization_id`, `bank_account_id`, `statement_reference` e.g. `STMT-YYYYMM-XXXXX`, `file_name`, `file_hash` SHA-256 for duplicate upload detection, `file_format`, `statement_start_date`, `statement_end_date`, `opening_balance`, `closing_balance`, `total_rows`, `imported_rows`, `duplicate_rows`, `invalid_rows`, `total_credit`, `total_debit`, `processing_status`, `reconciliation_status`, `column_mapping` JSON, `validation_errors` JSON, `imported_by`). Unique composite index `(organization_id, bank_account_id, file_hash)`.
+3. **`bank_transactions`**: Normalized transactional ledger extracted from statements (`id`, `organization_id`, `statement_id`, `bank_account_id`, `transaction_date`, `value_date`, `description`, `transaction_reference`, `external_transaction_id`, `counterparty_name`, `transaction_type` `'credit' | 'debit'`, `amount` `DECIMAL(18,2)`, `credit_amount` `DECIMAL(18,2)`, `debit_amount` `DECIMAL(18,2)`, `balance_after` `DECIMAL(18,2)`, `currency`, `matching_status` `'unmatched' | 'matched' | 'partially_matched' | 'exception' | 'ignored'`, `transaction_hash` SHA-256, `raw_data` JSON). Unique composite index `(organization_id, transaction_hash)` ensuring zero duplicate transaction rows.
+4. **`reconciliation_sessions`**: Auditable reconciliation review periods (`id`, `organization_id`, `bank_account_id`, `statement_id`, `session_reference` e.g. `REC-YYYYMM-XXXXX`, `period_start`, `period_end`, `total_bank_transactions`, `matched_transactions`, `unmatched_transactions`, `discrepancy_count`, `total_statement_credits`, `total_statement_debits`, `matched_amount`, `currency`, `reconciliation_status` `'draft' | 'in_progress' | 'completed' | 'approved' | 'rejected'`, `started_at`, `completed_at`, `completed_by`, `approved_at`, `approved_by`, `approval_notes`, `created_by`, `updated_by`). Unique composite index `(organization_id, session_reference)`. Enforces separation of duties (`approved_by != created_by && approved_by != completed_by`).
+5. **`reconciliation_matches`**: Links between bank transactions and internal recorded payments (`id`, `organization_id`, `reconciliation_session_id`, `bank_transaction_id`, `payment_id`, `payment_reference_snapshot`, `match_type` `'auto' | 'manual'`, `matched_amount` `DECIMAL(18,2)`, `currency`, `confidence_score` `INTEGER (0-100)`, `rule_applied`, `match_reason`, `scoring_breakdown` JSON, `match_status` `'suggested' | 'confirmed' | 'approved' | 'rejected' | 'reversed' | 'requires_review'`, `matched_by`, `matched_at`, `approved_by`, `approved_at`, `reversal_reason`, `reversed_by`, `reversed_at`).
+6. **`reconciliation_exceptions`**: Discrepancy registry (`id`, `organization_id`, `reconciliation_session_id`, `bank_transaction_id`, `payment_id`, `exception_type` `'unmatched_bank_credit' | 'unmatched_bank_debit' | 'unmatched_payment' | 'amount_mismatch' | 'reversal_discrepancy' | ...`, `severity` `'low' | 'medium' | 'high' | 'critical'`, `description`, `discrepancy_amount`, `currency`, `resolution_status` `'open' | 'in_progress' | 'resolved' | 'ignored'`, `resolution_notes`, `assigned_to`, `resolved_by`, `resolved_at`).
+7. **`reconciliation_activity`**: Append-only chronological audit log of reconciliation lifecycle events (`id`, `organization_id`, `session_id`, `bank_transaction_id`, `match_id`, `exception_id`, `activity_type`, `title`, `description`, `actor_id`, `metadata` JSON, `correlation_id`, `created_at`).
+8. **`reconciliation_sequences`**: Concurrency-safe per-organization sequential counter generating gap-free references (`id`, `organization_id`, `prefix`, `period`, `next_val`).
+9. **`outbox_events`**: Transactional outbox table storing CloudEvents v1.0 standard events prior to AMQP dispatch to `vyapaar.events.topic`.
+10. **`processed_events`**: Idempotent message deduplication table preventing duplicate processing of consumed domain events (`event_id`, `event_type`, `processed_at`).
+
+---
+
+## 11. Planned Schemas for Subsequent Modules
 
 | Schema Name | Target Service | Key Tables Planned |
 | :--- | :--- | :--- |

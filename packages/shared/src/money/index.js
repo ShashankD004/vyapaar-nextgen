@@ -128,6 +128,14 @@ export function formatMoney(value, scale = 2) {
   return roundHalfUp(value ?? '0', scale);
 }
 
+export function addMoney(a, b, scale = 2) {
+  return roundHalfUp(addDecimal(a ?? '0', b ?? '0'), scale);
+}
+
+export function subMoney(a, b, scale = 2) {
+  return roundHalfUp(subDecimal(a ?? '0', b ?? '0'), scale);
+}
+
 const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW', 'VND', 'CLP', 'ISK', 'TWD']);
 const THREE_DECIMAL_CURRENCIES = new Set(['KWD', 'BHD', 'OMR', 'JOD', 'TND']);
 
