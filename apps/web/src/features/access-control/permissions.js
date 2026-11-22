@@ -37,9 +37,20 @@ export const PERMISSIONS = Object.freeze({
   PAYMENTS_VIEW_CUSTOMER_HISTORY: 'payments.view_customer_history',
 
   // Reconciliation
-  RECONCILIATION_EXECUTE: 'reconciliation.execute',
   RECONCILIATION_READ: 'reconciliation.read',
-  RECONCILIATION_RESOLVE: 'reconciliation.resolve',
+  RECONCILIATION_CREATE: 'reconciliation.create',
+  RECONCILIATION_APPROVE: 'reconciliation.approve',
+  RECONCILIATION_BANK_ACCOUNTS_MANAGE: 'reconciliation.bank_accounts.manage',
+  RECONCILIATION_STATEMENTS_UPLOAD: 'reconciliation.statements.upload',
+  RECONCILIATION_STATEMENTS_PROCESS: 'reconciliation.statements.process',
+  RECONCILIATION_MATCHES_VIEW: 'reconciliation.matches.view',
+  RECONCILIATION_MATCHES_CREATE: 'reconciliation.matches.create',
+  RECONCILIATION_MATCHES_APPROVE: 'reconciliation.matches.approve',
+  RECONCILIATION_MATCHES_REVERSE: 'reconciliation.matches.reverse',
+  RECONCILIATION_EXCEPTIONS_MANAGE: 'reconciliation.exceptions.manage',
+  RECONCILIATION_SESSIONS_COMPLETE: 'reconciliation.sessions.complete',
+  RECONCILIATION_SESSIONS_APPROVE: 'reconciliation.sessions.approve',
+  RECONCILIATION_REPORTS_EXPORT: 'reconciliation.reports.export',
 
   // Collections & Recovery
   COLLECTIONS_MANAGE: 'collections.manage',

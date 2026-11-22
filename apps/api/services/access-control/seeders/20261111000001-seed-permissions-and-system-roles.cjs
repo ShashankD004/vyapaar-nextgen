@@ -34,6 +34,17 @@ const PERMISSIONS = [
   { key: 'reconciliation.read', module: 'reconciliation', action: 'read', desc: 'View bank statement matching records and ledger balances', resource: 'reconciliation' },
   { key: 'reconciliation.create', module: 'reconciliation', action: 'create', desc: 'Initiate automated and manual bank statement reconciliation', resource: 'reconciliation' },
   { key: 'reconciliation.approve', module: 'reconciliation', action: 'approve', desc: 'Approve reconciled items and trigger general ledger postings', resource: 'reconciliation' },
+  { key: 'reconciliation.bank_accounts.manage', module: 'reconciliation', action: 'bank_accounts.manage', desc: 'Create, update, and manage tenant bank account configurations', resource: 'reconciliation' },
+  { key: 'reconciliation.statements.upload', module: 'reconciliation', action: 'statements.upload', desc: 'Upload bank statement files (CSV, MT940, etc.) for import', resource: 'reconciliation' },
+  { key: 'reconciliation.statements.process', module: 'reconciliation', action: 'statements.process', desc: 'Trigger parsing, validation, and ingestion of bank statements', resource: 'reconciliation' },
+  { key: 'reconciliation.matches.view', module: 'reconciliation', action: 'matches.view', desc: 'View suggested and confirmed bank-to-payment match candidates', resource: 'reconciliation' },
+  { key: 'reconciliation.matches.create', module: 'reconciliation', action: 'matches.create', desc: 'Execute automatic matching or create manual match links', resource: 'reconciliation' },
+  { key: 'reconciliation.matches.approve', module: 'reconciliation', action: 'matches.approve', desc: 'Formally approve candidate matches for financial settlement', resource: 'reconciliation' },
+  { key: 'reconciliation.matches.reverse', module: 'reconciliation', action: 'matches.reverse', desc: 'Reverse confirmed or approved reconciliation matches', resource: 'reconciliation' },
+  { key: 'reconciliation.exceptions.manage', module: 'reconciliation', action: 'exceptions.manage', desc: 'Investigate, assign, classify, and resolve reconciliation exceptions', resource: 'reconciliation' },
+  { key: 'reconciliation.sessions.complete', module: 'reconciliation', action: 'sessions.complete', desc: 'Mark reconciliation sessions as completed for managerial review', resource: 'reconciliation' },
+  { key: 'reconciliation.sessions.approve', module: 'reconciliation', action: 'sessions.approve', desc: 'Provide final managerial or owner sign-off and approval on sessions', resource: 'reconciliation' },
+  { key: 'reconciliation.reports.export', module: 'reconciliation', action: 'reports.export', desc: 'Export reconciliation summaries, discrepancies, and unmatched reports', resource: 'reconciliation' },
 
   // Collections
   { key: 'collections.read', module: 'collections', action: 'read', desc: 'View collection queues, aging receivables, and debtor notes', resource: 'collection' },

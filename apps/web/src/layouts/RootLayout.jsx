@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, NavLink } from 'react-router-dom';
-import { Layers, Users, Home, Package, FileText, CreditCard } from 'lucide-react';
+import { Layers, Users, Home, Package, FileText, CreditCard, Scale } from 'lucide-react';
 
 export function RootLayout() {
   return (
@@ -90,12 +90,25 @@ export function RootLayout() {
                 <CreditCard className="w-3.5 h-3.5" />
                 <span>Payments</span>
               </NavLink>
+              <NavLink
+                to="/reconciliation"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
+                    isActive
+                      ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  }`
+                }
+              >
+                <Scale className="w-3.5 h-3.5" />
+                <span>Reconciliation</span>
+              </NavLink>
             </nav>
           </div>
 
           <div className="flex items-center gap-4 text-sm">
             <span className="text-xs bg-slate-800 px-3 py-1 rounded-md text-slate-300 border border-slate-700">
-              Module 8: Payments
+              Module 9: Reconciliation
             </span>
           </div>
         </div>

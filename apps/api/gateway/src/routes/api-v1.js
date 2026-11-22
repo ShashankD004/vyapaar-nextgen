@@ -25,7 +25,7 @@ apiV1Router.get('/', (req, res) => {
     correlationId: req.correlationId,
     activeServicesCount: activeServices.length,
     services: activeServices,
-    note: 'Module 8: API Gateway active with Auth, Organizations, Access Control, Customers, Products, Invoices, and Payments Services registered.'
+    note: 'Module 9: API Gateway active with Auth, Organizations, Access Control, Customers, Products, Invoices, Payments, and Reconciliation Services registered.'
   });
 });
 
@@ -63,4 +63,9 @@ if (SERVICE_REGISTRY.invoices.enabled) {
 // Forward /api/v1/payments/* requests to Payments Microservice
 if (SERVICE_REGISTRY.payments.enabled) {
   apiV1Router.use('/payments', createServiceProxy(SERVICE_REGISTRY.payments));
+}
+
+// Forward /api/v1/reconciliation/* requests to Reconciliation Microservice
+if (SERVICE_REGISTRY.reconciliation.enabled) {
+  apiV1Router.use('/reconciliation', createServiceProxy(SERVICE_REGISTRY.reconciliation));
 }

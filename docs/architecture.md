@@ -6,16 +6,17 @@ Vyapaar NextGEN is an enterprise-grade, distributed, event-driven commerce and E
 
 The platform is designed around a decoupled, domain-driven microservices architecture consisting of **23 targeted services**, backed by a resilient messaging bus and scalable data layer.
 
-> **Implementation Scope Notice (Module 6):**
+> **Implementation Scope Notice (Module 9):**
 > - **Module 0**: Monorepo foundation, shared contracts library (`@vyapaar/shared`), React frontend shell, and baseline containerized infrastructure (PostgreSQL, Redis, RabbitMQ) were established.
 > - **Module 1**: The **API Gateway** was implemented with Helmet, CORS allowlists, Pino structured logging, sliding-window rate limiting, Swagger UI (`/api/v1/docs`), readiness checks (`/ready`), and service proxy routing.
 > - **Module 2**: The **Authentication Microservice (`auth-service`)** was implemented inside `apps/api/services/auth/` on port `4001`. It handles identity, JWT and refresh token rotation with token family reuse detection, session management, and password recovery.
 > - **Module 3**: The **Organizations Microservice (`organizations-service`)** was implemented inside `apps/api/services/organizations/` on port `4002`. It manages multi-tenant organizations, membership lifecycle, tenant-scoped roles (`owner`, `admin`, `member`), critical owner safeguards, cryptographic invitations, tenant settings, and transactional outbox event publishing.
-> - **Module 4**: The **Access Control Microservice (`access-control-service`)** was implemented inside `apps/api/services/access-control/` on port `4003`. It provides enterprise RBAC, an authoritative catalogue of 49 granular permissions (expanded in Module 6), 6 seeded immutable system role templates, custom tenant roles, critical owner and privilege escalation safeguards, high-performance two-tier caching (Redis + Memory fallback), and dynamic authorization evaluation.
+> - **Module 4**: The **Access Control Microservice (`access-control-service`)** was implemented inside `apps/api/services/access-control/` on port `4003`. It provides enterprise RBAC, an authoritative catalogue of 68 granular permissions (expanded in Module 9), 6 seeded immutable system role templates, custom tenant roles, critical owner and privilege escalation safeguards, high-performance two-tier caching (Redis + Memory fallback), and dynamic authorization evaluation.
 > - **Module 5**: The **Customers Microservice (`customers-service`)** is implemented inside `apps/api/services/customers/` on port `4004`. It provides multi-tenant Customer Master Data Management (MDM), concurrency-safe auto-generated `CUS-XXXXXX` customer codes, contacts, multi-address registry, custom tags, credit terms configuration, duplicate detection, notes and activity timelines, idempotent bulk ingestion, and RabbitMQ outbox event publishing.
 > - **Module 6**: The **Products Microservice (`products-service`)** is implemented inside `apps/api/services/products/` on port `4005`. It provides multi-tenant Product & Service Catalogue Management with goods/services, concurrency-safe `PRD-XXXXXX` SKUs, nested categories & subcategories, 13 seeded system UOMs + custom UOMs, GST tax slabs + HSN/SAC codes, exact decimal selling price & optional cost with `products.cost.read` redaction, immutable price history & activity timelines, duplicate detection, idempotent `/bulk` ingestion, and CloudEvents outbox publishing.
 > - **Module 7**: The **Invoices Microservice (`invoice-service`)** is implemented inside `apps/api/services/invoices/` on port `4006`. It provides multi-tenant B2B GST invoicing, draft/issue/void/revision lifecycles, exact `BigInt` fixed-point arithmetic via `@vyapaar/shared`, concurrency-safe `INV-XXXXXX` sequential numbers assigned strictly upon issuance, immutable customer/product & CGST/SGST/IGST snapshots, printable PDF 1.4 rendering, idempotent settlement event synchronization, Gateway proxying (`/api/v1/invoices/*`), and React Invoices UI (`/invoices`).
-> - **Module 8 (Current)**: The **Payments Microservice (`payments-service`)** is implemented inside `apps/api/services/payments/` on port `4007`. It provides multi-tenant manual payment recording, concurrency-safe sequential `PAY-XXXXXX` references, exact BigInt decimal arithmetic via `@vyapaar/shared/money`, multi-invoice allocation and partial settlement, controlled allocation reversals, full payment reversals, balance-bounded refunds, transactional CloudEvents outbox publishing, event-driven Invoices balance synchronization, Gateway proxying (`/api/v1/payments/*`), and React Payments UI (`/payments`).
+> - **Module 8**: The **Payments Microservice (`payments-service`)** is implemented inside `apps/api/services/payments/` on port `4007`. It provides multi-tenant manual payment recording, concurrency-safe sequential `PAY-XXXXXX` references, exact BigInt decimal arithmetic via `@vyapaar/shared/money`, multi-invoice allocation and partial settlement, controlled allocation reversals, full payment reversals, balance-bounded refunds, transactional CloudEvents outbox publishing, event-driven Invoices balance synchronization, Gateway proxying (`/api/v1/payments/*`), and React Payments UI (`/payments`).
+> - **Module 9 (Current)**: The **Reconciliation Microservice (`reconciliation-service`)** is implemented inside `apps/api/services/reconciliation/` on port `4008`. It provides tenant bank account master configurations, statement ingestion (CSV parsing, column mapping, opening/closing balance verification), deterministic transaction fingerprint deduplication (`transaction_hash`), automated and manual payment matching with an explainable 5-tier rules hierarchy (Rules 1-5), reconciliation session lifecycle management with separation of duties, discrepancy exception registry with assignees and audit resolution, inbound payment reversal compensation consumer, Transactional CloudEvents Outbox, Gateway proxying (`/api/v1/reconciliation/*`), and React Reconciliation UI (`/reconciliation`).
 
 ---
 
@@ -108,22 +109,23 @@ The architecture decomposes enterprise capabilities into 23 specialized microser
 
 ---
 
-## 4. Current State: Module 8 Completion
+## 4. Current State: Module 9 Completion
 
 | Component | Status | Technology | Responsibility |
 | :--- | :--- | :--- | :--- |
 | **Monorepo** | Active | npm Workspaces | Project workspace isolation (`apps/*`, `packages/*`) |
-| **API Gateway** | Active | Express 4, Node.js 24 | Central entry point, Helmet, CORS, Rate limiting, Pino logging, Swagger UI, `/health`, `/ready`, 7 Service proxies |
+| **API Gateway** | Active | Express 4, Node.js 24 | Central entry point, Helmet, CORS, Rate limiting, Pino logging, Swagger UI, `/health`, `/ready`, 8 Service proxies |
 | **Auth Microservice** | Active | Express 4, Sequelize, Node 24 | Identity, registration, login, refresh rotation, reuse detection, session revocation, password reset |
 | **Organizations Microservice** | Active | Express 4, Sequelize, Node 24 | Multi-tenancy, memberships, owner invariant safeguards, invitations, settings, transactional outbox |
-| **Access Control Microservice** | Active | Express 4, Sequelize, Node 24 | Enterprise RBAC, 57 permissions, 6 system roles, custom tenant roles, two-tier caching, dynamic evaluation |
+| **Access Control Microservice** | Active | Express 4, Sequelize, Node 24 | Enterprise RBAC, 68 permissions, 6 system roles, custom tenant roles, two-tier caching, dynamic evaluation |
 | **Customers Microservice** | Active | Express 4, Sequelize, Node 24 | Customer MDM, sequential `CUS-XXXXXX` codes, contacts, multi-address, tags, credit limits, duplicate detection |
 | **Products Microservice** | Active | Express 4, Sequelize, Node 24 | Product & service catalogue, sequential `PRD-XXXXXX` SKUs, categories, UOMs, GST slabs, price history |
 | **Invoices Microservice** | Active | Express 4, Sequelize, Node 24 | B2B GST invoicing, sequential `INV-XXXXXX` issuance, tax snapshots, exact decimal math, PDF rendering |
 | **Payments Microservice** | Active | Express 4, Sequelize, Node 24 | Manual payments, sequential `PAY-XXXXXX` references, multi-invoice allocation, reversals, refunds, receipts |
-| **Web Frontend** | Active | React 18, Vite 6, Tailwind CSS | Modular UI shell with Auth, Org, Customers, Products, Invoices, and Payments Portals |
+| **Reconciliation Microservice** | Active | Express 4, Sequelize, Node 24 | Bank account config, CSV parsing & mapping, transaction deduplication, 5-rule matching engine, sessions, exceptions |
+| **Web Frontend** | Active | React 18, Vite 6, Tailwind CSS | Modular UI shell with Auth, Org, Customers, Products, Invoices, Payments, and Reconciliation Portals |
 | **Shared Library** | Active | `@vyapaar/shared` (ESM) | Standard AppErrors, structured logger, CloudEvents envelopes, Zod validation, Money fixed-point math |
 | **PostgreSQL** | Running | PostgreSQL 16/17 | Relational storage layer with health check (`127.0.0.1:5433` -> `5432`) |
 | **Redis** | Running | Redis 7 Alpine | In-memory cache & pub/sub with health check (`127.0.0.1:6379`) |
 | **RabbitMQ** | Running | RabbitMQ 3.13 Management | Event broker with health check (`127.0.0.1:5672`, UI `15672`) |
-| **Git Version Control**| Active | Git | Branches `main`, `develop`, `module-00` through `module-08-payments` |
+| **Git Version Control**| Active | Git | Branches `main`, `develop`, `module-00` through `module-09-reconciliation` |

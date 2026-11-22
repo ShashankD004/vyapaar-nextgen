@@ -105,7 +105,22 @@ AMQP Topic Routing Keys follow the versioned pattern:
 
 ---
 
-## 9. Contract Envelope Definition (TypeScript / JSDoc Reference)
+## 9. Reconciliation Microservice Event Matrix (Implemented in Module 9)
+
+| Event Type | Routing Key | Aggregate | Payload Highlights | Trigger Condition |
+| :--- | :--- | :--- | :--- | :--- |
+| `vyapaar.reconciliation.statement_uploaded` | `reconciliation.statement_uploaded.v1` | `bank_statement` | `id`, `organization_id`, `bank_account_id`, `file_name`, `total_rows` | Statement uploaded |
+| `vyapaar.reconciliation.statement_processed` | `reconciliation.statement_processed.v1` | `bank_statement` | `id`, `organization_id`, `bank_account_id`, `imported_rows`, `duplicate_rows`, `total_credit`, `total_debit` | Statement parsed and validated |
+| `vyapaar.reconciliation.match_confirmed` | `reconciliation.match_confirmed.v1` | `reconciliation_match` | `id`, `organization_id`, `bank_transaction_id`, `payment_id`, `matched_amount`, `currency`, `confidence_score`, `rule_applied` | Match confirmed manually or auto |
+| `vyapaar.reconciliation.match_reversed` | `reconciliation.match_reversed.v1` | `reconciliation_match` | `id`, `organization_id`, `bank_transaction_id`, `payment_id`, `reversal_reason` | Match reversed |
+| `vyapaar.reconciliation.exception_created` | `reconciliation.exception_created.v1` | `reconciliation_exception`| `id`, `organization_id`, `bank_transaction_id`, `exception_type`, `severity`, `discrepancy_amount` | Discrepancy exception logged |
+| `vyapaar.reconciliation.exception_resolved` | `reconciliation.exception_resolved.v1` | `reconciliation_exception`| `id`, `organization_id`, `resolution_notes`, `resolved_by` | Exception resolved |
+| `vyapaar.reconciliation.session_completed` | `reconciliation.session_completed.v1` | `reconciliation_session` | `id`, `organization_id`, `session_reference`, `matched_transactions`, `discrepancy_count` | Session marked completed |
+| `vyapaar.reconciliation.session_approved` | `reconciliation.session_approved.v1` | `reconciliation_session` | `id`, `organization_id`, `session_reference`, `approved_by` | Session formally approved |
+
+---
+
+## 10. Contract Envelope Definition (TypeScript / JSDoc Reference)
 
 ```typescript
 interface EventEnvelope<T = unknown> {

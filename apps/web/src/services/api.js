@@ -674,3 +674,199 @@ export async function fetchInvoicePaymentHistory(invoiceId, token, organizationI
   });
   return parseJsonOrThrow(res);
 }
+
+// ============================================================================
+// Reconciliation Service APIs (Module 9)
+// ============================================================================
+
+export async function fetchReconciliationStats(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/reports/summary`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchBankAccounts(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/reconciliation/bank-accounts${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function createBankAccount(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/bank-accounts`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateBankAccount(id, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/bank-accounts/${id}`, {
+    method: 'PUT',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateBankAccountStatus(id, status, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/bank-accounts/${id}/status`, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ status })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function inspectStatement(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/statements/inspect`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function uploadStatement(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/statements/upload`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchStatements(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/reconciliation/statements${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchStatementById(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/statements/${id}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchStatementTransactions(id, params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/reconciliation/statements/${id}/transactions${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchStatementImportSummary(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/statements/${id}/import-summary`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchMatchCandidates(transactionId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/matches/candidates/${transactionId}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createManualMatch(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/matches/manual`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function runAutoMatching(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/matches/auto`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function approveMatch(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/matches/${id}/approve`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function reverseMatch(id, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/matches/${id}/reverse`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchSessions(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/reconciliation/sessions${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function createSession(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/sessions`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function completeSession(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/sessions/${id}/complete`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function approveSession(id, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/sessions/${id}/approve`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchExceptions(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/reconciliation/exceptions${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function resolveException(id, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reconciliation/exceptions/${id}/resolve`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchUnmatchedTransactionsReport(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/reconciliation/reports/unmatched-transactions${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchDiscrepanciesReport(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/reconciliation/reports/discrepancies${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}

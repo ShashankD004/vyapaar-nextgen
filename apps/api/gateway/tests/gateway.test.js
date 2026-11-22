@@ -55,7 +55,7 @@ describe('API Gateway — Core Endpoints & Functionality', () => {
     assert.equal(res.body.version, 'v1');
     assert.equal(res.body.status, 'operational');
     assert.equal(res.body.documentation, '/api/v1/docs');
-    assert.equal(res.body.activeServicesCount, 7);
+    assert.equal(res.body.activeServicesCount, 8);
     const serviceNames = res.body.services.map((s) => s.name);
     assert.ok(serviceNames.includes('auth-service'));
     assert.ok(serviceNames.includes('organization-service'));
@@ -64,6 +64,7 @@ describe('API Gateway — Core Endpoints & Functionality', () => {
     assert.ok(serviceNames.includes('products-service'));
     assert.ok(serviceNames.includes('invoice-service'));
     assert.ok(serviceNames.includes('payment-service'));
+    assert.ok(serviceNames.includes('reconciliation-service'));
   });
 
   test('GET /api/v1/docs/openapi.json returns raw OpenAPI 3.0 specification', async () => {
