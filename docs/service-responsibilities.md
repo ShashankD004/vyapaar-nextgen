@@ -15,7 +15,8 @@ This document defines the exact boundary, ownership, key operations, and phase a
 | **Customers Service** | `apps/api/services/customers` | Module 5 | **Implemented** | Customer master records, auto customer codes, contacts, addresses, tags, credit policy, duplicate detection, notes, activity timeline |
 | **Products Service** | `apps/api/services/products` | Module 6 | **Implemented** | Product & service catalog, concurrency-safe `PRD-XXXXXX` SKUs, nested categories, UOMs, GST tax slabs, HSN/SAC codes, price history, activity timeline |
 | **Invoicing Service** | `apps/api/services/invoices` | Module 7 | **Implemented** | B2B GST invoice drafts, issuance, sequential `INV-XXXXXX` numbers, immutable customer/product & tax snapshots, voiding, revisions, PDF rendering |
-| **Web Frontend** | `apps/web` | Module 0–7 | **Implemented** | Single-page UI, layout shells, useAuthorization hook, Can component, Customers, Products & Invoices Portals |
+| **Payment Service** | `apps/api/services/payments` | Module 8 | **Implemented** | Manual payment recording across methods, sequential `PAY-XXXXXX` numbers, multi-invoice allocation, controlled reversals, bounded refunds, receipt generation |
+| **Web Frontend** | `apps/web` | Module 0–8 | **Implemented** | Single-page UI, layout shells, useAuthorization hook, Can component, Customers, Products, Invoices & Payments Portals |
 | **Shared Package** | `packages/shared` | Module 0 | **Implemented** | Standard errors, structured logger, CloudEvents envelopes, Zod primitives |
 | **Vendor Service** | `apps/api/services/vendor` | Future | Planned | Supplier records, procurement agreements, bank details, vendor ledger links |
 | **Inventory Service** | `apps/api/services/inventory` | Future | Planned | Multi-warehouse stock tracking, reservations, batch/serial tracking, transfers |
@@ -107,7 +108,7 @@ This document defines the exact boundary, ownership, key operations, and phase a
   - Export Zod validation primitives (UUID, Email, Phone, Indian GSTIN, Indian PAN, Pagination).
 - **Constraints**: Absolutely no domain database entities, ORM models, or business logic.
 
-### 2.6. Web Frontend (`apps/web`) &mdash; Implemented in Module 0 & Enhanced in Module 4
+### 2.6. Web Frontend (`apps/web`) &mdash; Implemented in Module 0 & Enhanced in Modules 1–8
 - **Boundary**: User interface client layer.
 - **Responsibilities**:
   - Modern React 18 single-page app bundled with Vite 6.
@@ -117,4 +118,22 @@ This document defines the exact boundary, ownership, key operations, and phase a
   - Client-side permission catalogue (`PERMISSIONS` constants).
   - Custom React hook `useAuthorization` for dynamic permission checking.
   - Declarative `<Can>` authorization guard component.
+  - Feature portals: Auth, Organizations, Access Control, Customers, Products, Invoices, and Payments.
 - **Constraints**: No direct database connections; all communication transits the API Gateway.
+
+### 2.7. Payments Microservice (`apps/api/services/payments`) &mdash; Implemented in Module 8
+- **Boundary**: Internal financial settlement and cash recovery microservice on port 4007.
+- **Responsibilities**:
+  - Manual payment recording across multiple payment methods (`bank_transfer`, `upi`, `cheque`, `cash`, `card`, `other`).
+  - Sequential, concurrency-safe `PAY-XXXXXX` references generated per organization.
+  - Strict idempotency protection via `Idempotency-Key` request header.
+  - Multi-invoice payment allocation with exact integer minor unit decimal arithmetic (`@vyapaar/shared/money`).
+  - Tracking of allocated, unallocated, refunded, and reversed amounts per payment.
+  - Controlled allocation reversals restoring payment unallocated balance and invoice balance due.
+  - Atomic full payment reversals marking payment reversed, reversing all active allocations, and restoring invoice balances.
+  - Controlled customer refunds strictly bounded by available unallocated payment balance.
+  - Structured printable/exportable payment receipts.
+  - Chronological append-only payment activity audit trail.
+  - Transactional Outbox pattern publishing CloudEvents v1.0 standard events to RabbitMQ topic exchange `vyapaar.events.topic`.
+  - Swagger UI documentation at `/api/v1/payments/docs`.
+- **Constraints**: Validates Auth Service JWTs via shared secret; verifies organization context via middleware; communicates with Customers Service (4004) and Invoices Service (4006) strictly via authenticated REST APIs or RabbitMQ domain events. Performs zero direct database access or foreign keys into upstream services. Never uses IEEE-754 floating-point arithmetic for financial amounts. Never deletes posted financial records.

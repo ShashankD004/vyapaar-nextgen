@@ -17,15 +17,20 @@ Vyapaar NextGEN follows an automated testing strategy based on the standard test
 
 ---
 
-## 2. Test Execution in Module 4
+## 2. Test Execution in Module 8
 
 ### 2.1. Monorepo Scripts
 - **Run all monorepo tests**: `npm run test` (executes across all workspaces).
+- **Run Payments Service tests**: `npm run test --workspace=@vyapaar/payments` (Vitest).
+- **Run Invoices Service tests**: `npm run test --workspace=@vyapaar/invoices` (Vitest).
+- **Run Products Service tests**: `npm run test --workspace=@vyapaar/products` (Vitest).
+- **Run Customers Service tests**: `npm run test --workspace=@vyapaar/customers` (Vitest).
 - **Run Access Control Service tests**: `npm run test --workspace=@vyapaar/access-control` (Vitest).
 - **Run Organizations Service tests**: `npm run test --workspace=@vyapaar/organizations` (Vitest).
 - **Run Auth Service tests**: `npm run test --workspace=@vyapaar/auth` (Vitest).
 - **Run Gateway tests**: `npm run test --workspace=@vyapaar/gateway` (`node --test`).
 - **Run Shared package tests**: `npm run test --workspace=@vyapaar/shared` (`node --test`).
+- **Run Web Frontend tests**: `npm run test --workspace=@vyapaar/web` (Vitest + RTL).
 - **Run static linting**: `npm run lint` (ESLint 9 verification across all workspaces).
 - **Run production build**: `npm run build` (Vite frontend build + Node syntax checks).
 
@@ -161,20 +166,28 @@ The Invoices Service backend suite features **9 automated tests** across `unit/`
 - **`integration/invoices-concurrency-events.test.js` (3 tests)**: Parallel issuance generating 6 unique gap-free sequential numbers, live upstream Customer/Product HTTP snapshot verification + immutability after upstream mutation, rejection of archived/cross-tenant customer or product & `503` upstream failure handling, idempotent `payment.allocated.v1` consumption, `/health`, and `/docs/openapi.json`.
 - **`apps/web/src/features/invoices/__tests__/invoices-ui.test.jsx` (3 tests)**: React Testing Library verification of invoice table rendering, overdue badge, loading/empty states, search/filters, draft line add/remove & error display, issue confirmation modal, preview modal, and `<Can>` permission gating.
 
+### 3.8. Payments Microservice & UI Tests (`apps/api/services/payments/tests/` & `apps/web`)
+The Payments Service backend suite features **19 automated tests** across `unit/`, `security/`, and `integration/`, plus **6 frontend React Testing Library tests**:
+- **`unit/payments-crud.test.js` (9 tests)**: Payment recording with auto `PAY-XXXXXX` references, multi-currency decimal precision (`INR`/`USD`/`JPY`/`KWD`), `unallocated_amount` initialization, immediate multi-invoice allocation, partial settlement, unallocated balance updates, controlled allocation reversals (restores balances, marks allocation `reversed`, emits event), controlled full payment reversals (atomically reverses active allocations, marks payment `reversed`), controlled refunds bounded strictly by available unallocated balance, receipt generation, and real dashboard statistics calculation.
+- **`security/payments-security.test.js` (6 tests)**: Deny unauthenticated access (`401`), deny missing organization context (`400`), deny-by-default RBAC without `payments.read` or `payments.record` (`403`), strict cross-tenant isolation (Tenant B cannot read, allocate, reverse, or refund Tenant A's payments &rarr; `404`), anti-spoofing header rejection, and suspended organization/member blocking.
+- **`integration/payments-concurrency-outbox.test.js` (4 tests)**: Parallel payment creation generating 5 strictly unique gap-free sequential numbers (`PAY-000001..000005`), CloudEvents v1.0 transactional outbox validation with standard envelope structure, end-to-end synchronization between Payments and Invoices services (emitted `payment.allocated.v1` and `payment.allocation_reversed.v1` updating Invoices paid amount, balance due, and status), `/health`, and `/docs/openapi.json`.
+- **`apps/web/src/features/payments/__tests__/payments-ui.test.jsx` (6 tests)**: React Testing Library verification of Payments table rendering, stats summary cards, empty states, search/filter controls, Record Payment modal validation & submission, Allocate Payment modal with open invoice selection, and View Receipt modal presentation.
+
 ---
 
 ## 4. Test Results Summary
 
 | Workspace | Test Suite File | Test Framework | Tests Passed | Tests Failed | Status |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| **`apps/api/services/payments`** | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **19** | 0 | **PASSED** |
 | **`apps/api/services/invoices`** | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **9** | 0 | **PASSED** |
-| **`apps/web`** | `src/features/invoices/__tests__/invoices-ui.test.jsx` | Vitest + RTL | **3** | 0 | **PASSED** |
+| **`apps/web`** | `src/features/**/__tests__/*.test.jsx` | Vitest + RTL | **9** | 0 | **PASSED** |
 | `apps/api/services/products` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **11** | 0 | **PASSED** |
 | `apps/api/services/customers` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **25** | 0 | **PASSED** |
 | `apps/api/services/access-control` | `tests/access-control.test.js` | Vitest 2.1 | **30** | 0 | **PASSED** |
 | `apps/api/services/organizations` | `tests/organizations.test.js` | Vitest 2.1 | **21** | 0 | **PASSED** |
 | `apps/api/services/auth` | `tests/auth.test.js` | Vitest 2.1 | **31** | 0 | **PASSED** |
-| `apps/api/gateway` | `tests/gateway.test.js` & `health.test.js` | Node test runner | **25** | 0 | **PASSED** |
+| `apps/api/gateway` | `tests/gateway.test.js` & `health.test.js` | Node test runner | **26** | 0 | **PASSED** |
 | `packages/shared` | `tests/shared.test.js` | Node test runner | **13** | 0 | **PASSED** |
 | `apps/web` | `vite build` | Vite 6 | **Pass** | 0 | **PASSED** |
-| **Total Monorepo** | **Full Verification** | - | **168** | **0** | **100% PASS** |
+| **Total Monorepo** | **Full Verification** | - | **194** | **0** | **100% PASS** |

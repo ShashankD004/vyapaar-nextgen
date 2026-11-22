@@ -93,7 +93,19 @@ AMQP Topic Routing Keys follow the versioned pattern:
 
 ---
 
-## 8. Contract Envelope Definition (TypeScript / JSDoc Reference)
+## 8. Payments Microservice Event Matrix (Implemented in Module 8)
+
+| Event Type | Routing Key | Aggregate | Payload Highlights | Trigger Condition |
+| :--- | :--- | :--- | :--- | :--- |
+| `vyapaar.payment.created` | `payment.created.v1` | `payment` | `id`, `organization_id`, `payment_reference`, `customer_id`, `amount`, `currency`, `payment_method`, `unallocated_amount` | Payment recorded |
+| `vyapaar.payment.allocated` | `payment.allocated.v1` | `payment_allocation` | `id`, `payment_id`, `invoice_id`, `organization_id`, `customer_id`, `allocated_amount`, `currency`, `payment_reference`, `invoice_number_snapshot` | Payment allocated to invoice |
+| `vyapaar.payment.allocation_reversed` | `payment.allocation_reversed.v1` | `payment_allocation` | `id`, `payment_id`, `invoice_id`, `organization_id`, `customer_id`, `reversed_amount`, `currency`, `reversal_reason` | Allocation reversed |
+| `vyapaar.payment.reversed` | `payment.reversed.v1` | `payment` | `id`, `organization_id`, `payment_reference`, `customer_id`, `reversed_amount`, `currency`, `reversal_reason`, `reversed_allocations` | Entire payment reversed |
+| `vyapaar.payment.refund_recorded` | `payment.refund_recorded.v1` | `payment_refund` | `id`, `payment_id`, `organization_id`, `customer_id`, `refund_amount`, `currency`, `refund_method`, `refund_reason` | Refund recorded from unallocated balance |
+
+---
+
+## 9. Contract Envelope Definition (TypeScript / JSDoc Reference)
 
 ```typescript
 interface EventEnvelope<T = unknown> {

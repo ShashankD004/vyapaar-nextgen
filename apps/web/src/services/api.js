@@ -572,3 +572,105 @@ export async function updateInvoiceNumberingConfig(data, token, organizationId) 
   });
   return parseJsonOrThrow(res);
 }
+
+// ==========================================
+// Payments API Endpoints (Module 8)
+// ==========================================
+
+export async function fetchPayments(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/payments${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchPaymentById(paymentId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/payments/${paymentId}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchPaymentSummary(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/payments/summary`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchUnallocatedPayments(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/payments/unallocated${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function recordPayment(data, idempotencyKey = null, token, organizationId) {
+  const headers = getHeaders(token, organizationId);
+  if (idempotencyKey) {
+    headers['Idempotency-Key'] = idempotencyKey;
+  }
+  const res = await fetch(`${API_BASE_URL}/api/v1/payments`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function allocatePayment(paymentId, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/payments/${paymentId}/allocations`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function reversePaymentAllocation(allocationId, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/payments/allocations/${allocationId}/reverse`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function reversePayment(paymentId, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/payments/${paymentId}/reverse`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function refundPayment(paymentId, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/payments/${paymentId}/refund`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchPaymentReceipt(paymentId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/payments/${paymentId}/receipt`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCustomerPaymentHistory(customerId, params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/payments/customers/${customerId}${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchInvoicePaymentHistory(invoiceId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/payments/invoices/${invoiceId}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}

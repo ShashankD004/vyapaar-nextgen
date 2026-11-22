@@ -59,7 +59,7 @@ export const SERVICE_REGISTRY = Object.freeze({
     timeoutMs: parseInt(process.env.PAYMENT_TIMEOUT_MS || '10000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/payments',
-    enabled: false
+    enabled: true
   },
   creditNotes: {
     name: 'credit-note-service',
