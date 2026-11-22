@@ -552,7 +552,25 @@ All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org
 
 ---
 
-## 9. Standard Error Envelope Format
+## 9. Payments Microservice Endpoints (`/api/v1/payments`)
+
+All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org_uuid>`, and deny-by-default `payments.*` RBAC permissions:
+- `GET /api/v1/payments/stats` & `GET /api/v1/payments/stats/dashboard` (`payments.read`) &mdash; Aggregated payment metrics: total collected, unallocated balance, reversed amount, refunded amount, and status counts.
+- `GET /api/v1/payments/unallocated` (`payments.read`) &mdash; Returns payments with positive unallocated balance (`unallocated_amount > 0` and status `recorded` or `partially_allocated`), with optional `customerId` filter.
+- `GET /api/v1/payments` (`payments.read`) &mdash; List payments with search, pagination (`page`, `limit`), sorting (`sortBy`, `sortOrder`), and filtering (`customerId`, `paymentMethod`, `status`, `dateFrom`, `dateTo`, `hasUnallocatedBalance`).
+- `POST /api/v1/payments` (`payments.record` or `payments.create`) &mdash; Record an external payment with idempotency protection (`Idempotency-Key` header). Auto-generates `PAY-XXXXXX` reference and allocates optionally against specified invoices atomically.
+- `GET /api/v1/payments/:id` (`payments.read`) &mdash; Fetch complete payment details, active allocations, reversals, refunds, customer snapshot, and activity audit timeline.
+- `POST /api/v1/payments/:id/allocate` (`payments.allocate`) &mdash; Allocate unallocated payment balance against one or more open/partially-paid issued invoices. Verifies customer boundary, locks records atomically, updates invoice balance due, and emits `payment.allocated.v1`.
+- `POST /api/v1/payments/:id/allocations/:allocationId/reverse` (`payments.reverse`) &mdash; Reverse a specific allocation. Restores unallocated payment balance, restores invoice balance due, marks allocation `reversed`, and emits `payment.allocation_reversed.v1`.
+- `POST /api/v1/payments/:id/reverse` (`payments.reverse`) &mdash; Atomically reverses all active allocations, marks the payment `reversed`, restores balances across all linked invoices, and emits `payment.reversed.v1`.
+- `POST /api/v1/payments/:id/refund` (`payments.refund`) &mdash; Issue a refund bounded strictly by current `unallocated_amount`. Updates payment status, records immutable refund record, and emits `payment.refund_recorded.v1`.
+- `GET /api/v1/payments/:id/receipt` (`payments.read` or `payments.export`) &mdash; Retrieve structured payment receipt with allocated invoices, customer metadata, and transaction proof.
+- `GET /api/v1/payments/:id/activity` (`payments.read`) &mdash; Chronological payment audit timeline.
+- `GET /api/v1/payments/customer/:customerId/history` (`payments.view_customer_history` or `payments.read`) &mdash; Complete payment and settlement history for a customer.
+
+---
+
+## 10. Standard Error Envelope Format
 
 All unhandled errors and operational client exceptions return a structured error response:
 

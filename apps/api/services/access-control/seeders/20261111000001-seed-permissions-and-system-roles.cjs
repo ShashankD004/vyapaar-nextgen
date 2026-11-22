@@ -22,9 +22,13 @@ const PERMISSIONS = [
 
   // Payments
   { key: 'payments.read', module: 'payments', action: 'read', desc: 'View incoming customer payment records, receipts, and allocations', resource: 'payment' },
+  { key: 'payments.create', module: 'payments', action: 'create', desc: 'Create and record new customer payment transactions', resource: 'payment' },
   { key: 'payments.record', module: 'payments', action: 'record', desc: 'Record received customer payments across supported channels', resource: 'payment' },
   { key: 'payments.allocate', module: 'payments', action: 'allocate', desc: 'Allocate recorded payments against outstanding invoices', resource: 'payment' },
   { key: 'payments.reverse', module: 'payments', action: 'reverse', desc: 'Reverse recorded payments or issued receipts (Sensitive financial action)', resource: 'payment' },
+  { key: 'payments.refund', module: 'payments', action: 'refund', desc: 'Process customer payment refunds (Sensitive financial action)', resource: 'payment' },
+  { key: 'payments.export', module: 'payments', action: 'export', desc: 'Export payment records, receipts, and allocation ledgers', resource: 'payment' },
+  { key: 'payments.view_customer_history', module: 'payments', action: 'view_customer_history', desc: 'View complete payment and reconciliation history for a customer', resource: 'payment' },
 
   // Reconciliation
   { key: 'reconciliation.read', module: 'reconciliation', action: 'read', desc: 'View bank statement matching records and ledger balances', resource: 'reconciliation' },

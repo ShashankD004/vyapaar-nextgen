@@ -4,10 +4,14 @@
 
 Vyapaar NextGEN follows the **Database-per-Service** architectural pattern to ensure loose coupling, independent scalability, and strict bounded context encapsulation across microservices.
 
-> **Current Implementation Status (Module 4):**
+> **Current Implementation Status (Module 8):**
 > - **Authentication Microservice (`auth-service`)**: PostgreSQL persistence implemented via Sequelize (`auth_users`, `auth_refresh_sessions`, `auth_password_reset_tokens`, `auth_email_verification_tokens`).
 > - **Organizations Microservice (`organizations-service`)**: PostgreSQL persistence implemented via Sequelize (`organizations`, `organization_members`, `organization_invitations`, `organization_settings`, `outbox_events`).
 > - **Access Control Microservice (`access-control-service`)**: PostgreSQL persistence implemented via Sequelize (`permissions`, `roles`, `role_permissions`, `user_role_assignments`, `outbox_events`).
+> - **Customers Microservice (`customers-service`)**: PostgreSQL persistence implemented via Sequelize (`customers`, `customer_contacts`, `customer_addresses`, `customer_tags`, `customer_tag_assignments`, `customer_notes`, `customer_activity`, `customer_code_sequences`, `outbox_events`).
+> - **Products Microservice (`products-service`)**: PostgreSQL persistence implemented via Sequelize (`products`, `product_categories`, `units_of_measurement`, `product_tax_categories`, `product_price_history`, `product_activity`, `product_sku_sequences`, `outbox_events`).
+> - **Invoices Microservice (`invoice-service`)**: PostgreSQL persistence implemented via Sequelize (`invoices`, `invoice_lines`, `invoice_number_sequences`, `invoice_status_history`, `invoice_tax_snapshots`, `invoice_activity`, `outbox_events`, `processed_events`).
+> - **Payments Microservice (`payments-service`)**: PostgreSQL persistence implemented via Sequelize (`payments`, `payment_allocations`, `payment_reversals`, `payment_refunds`, `payment_activity`, `payment_reference_sequences`, `outbox_events`, `processed_events`).
 > - Dual-dialect capability: PostgreSQL for production and dev; SQLite in-memory for zero-dependency test automation across all services.
 
 ---
@@ -329,7 +333,20 @@ Tenant member role bindings with active/revoked lifecycle.
 
 ---
 
-## 9. Planned Schemas for Subsequent Modules
+## 9. Implemented Database Schema: Payments Microservice (`apps/api/services/payments`)
+
+1. **`payments`**: Multi-tenant payment master record (`id`, `organization_id`, `payment_reference` e.g. `PAY-000001`, `customer_id`, `customer_snapshot` JSON, `payment_date`, `payment_method` `'bank_transfer' | 'upi' | 'cheque' | 'cash' | 'card' | 'other'`, `amount` `DECIMAL(18,2)`, `currency`, `allocated_amount` `DECIMAL(18,2)`, `unallocated_amount` `DECIMAL(18,2)`, `refunded_amount` `DECIMAL(18,2)`, `status` `'recorded' | 'partially_allocated' | 'fully_allocated' | 'reversed' | 'refunded'`, `reference_number`, `bank_reference`, `notes`, `receipt_url`, `idempotency_key`, `created_by`, `updated_by`). Unique composite index `(organization_id, payment_reference)`. All monetary values use exact integer minor unit arithmetic.
+2. **`payment_allocations`**: Immutable allocation records linking payments to issued invoices (`id`, `organization_id`, `payment_id`, `invoice_id`, `invoice_number_snapshot`, `allocated_amount` `DECIMAL(18,2)`, `currency`, `status` `'active' | 'reversed'`, `reversal_reason`, `reversed_at`, `reversed_by`, `allocated_by`).
+3. **`payment_reversals`**: Complete audit trail of full payment cancellations (`id`, `organization_id`, `payment_id`, `reversal_amount` `DECIMAL(18,2)`, `currency`, `reversal_reason`, `reversed_by`, `created_at`).
+4. **`payment_refunds`**: Audit trail of outbound refunds bounded strictly by available unallocated payment balance (`id`, `organization_id`, `payment_id`, `refund_reference`, `refund_amount` `DECIMAL(18,2)`, `currency`, `refund_method`, `refund_reason`, `reference_number`, `refunded_by`, `created_at`).
+5. **`payment_activity`**: Append-only chronological audit log of payment events (`id`, `organization_id`, `payment_id`, `activity_type`, `title`, `description`, `actor_id`, `metadata` JSON, `correlation_id`, `created_at`).
+6. **`payment_reference_sequences`**: Concurrency-safe per-organization sequential counter generating gap-free `PAY-000001` references (`id`, `organization_id`, `prefix`, `next_val`).
+7. **`outbox_events`**: Transactional outbox table storing CloudEvents v1.0 standard events prior to AMQP dispatch to `vyapaar.events.topic`.
+8. **`processed_events`**: Idempotent message deduplication table preventing duplicate processing of consumed domain events (`event_id`, `event_type`, `processed_at`).
+
+---
+
+## 10. Planned Schemas for Subsequent Modules
 
 | Schema Name | Target Service | Key Tables Planned |
 | :--- | :--- | :--- |

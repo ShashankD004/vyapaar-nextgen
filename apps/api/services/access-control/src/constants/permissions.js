@@ -108,6 +108,13 @@ export const PERMISSION_CATALOGUE = Object.freeze([
     resource_type: 'payment'
   },
   {
+    permission_key: 'payments.create',
+    module: 'payments',
+    action: 'create',
+    description: 'Create and record new customer payment transactions',
+    resource_type: 'payment'
+  },
+  {
     permission_key: 'payments.record',
     module: 'payments',
     action: 'record',
@@ -126,6 +133,27 @@ export const PERMISSION_CATALOGUE = Object.freeze([
     module: 'payments',
     action: 'reverse',
     description: 'Reverse recorded payments or issued receipts (Sensitive financial action)',
+    resource_type: 'payment'
+  },
+  {
+    permission_key: 'payments.refund',
+    module: 'payments',
+    action: 'refund',
+    description: 'Process customer payment refunds (Sensitive financial action)',
+    resource_type: 'payment'
+  },
+  {
+    permission_key: 'payments.export',
+    module: 'payments',
+    action: 'export',
+    description: 'Export payment records, receipts, and allocation ledgers',
+    resource_type: 'payment'
+  },
+  {
+    permission_key: 'payments.view_customer_history',
+    module: 'payments',
+    action: 'view_customer_history',
+    description: 'View complete payment and reconciliation history for a customer',
     resource_type: 'payment'
   },
 

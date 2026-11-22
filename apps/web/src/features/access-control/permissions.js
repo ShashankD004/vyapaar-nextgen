@@ -26,10 +26,15 @@ export const PERMISSIONS = Object.freeze({
 
   // Payments & Transactions
   PAYMENTS_CREATE: 'payments.create',
+  PAYMENTS_RECORD: 'payments.record',
+  PAYMENTS_ALLOCATE: 'payments.allocate',
   PAYMENTS_READ: 'payments.read',
   PAYMENTS_UPDATE: 'payments.update',
   PAYMENTS_DELETE: 'payments.delete',
+  PAYMENTS_REVERSE: 'payments.reverse',
   PAYMENTS_REFUND: 'payments.refund',
+  PAYMENTS_EXPORT: 'payments.export',
+  PAYMENTS_VIEW_CUSTOMER_HISTORY: 'payments.view_customer_history',
 
   // Reconciliation
   RECONCILIATION_EXECUTE: 'reconciliation.execute',

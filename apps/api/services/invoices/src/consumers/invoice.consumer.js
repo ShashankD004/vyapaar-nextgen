@@ -61,6 +61,8 @@ export async function handleInboundEvent(eventPayload) {
     type === 'payment.allocated.v1' ||
     type === 'vyapaar.payment.reversed' ||
     type === 'payment.reversed.v1' ||
+    type === 'vyapaar.payment.allocation_reversed' ||
+    type === 'payment.allocation_reversed.v1' ||
     type === 'vyapaar.credit_note.applied' ||
     type === 'credit_note.applied.v1'
   ) {
@@ -87,9 +89,9 @@ export async function handleInboundEvent(eventPayload) {
       let nextPaid = invoice.paid_amount;
       let nextCredited = invoice.credited_amount;
 
-      if (type.includes('payment.allocated')) {
+      if (type === 'vyapaar.payment.allocated' || type === 'payment.allocated.v1') {
         nextPaid = formatMoney(addDecimal(invoice.paid_amount, delta));
-      } else if (type.includes('payment.reversed')) {
+      } else if (type.includes('reversed')) {
         const subtracted = subDecimal(invoice.paid_amount, delta);
         nextPaid = compareDecimal(subtracted, '0') < 0 ? '0.00' : formatMoney(subtracted);
       } else if (type.includes('credit_note.applied')) {

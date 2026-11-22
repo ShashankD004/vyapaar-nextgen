@@ -5,6 +5,7 @@ import { WelcomeScreen } from '../components/WelcomeScreen.jsx';
 import { CustomersPage } from '../features/customers/index.js';
 import { ProductsPage } from '../features/products/index.js';
 import { InvoicesPage } from '../features/invoices/index.js';
+import { PaymentsPage } from '../features/payments/index.js';
 
 export const router = createBrowserRouter([
   {
@@ -38,6 +39,14 @@ export const router = createBrowserRouter([
       {
         path: 'invoices/:id',
         element: <InvoicesPage />
+      },
+      {
+        path: 'payments',
+        element: <PaymentsPage />
+      },
+      {
+        path: 'payments/:id',
+        element: <PaymentsPage />
       }
     ]
   }

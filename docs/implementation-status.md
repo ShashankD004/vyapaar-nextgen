@@ -12,11 +12,37 @@
 | **Module 5** | **Customers Microservice (Customer MDM)** | **COMPLETE** | Customers Microservice (`apps/api/services/customers`, Port 4004), PostgreSQL 9-table multi-tenant schema, Concurrency-safe `CUS-XXXXXX` codes, Contacts, Multi-Address Registry, Tags, Credit Terms Policy, Duplicate Detection, Notes & Activity Timeline, Bulk Idempotent Ingestion, Deny-by-Default RBAC & RabbitMQ Suspension Consumer, Gateway Proxying, React Customer Dashboard & 360 Detail Portal, Dockerfile, 25 Vitest Tests |
 | **Module 6** | **Products Microservice (Catalogue)** | **COMPLETE** | Products Microservice (`apps/api/services/products`, Port 4005), 8-table multi-tenant catalog schema (`products`, `product_categories`, `units_of_measurement`, `product_tax_categories`, `product_price_history`, `product_activity`, `product_sku_sequences`, `outbox_events`), 17 `products.*` RBAC permissions, concurrency-safe `PRD-XXXXXX` SKUs, nested categories & GST/HSN classification, immutable price history, cost redaction (`products.cost.read`), transactional CloudEvents outbox, Gateway `/api/v1/products` proxy (`activeServicesCount: 5`), React Catalogue UI (`/products`), Dockerfile, 11 Vitest Tests |
 | **Module 7** | **Invoices Microservice (B2B GST Invoicing)** | **COMPLETE** | Invoices Microservice (`apps/api/services/invoices`, Port 4006), 8-table schema (`invoices`, `invoice_lines`, `invoice_number_sequences`, `invoice_status_history`, `invoice_tax_snapshots`, `invoice_activity`, `outbox_events`, `processed_events`), exact BigInt fixed-point decimal engine (`@vyapaar/shared/money`) with ISO currency precision (`JPY`=0, `KWD`=3, `INR`=2), configurable concurrency-safe sequential numbering (`/numbering-config`), draft edit/preview/delete & immutable issuance snapshots, controlled void/revise & PDF 1.4 rendering, idempotent settlement consumer, Gateway `/api/v1/invoices` proxy (`activeServicesCount: 6`), React Invoices UI (`/invoices`) + React Testing Library tests, Dockerfile |
-| Module 8 | Payments Service | Up Next | Incoming payments, partial/multi-invoice allocations, reversals |
+| **Module 8** | **Payments Microservice (Payments & Settlement)** | **COMPLETE** | Payments Microservice (`apps/api/services/payments`, Port 4007), 8-table schema (`payments`, `payment_allocations`, `payment_reversals`, `payment_refunds`, `payment_activity`, `payment_reference_sequences`, `outbox_events`, `processed_events`), concurrency-safe `PAY-XXXXXX` references, multi-invoice allocations, partial settlement & unallocated tracking, controlled reversals & refunds, exact BigInt decimal math, Transactional Outbox CloudEvents v1.0, Gateway `/api/v1/payments` proxy (`activeServicesCount: 7`), React Payments UI (`/payments`), 19 backend Vitest tests + 6 frontend RTL tests, Dockerfile |
+| Module 9 | Credit Notes & Tax Engine | Up Next | Credit notes, debit notes, GSTR-1/GSTR-3B tax engine |
 
 ---
 
-## 2. Module 6 Completion Audit Checklist
+## 2. Module 8 Completion Audit Checklist
+
+### 2.1. Version Control & Git Strategy
+- [x] Dedicated branch `module-08-payments` branched cleanly from latest verified `develop`.
+- [x] Modules 0–7 verified and preserved without regression.
+- [x] Monorepo workspace configuration updated cleanly (`apps/api/services/payments`).
+
+### 2.2. Payments Microservice Architecture (`apps/api/services/payments`)
+- [x] Standalone Express microservice on port `4007` with ES modules, Zod validation, Pino logging, `/health`, `/ready`, and `/api/v1/payments/docs/openapi.json`.
+- [x] Sequelize persistence & migration (`migrations/20261112000004-create-payments-tables.cjs`) creating 8 tables (`payments`, `payment_allocations`, `payment_reversals`, `payment_refunds`, `payment_activity`, `payment_reference_sequences`, `outbox_events`, `processed_events`).
+- [x] Concurrency-safe atomic reference generator `PAY-XXXXXX` per organization tenant.
+- [x] Idempotency protection with `Idempotency-Key` headers.
+- [x] Multi-invoice allocations with partial settlement, unallocated balance tracking, and over-allocation guards.
+- [x] Controlled reversals for individual allocations and entire payments without erasing audit history.
+- [x] Controlled refunds bounded strictly by available unallocated funds.
+- [x] Exact integer BigInt decimal arithmetic via `@vyapaar/shared/money` with ISO-4217 minor currency precision.
+- [x] Transactional Outbox publishing CloudEvents v1.0 standard events to RabbitMQ topic exchange.
+- [x] Invoices Service synchronization: consumer idempotently syncs invoice `paid_amount`, `balance_due`, and status on `payment.allocated.v1` and `payment.allocation_reversed.v1`.
+- [x] API Gateway proxy active at `/api/v1/payments` (`activeServicesCount: 7`).
+- [x] Full React Payments UI (`apps/web/src/features/payments/`): Dashboard, List, Record Payment, Allocate, Detail with audit timeline, and Receipt modal.
+- [x] Containerized via `Dockerfile` and configured in `docker-compose.yml` under `services` profile.
+- [x] 19 backend Vitest tests (unit, security, concurrency, outbox) + 6 frontend React Testing Library tests passing.
+
+---
+
+## 3. Module 6 Completion Audit Checklist
 
 ### 2.1. Version Control & Git Strategy
 - [x] Dedicated branch `module-06-products` branched cleanly from latest verified `develop`.
