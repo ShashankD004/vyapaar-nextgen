@@ -120,7 +120,23 @@ AMQP Topic Routing Keys follow the versioned pattern:
 
 ---
 
-## 10. Contract Envelope Definition (TypeScript / JSDoc Reference)
+## 10. Collections Microservice Event Matrix (Implemented in Module 10)
+
+| Event Type | Routing Key | Aggregate | Payload Highlights | Trigger Condition |
+| :--- | :--- | :--- | :--- | :--- |
+| `vyapaar.collection_case.created` | `collection_case.created.v1` | `collection_case` | `id`, `organization_id`, `case_reference`, `customer_id`, `total_outstanding`, `currency`, `priority_band` | New collection case opened |
+| `vyapaar.collection_case.status_changed` | `collection_case.status_changed.v1` | `collection_case` | `id`, `organization_id`, `case_reference`, `previous_status`, `new_status`, `reason`, `updated_by` | Case status transitioned |
+| `vyapaar.collection_case.priority_updated` | `collection_case.priority_updated.v1` | `collection_case` | `id`, `organization_id`, `case_reference`, `priority_score`, `priority_band`, `scoring_breakdown` | Case priority recalculated |
+| `vyapaar.collection_promise.created` | `collection_promise.created.v1` | `collection_promise` | `id`, `organization_id`, `case_id`, `promised_amount`, `currency`, `promised_payment_date` | Promise to pay recorded |
+| `vyapaar.collection_promise.status_changed` | `collection_promise.status_changed.v1` | `collection_promise` | `id`, `organization_id`, `case_id`, `previous_status`, `new_status`, `fulfilled_amount` | Promise evaluated or status updated |
+| `vyapaar.collection_dispute.created` | `collection_dispute.created.v1` | `collection_dispute` | `id`, `organization_id`, `case_id`, `invoice_id`, `dispute_reason`, `disputed_amount`, `currency` | Billing dispute raised |
+| `vyapaar.collection_dispute.resolved` | `collection_dispute.resolved.v1` | `collection_dispute` | `id`, `organization_id`, `case_id`, `resolution_outcome`, `resolution_notes`, `resolved_by` | Dispute resolved |
+| `vyapaar.collection_task.created` | `collection_task.created.v1` | `collection_task` | `id`, `organization_id`, `case_id`, `task_type`, `due_date`, `assigned_to` | Task scheduled manually or via rules |
+| `vyapaar.collection_task.completed` | `collection_task.completed.v1` | `collection_task` | `id`, `organization_id`, `case_id`, `task_type`, `completed_at`, `completed_by` | Task completed |
+
+---
+
+## 11. Contract Envelope Definition (TypeScript / JSDoc Reference)
 
 ```typescript
 interface EventEnvelope<T = unknown> {

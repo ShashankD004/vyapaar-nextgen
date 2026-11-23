@@ -79,11 +79,11 @@ export const SERVICE_REGISTRY = Object.freeze({
   },
   collections: {
     name: 'collections-service',
-    url: process.env.COLLECTIONS_SERVICE_URL || 'http://localhost:4010',
-    timeoutMs: parseInt(process.env.COLLECTIONS_TIMEOUT_MS || '5000', 10),
+    url: process.env.COLLECTIONS_SERVICE_URL || 'http://localhost:4009',
+    timeoutMs: parseInt(process.env.COLLECTIONS_TIMEOUT_MS || '10000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/collections',
-    enabled: false
+    enabled: true
   },
   communications: {
     name: 'communications-service',

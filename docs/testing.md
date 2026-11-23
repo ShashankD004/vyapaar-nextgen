@@ -17,10 +17,11 @@ Vyapaar NextGEN follows an automated testing strategy based on the standard test
 
 ---
 
-## 2. Test Execution in Module 9
+## 2. Test Execution in Module 10
 
 ### 2.1. Monorepo Scripts
 - **Run all monorepo tests**: `npm run test` (executes across all workspaces).
+- **Run Collections Service tests**: `npm run test --workspace=@vyapaar/collections` (Vitest).
 - **Run Reconciliation Service tests**: `npm run test --workspace=@vyapaar/reconciliation` (Vitest).
 - **Run Payments Service tests**: `npm run test --workspace=@vyapaar/payments` (Vitest).
 - **Run Invoices Service tests**: `npm run test --workspace=@vyapaar/invoices` (Vitest).
@@ -181,22 +182,30 @@ The Reconciliation Service backend suite features **25 automated tests** across 
 - **`integration/reconciliation-concurrency-outbox.test.js` (5 tests)**: SHA-256 duplicate statement file rejection (`409 Conflict`), parallel session creation generating 5 strictly unique gap-free sequential numbers (`REC-YYYYMM-XXXXX`), CloudEvents v1.0 transactional outbox validation, inbound AMQP consumer compensation (reversing linked matches and logging discrepancy exceptions on `payment.reversed.v1`), `/health`, and `/docs/openapi.json`.
 - **`apps/web/src/features/reconciliation/__tests__/reconciliation-ui.test.jsx` (5 tests)**: React Testing Library verification of Reconciliation dashboard rendering with KPI statistics and progress metrics, Bank Account modal validation & creation, Statement Upload 3-step import wizard navigation and column mapping inspection, Matching Workspace split-view rendering with candidate scoring and match confirmation, and Exception modal resolution notes submission.
 
+### 3.10. Collections Microservice & UI Tests (`apps/api/services/collections/tests/` & `apps/web`)
+The Collections Service backend suite features **23 automated tests** across `unit/`, `security/`, and `integration/`, plus **5 frontend React Testing Library tests**:
+- **`unit/collections-crud.test.js` (15 tests)**: 6-factor explainable prioritization scoring engine calculation, deterministic priority band assignment (`critical`, `high`, `medium`, `low`), 6-bucket receivables aging analysis (`not_yet_due`, `1_30`, `31_60`, `61_90`, `91_120`, `over_120`) with strict currency isolation, promise-to-pay recording without invoice modification, promise status lifecycle, authoritative evaluation against payment allocations, billing dispute creation across 8 reasons, dispute resolution outcomes (`upheld`, `denied`, `partially_upheld`, `withdrawn`), follow-up task creation and completion, automated rules creation, evaluation, and execution tracking with idempotency keys, append-only debtor activity timeline, and portfolio dashboard KPI statistics calculation.
+- **`security/collections-security.test.js` (5 tests)**: Deny unauthenticated access (`401`), deny missing organization context (`400`), deny-by-default RBAC without required permissions (`403`), strict cross-tenant isolation (Tenant B cannot view, modify, or evaluate Tenant A's collection cases, promises, or disputes &rarr; `404`), and anti-spoofing header rejection.
+- **`integration/collections-concurrency-outbox.test.js` (3 tests)**: Parallel collection case creation generating strictly unique gap-free sequential numbers (`CAS-YYYYMM-XXXXX`), CloudEvents v1.0 transactional outbox validation with standard envelope structure, inbound AMQP event consumer handling `payment.allocated.v1` to automatically auto-resolve settled collection cases, `/health`, and `/docs/openapi.json`.
+- **`apps/web/src/features/collections/__tests__/collections-ui.test.jsx` (5 tests)**: React Testing Library verification of Collections dashboard rendering with KPI statistics and aging breakdown, New Case modal validation & creation, Case 360 detail modal rendering with tabs for overview, tasks, promises, disputes, and history, Promise-to-Pay modal validation, and Dispute modal submission.
+
 ---
 
 ## 4. Test Results Summary
 
 | Workspace | Test Suite File | Test Framework | Tests Passed | Tests Failed | Status |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| **`apps/api/services/reconciliation`** | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **25** | 0 | **PASSED** |
+| **`apps/api/services/collections`** | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **23** | 0 | **PASSED** |
+| `apps/api/services/reconciliation` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **25** | 0 | **PASSED** |
 | `apps/api/services/payments` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **19** | 0 | **PASSED** |
 | `apps/api/services/invoices` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **9** | 0 | **PASSED** |
-| **`apps/web`** | `src/features/**/__tests__/*.test.jsx` | Vitest + RTL | **14** | 0 | **PASSED** |
+| **`apps/web`** | `src/features/**/__tests__/*.test.jsx` | Vitest + RTL | **19** | 0 | **PASSED** |
 | `apps/api/services/products` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **11** | 0 | **PASSED** |
 | `apps/api/services/customers` | `tests/{unit,security,integration}/*.test.js` | Vitest 2.1 | **25** | 0 | **PASSED** |
 | `apps/api/services/access-control` | `tests/access-control.test.js` | Vitest 2.1 | **30** | 0 | **PASSED** |
 | `apps/api/services/organizations` | `tests/organizations.test.js` | Vitest 2.1 | **21** | 0 | **PASSED** |
 | `apps/api/services/auth` | `tests/auth.test.js` | Vitest 2.1 | **31** | 0 | **PASSED** |
-| `apps/api/gateway` | `tests/gateway.test.js` & `health.test.js` | Node test runner | **26** | 0 | **PASSED** |
+| `apps/api/gateway` | `tests/gateway.test.js` & `health.test.js` | Node test runner | **27** | 0 | **PASSED** |
 | `packages/shared` | `tests/shared.test.js` | Node test runner | **13** | 0 | **PASSED** |
 | `apps/web` | `vite build` | Vite 6 | **Pass** | 0 | **PASSED** |
-| **Total Monorepo** | **Full Verification** | - | **224** | **0** | **100% PASS** |
+| **Total Monorepo** | **Full Verification** | - | **253** | **0** | **100% PASS** |

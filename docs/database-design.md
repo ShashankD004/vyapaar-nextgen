@@ -4,7 +4,7 @@
 
 Vyapaar NextGEN follows the **Database-per-Service** architectural pattern to ensure loose coupling, independent scalability, and strict bounded context encapsulation across microservices.
 
-> **Current Implementation Status (Module 9):**
+> **Current Implementation Status (Module 10):**
 > - **Authentication Microservice (`auth-service`)**: PostgreSQL persistence implemented via Sequelize (`auth_users`, `auth_refresh_sessions`, `auth_password_reset_tokens`, `auth_email_verification_tokens`).
 > - **Organizations Microservice (`organizations-service`)**: PostgreSQL persistence implemented via Sequelize (`organizations`, `organization_members`, `organization_invitations`, `organization_settings`, `outbox_events`).
 > - **Access Control Microservice (`access-control-service`)**: PostgreSQL persistence implemented via Sequelize (`permissions`, `roles`, `role_permissions`, `user_role_assignments`, `outbox_events`).
@@ -13,6 +13,7 @@ Vyapaar NextGEN follows the **Database-per-Service** architectural pattern to en
 > - **Invoices Microservice (`invoice-service`)**: PostgreSQL persistence implemented via Sequelize (`invoices`, `invoice_lines`, `invoice_number_sequences`, `invoice_status_history`, `invoice_tax_snapshots`, `invoice_activity`, `outbox_events`, `processed_events`).
 > - **Payments Microservice (`payments-service`)**: PostgreSQL persistence implemented via Sequelize (`payments`, `payment_allocations`, `payment_reversals`, `payment_refunds`, `payment_activity`, `payment_reference_sequences`, `outbox_events`, `processed_events`).
 > - **Reconciliation Microservice (`reconciliation-service`)**: PostgreSQL persistence implemented via Sequelize (`bank_accounts`, `bank_statements`, `bank_transactions`, `reconciliation_sessions`, `reconciliation_matches`, `reconciliation_exceptions`, `reconciliation_activity`, `reconciliation_sequences`, `outbox_events`, `processed_events`).
+> - **Collections Microservice (`collections-service`)**: PostgreSQL persistence implemented via Sequelize (`collection_cases`, `collection_tasks`, `collection_activities`, `collection_promises`, `collection_disputes`, `collection_rules`, `collection_rule_executions`, `collection_case_history`, `collection_sequences`, `outbox_events`, `processed_events`).
 > - Dual-dialect capability: PostgreSQL for production and dev; SQLite in-memory for zero-dependency test automation across all services.
 
 ---
@@ -362,7 +363,22 @@ Tenant member role bindings with active/revoked lifecycle.
 
 ---
 
-## 11. Planned Schemas for Subsequent Modules
+## 11. Implemented Database Schema: Collections Microservice (`apps/api/services/collections`)
+
+1. **`collection_cases`**: Debtor collection case master record (`id`, `organization_id`, `case_reference` e.g. `CAS-YYYYMM-XXXXX`, `customer_id`, `customer_snapshot` JSON, `case_status` `'open' | 'in_progress' | 'escalated' | 'promise_pending' | 'disputed' | 'resolved' | 'closed'`, `priority_band` `'low' | 'medium' | 'high' | 'critical'`, `priority_score` `INTEGER (0-100)`, `scoring_breakdown` JSON, `total_outstanding` `DECIMAL(18,2)`, `currency`, `oldest_overdue_days` `INTEGER`, `assigned_to`, `assigned_at`, `notes`, `created_by`, `updated_by`). Unique composite index `(organization_id, case_reference)`.
+2. **`collection_tasks`**: Follow-up tasks for case officers (`id`, `organization_id`, `case_id`, `task_type` `'phone_call' | 'email_reminder' | 'dunning_letter' | 'settlement_negotiation' | 'legal_notice' | 'visit' | 'promise_check'`, `title`, `description`, `due_date`, `priority` `'low' | 'medium' | 'high' | 'urgent'`, `task_status` `'pending' | 'in_progress' | 'completed' | 'cancelled' | 'overdue'`, `assigned_to`, `completed_at`, `completed_by`, `completion_notes`, `metadata` JSON, `idempotency_key`).
+3. **`collection_activities`**: Chronological append-only debtor communication timeline (`id`, `organization_id`, `case_id`, `activity_type` `'call_logged' | 'email_sent' | 'note_added' | 'promise_created' | 'promise_evaluated' | 'dispute_raised' | 'dispute_resolved' | 'status_changed' | 'payment_received'`, `title`, `description`, `actor_id`, `metadata` JSON, `correlation_id`, `created_at`).
+4. **`collection_promises`**: Promise-to-pay commitments (`id`, `organization_id`, `case_id`, `invoice_id`, `promised_amount` `DECIMAL(18,2)`, `currency`, `promised_payment_date`, `payment_method`, `promise_status` `'pending' | 'fulfilled' | 'partially_fulfilled' | 'broken' | 'cancelled'`, `fulfilled_amount` `DECIMAL(18,2)`, `fulfilled_at`, `evaluation_notes`, `recorded_by`). Invariant: Never treated as received cash or balance reduction upon creation.
+5. **`collection_disputes`**: Formal billing disputes raised by debtor (`id`, `organization_id`, `case_id`, `invoice_id`, `dispute_reason` `'incorrect_amount' | 'incorrect_tax' | 'duplicate_invoice' | 'goods_not_received' | 'damaged_goods' | 'pricing_discrepancy' | 'terms_dispute' | 'other'`, `disputed_amount` `DECIMAL(18,2)`, `currency`, `dispute_status` `'open' | 'investigating' | 'resolved' | 'withdrawn'`, `resolution_outcome` `'upheld' | 'denied' | 'partially_upheld' | 'withdrawn'`, `resolution_notes`, `supporting_documents` JSON, `raised_by`, `resolved_by`, `resolved_at`).
+6. **`collection_rules`**: Automated dunning and escalation trigger definitions (`id`, `organization_id`, `rule_code`, `rule_name`, `rule_type` `'overdue_reminder' | 'broken_promise_escalation' | 'dispute_followup' | 'auto_case_creation' | 'task_generation'`, `trigger_condition` JSON, `action_payload` JSON, `is_active`, `created_by`).
+7. **`collection_rule_executions`**: Execution audit log tracking automated rule triggers (`id`, `organization_id`, `rule_id`, `case_id`, `execution_status` `'success' | 'failed' | 'skipped'`, `result_summary` JSON, `idempotency_key`, `executed_at`).
+8. **`collection_case_history`**: Audit log of case status and priority band transitions (`id`, `organization_id`, `case_id`, `from_status`, `to_status`, `from_priority`, `to_priority`, `reason`, `changed_by`, `created_at`).
+9. **`collection_sequences`**: Concurrency-safe per-organization sequential counter generating gap-free `CAS-YYYYMM-XXXXX` references (`id`, `organization_id`, `prefix`, `period`, `next_val`).
+10. **`outbox_events`** & **`processed_events`**: Transactional outbox pattern store and inbound idempotent event deduplication log.
+
+---
+
+## 12. Planned Schemas for Subsequent Modules
 
 | Schema Name | Target Service | Key Tables Planned |
 | :--- | :--- | :--- |

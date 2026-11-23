@@ -1,6 +1,6 @@
 # Vyapaar NextGEN &mdash; Enterprise Microservices Platform
 
-[![Module 7](https://img.shields.io/badge/Module%207-Invoices%20Active-emerald.svg)](#)
+[![Module 10](https://img.shields.io/badge/Module%2010-Collections%20Active-emerald.svg)](#)
 [![Node.js](https://img.shields.io/badge/Node.js-v24.20.0-green.svg)](https://nodejs.org)
 [![Docker](https://img.shields.io/badge/Docker-v29.7.2-blue.svg)](https://www.docker.com)
 [![License](https://img.shields.io/badge/License-Proprietary-slate.svg)](#)
@@ -22,8 +22,11 @@ Vyapaar NextGEN/
 │       │   ├── organizations/   # Organizations Microservice (Port 4002: Multi-Tenancy, RBAC, Invites)
 │       │   ├── access-control/  # Access Control Microservice (Port 4003: RBAC, 49 Permissions, Cache)
 │       │   ├── customers/       # Customers Microservice (Port 4004: Customer MDM, Contacts, Credit Policy)
-│   │       │   └── products/        # Products Microservice (Port 4005: Catalog, SKUs, Categories, Units, Tax, Price History)
-│   │       │   └── invoices/        # Invoices Microservice (Port 4006: B2B GST Invoices, Snapshots, Sequential INV-#, PDF)
+│       │   ├── products/        # Products Microservice (Port 4005: Catalog, SKUs, Categories, Units, Tax, Price History)
+│       │   ├── invoices/        # Invoices Microservice (Port 4006: B2B GST Invoices, Snapshots, Sequential INV-#, PDF)
+│       │   ├── payments/        # Payments Microservice (Port 4007: Settlement, Allocations, Reversals, Refunds)
+│       │   ├── reconciliation/  # Reconciliation Microservice (Port 4008: Statements, 5-Tier Matching, Exceptions)
+│       │   └── collections/     # Collections Microservice (Port 4009: 6-Bucket Aging, Prioritization, Dunning Rules)
 │       └── infrastructure/      # Shared backend infrastructure
 ├── packages/
 │   └── shared/                  # Standard errors, logger, CloudEvents, validation
@@ -81,9 +84,17 @@ npm run seed:access-control
 # Migrate Customers Service
 npm run migrate:customers
 
-# Migrate & Seed Products Service
-npm run migrate:products
-npm run seed:products
+# Migrate Invoices Service
+npm run migrate:invoices
+
+# Migrate Payments Service
+npm run migrate:payments
+
+# Migrate Reconciliation Service
+npm run migrate:reconciliation
+
+# Migrate Collections Service
+npm run migrate:collections
 ```
 
 ### 3.4. Run Development Services
@@ -138,10 +149,34 @@ npm run dev:invoices
 *Health endpoint: http://localhost:4006/health*
 *OpenAPI spec: http://localhost:4006/docs/openapi.json*
 
+**Payments Microservice (Port 4007):**
+```powershell
+npm run dev:payments
+```
+*Health endpoint: http://localhost:4007/health*
+*OpenAPI spec: http://localhost:4007/api/v1/payments/docs/openapi.json*
+
+**Reconciliation Microservice (Port 4008):**
+```powershell
+npm run dev:reconciliation
+```
+*Health endpoint: http://localhost:4008/health*
+*OpenAPI spec: http://localhost:4008/api/v1/reconciliation/docs/openapi.json*
+
+**Collections Microservice (Port 4009):**
+```powershell
+npm run dev:collections
+```
+*Health endpoint: http://localhost:4009/health*
+*OpenAPI spec: http://localhost:4009/api/v1/collections/docs/openapi.json*
+
 **Web Frontend (Port 5173):**
 ```powershell
 npm run dev:web
 ```
+*Collections Recovery Portal: http://localhost:5173/collections*
+*Reconciliation Portal: http://localhost:5173/reconciliation*
+*Payments Settlement Portal: http://localhost:5173/payments*
 *Customer Management Portal: http://localhost:5173/customers*
 *Product & Service Catalogue: http://localhost:5173/products*
 
@@ -158,7 +193,7 @@ npm run infra:down
 # Run static code analysis (ESLint)
 npm run lint
 
-# Run all automated test suites across all workspaces (154 tests)
+# Run all automated test suites across all workspaces (253 tests)
 npm run test
 
 # Run production build across all workspaces

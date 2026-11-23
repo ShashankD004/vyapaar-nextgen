@@ -870,3 +870,202 @@ export async function fetchDiscrepanciesReport(params = {}, token, organizationI
   const res = await fetch(url, { headers: getHeaders(token, organizationId) });
   return parseJsonOrThrow(res);
 }
+
+// ==========================================
+// Collections Microservice API Endpoints
+// ==========================================
+
+export async function fetchCollectionsDashboard(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/dashboard`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchReceivablesAging(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/collections/aging${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCollectionCases(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/collections/cases${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCollectionCase(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/cases/${id}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createCollectionCase(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/cases`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function assignCollectorToCase(id, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/cases/${id}/assign`, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateCaseStatus(id, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/cases/${id}/status`, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateCasePriority(id, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/cases/${id}/priority`, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function closeCollectionCase(id, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/cases/${id}/close`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCaseActivities(caseId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/cases/${caseId}/activities`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function logCaseActivity(caseId, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/cases/${caseId}/activities`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCollectionTasks(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/collections/tasks${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function createCollectionTask(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/tasks`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function completeCollectionTask(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/tasks/${id}/complete`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function cancelCollectionTask(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/tasks/${id}/cancel`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchPaymentPromises(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/collections/promises${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function createPaymentPromise(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/promises`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function cancelPaymentPromise(id, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/promises/${id}/cancel`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCollectionDisputes(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/collections/disputes${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function createCollectionDispute(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/disputes`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function resolveCollectionDispute(id, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/disputes/${id}/resolve`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCollectionRules(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/collections/rules${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function createCollectionRule(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/rules`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function executeCollectionRule(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/collections/rules/${id}/execute`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
