@@ -55,7 +55,7 @@ describe('API Gateway — Core Endpoints & Functionality', () => {
     assert.equal(res.body.version, 'v1');
     assert.equal(res.body.status, 'operational');
     assert.equal(res.body.documentation, '/api/v1/docs');
-    assert.equal(res.body.activeServicesCount, 9);
+    assert.equal(res.body.activeServicesCount, 10);
     const serviceNames = res.body.services.map((s) => s.name);
     assert.ok(serviceNames.includes('auth-service'));
     assert.ok(serviceNames.includes('organization-service'));
@@ -66,6 +66,7 @@ describe('API Gateway — Core Endpoints & Functionality', () => {
     assert.ok(serviceNames.includes('payment-service'));
     assert.ok(serviceNames.includes('reconciliation-service'));
     assert.ok(serviceNames.includes('collections-service'));
+    assert.ok(serviceNames.includes('communications-service'));
   });
 
   test('GET /api/v1/docs/openapi.json returns raw OpenAPI 3.0 specification', async () => {
@@ -493,6 +494,30 @@ describe('API Gateway — Service Proxy Integration (Auth Service Routing)', () 
     assert.equal(res.body.success, true);
     assert.equal(res.body.path, '/api/v1/collections');
     assert.equal(receivedHeaders['x-correlation-id'], 'trace-gw-collections-test');
+    assert.equal(receivedHeaders['authorization'], 'Bearer dummy-token');
+  });
+
+  test('successfully proxies GET request to upstream communications service', async () => {
+    const proxyApp = express();
+    proxyApp.use(express.json());
+    proxyApp.use((req, res, next) => {
+      req.correlationId = 'trace-gw-communications-test';
+      next();
+    });
+    proxyApp.use('/api/v1/communications', createServiceProxy({
+      name: 'communications-service',
+      url: `http://127.0.0.1:${mockPort}`,
+      timeoutMs: 3000
+    }));
+
+    const res = await request(proxyApp)
+      .get('/api/v1/communications')
+      .set('Authorization', 'Bearer dummy-token');
+
+    assert.equal(res.status, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.path, '/api/v1/communications');
+    assert.equal(receivedHeaders['x-correlation-id'], 'trace-gw-communications-test');
     assert.equal(receivedHeaders['authorization'], 'Bearer dummy-token');
   });
 });

@@ -487,7 +487,22 @@ export const PERMISSION_CATALOGUE = Object.freeze([
   { permission_key: 'products.tax.read', module: 'products', action: 'tax.read', description: 'View tax classifications and rates', resource_type: 'tax_category' },
   { permission_key: 'products.tax.manage', module: 'products', action: 'tax.manage', description: 'Create, update, and manage tax classifications', resource_type: 'tax_category' },
   { permission_key: 'products.duplicates.check', module: 'products', action: 'duplicates.check', description: 'Check for potential duplicate catalogue entries', resource_type: 'product' },
-  { permission_key: 'products.activity.read', module: 'products', action: 'activity.read', description: 'View product catalogue activity and audit history', resource_type: 'product' }
+  { permission_key: 'products.activity.read', module: 'products', action: 'activity.read', description: 'View product catalogue activity and audit history', resource_type: 'product' },
+
+  // --- Communications Domain (Module 11) ---
+  { permission_key: 'communications.read', module: 'communications', action: 'read', description: 'View communications, delivery status, and message history', resource_type: 'communication' },
+  { permission_key: 'communications.send', module: 'communications', action: 'send', description: 'Request, schedule, and send customer and internal communications', resource_type: 'communication' },
+  { permission_key: 'communications.manage', module: 'communications', action: 'manage', description: 'Cancel, retry, and administer queued communications', resource_type: 'communication' },
+  { permission_key: 'communications.templates.read', module: 'communications', action: 'templates.read', description: 'View message templates across channels and languages', resource_type: 'template' },
+  { permission_key: 'communications.templates.manage', module: 'communications', action: 'templates.manage', description: 'Create, update, activate, and archive message templates', resource_type: 'template' },
+  { permission_key: 'communications.preferences.read', module: 'communications', action: 'preferences.read', description: 'View customer communication preferences and consent status', resource_type: 'preference' },
+  { permission_key: 'communications.preferences.manage', module: 'communications', action: 'preferences.manage', description: 'Record consent, update preferences, and process opt-outs', resource_type: 'preference' },
+
+  // --- Intelligence & Copilot Domain (Module 12) ---
+  { permission_key: 'intelligence.read', module: 'intelligence', action: 'read', description: 'View intelligence dashboard, risk scores, forecasts, and analytics', resource_type: 'intelligence' },
+  { permission_key: 'intelligence.copilot', module: 'intelligence', action: 'copilot', description: 'Interact with the Cash Recovery Copilot conversational agent', resource_type: 'intelligence' },
+  { permission_key: 'intelligence.recommendations.manage', module: 'intelligence', action: 'recommendations.manage', description: 'Accept, dismiss, defer, and manage intelligence recommendations', resource_type: 'recommendation' },
+  { permission_key: 'intelligence.forecasts.manage', module: 'intelligence', action: 'forecasts.manage', description: 'Generate cash recovery forecasts and run what-if simulations', resource_type: 'forecast' }
 ]);
 
 export const VALID_PERMISSION_KEYS = new Set(

@@ -87,15 +87,15 @@ export const SERVICE_REGISTRY = Object.freeze({
   },
   communications: {
     name: 'communications-service',
-    url: process.env.COMMUNICATIONS_SERVICE_URL || 'http://localhost:4011',
+    url: process.env.COMMUNICATIONS_SERVICE_URL || 'http://localhost:4010',
     timeoutMs: parseInt(process.env.COMMUNICATIONS_TIMEOUT_MS || '5000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/communications',
-    enabled: false
+    enabled: true
   },
   intelligence: {
     name: 'intelligence-service',
-    url: process.env.INTELLIGENCE_SERVICE_URL || 'http://localhost:4012',
+    url: process.env.INTELLIGENCE_SERVICE_URL || 'http://localhost:4011',
     timeoutMs: parseInt(process.env.INTELLIGENCE_TIMEOUT_MS || '15000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/intelligence',

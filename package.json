@@ -15,6 +15,7 @@
     "apps/api/services/payments",
     "apps/api/services/reconciliation",
     "apps/api/services/collections",
+    "apps/api/services/communications",
     "packages/shared"
   ],
   "scripts": {
@@ -29,6 +30,7 @@
     "dev:payments": "npm run dev --workspace=@vyapaar/payments",
     "dev:reconciliation": "npm run dev --workspace=@vyapaar/reconciliation",
     "dev:collections": "npm run dev --workspace=@vyapaar/collections",
+    "dev:communications": "npm run dev --workspace=@vyapaar/communications",
     "migrate:auth": "npm run migrate --workspace=@vyapaar/auth",
     "migrate:organizations": "npm run migrate --workspace=@vyapaar/organizations",
     "migrate:access-control": "npm run migrate --workspace=@vyapaar/access-control",
@@ -38,6 +40,7 @@
     "migrate:payments": "npm run migrate --workspace=@vyapaar/payments",
     "migrate:reconciliation": "npm run migrate --workspace=@vyapaar/reconciliation",
     "migrate:collections": "npm run migrate --workspace=@vyapaar/collections",
+    "migrate:communications": "npm run migrate --workspace=@vyapaar/communications",
     "seed:access-control": "npm run seed --workspace=@vyapaar/access-control",
     "seed:products": "npm run seed --workspace=@vyapaar/products",
     "lint": "eslint .",
