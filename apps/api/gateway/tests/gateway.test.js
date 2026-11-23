@@ -55,7 +55,7 @@ describe('API Gateway — Core Endpoints & Functionality', () => {
     assert.equal(res.body.version, 'v1');
     assert.equal(res.body.status, 'operational');
     assert.equal(res.body.documentation, '/api/v1/docs');
-    assert.equal(res.body.activeServicesCount, 10);
+    assert.equal(res.body.activeServicesCount, 11);
     const serviceNames = res.body.services.map((s) => s.name);
     assert.ok(serviceNames.includes('auth-service'));
     assert.ok(serviceNames.includes('organization-service'));
@@ -67,6 +67,7 @@ describe('API Gateway — Core Endpoints & Functionality', () => {
     assert.ok(serviceNames.includes('reconciliation-service'));
     assert.ok(serviceNames.includes('collections-service'));
     assert.ok(serviceNames.includes('communications-service'));
+    assert.ok(serviceNames.includes('intelligence-service'));
   });
 
   test('GET /api/v1/docs/openapi.json returns raw OpenAPI 3.0 specification', async () => {
@@ -518,6 +519,30 @@ describe('API Gateway — Service Proxy Integration (Auth Service Routing)', () 
     assert.equal(res.body.success, true);
     assert.equal(res.body.path, '/api/v1/communications');
     assert.equal(receivedHeaders['x-correlation-id'], 'trace-gw-communications-test');
+    assert.equal(receivedHeaders['authorization'], 'Bearer dummy-token');
+  });
+
+  test('successfully proxies GET request to upstream intelligence service', async () => {
+    const proxyApp = express();
+    proxyApp.use(express.json());
+    proxyApp.use((req, res, next) => {
+      req.correlationId = 'trace-gw-intelligence-test';
+      next();
+    });
+    proxyApp.use('/api/v1/intelligence', createServiceProxy({
+      name: 'intelligence-service',
+      url: `http://127.0.0.1:${mockPort}`,
+      timeoutMs: 3000
+    }));
+
+    const res = await request(proxyApp)
+      .get('/api/v1/intelligence/dashboard')
+      .set('Authorization', 'Bearer dummy-token');
+
+    assert.equal(res.status, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.path, '/api/v1/intelligence/dashboard');
+    assert.equal(receivedHeaders['x-correlation-id'], 'trace-gw-intelligence-test');
     assert.equal(receivedHeaders['authorization'], 'Bearer dummy-token');
   });
 });
