@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, NavLink } from 'react-router-dom';
-import { Layers, Users, Home, Package, FileText, CreditCard, Scale, ShieldAlert, MessageSquare } from 'lucide-react';
+import { Layers, Users, Home, Package, FileText, CreditCard, Scale, ShieldAlert, MessageSquare, BrainCircuit } from 'lucide-react';
 
 export function RootLayout() {
   return (
@@ -129,12 +129,25 @@ export function RootLayout() {
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>Communications</span>
               </NavLink>
+              <NavLink
+                to="/intelligence"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
+                    isActive
+                      ? 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  }`
+                }
+              >
+                <BrainCircuit className="w-3.5 h-3.5" />
+                <span>Intelligence</span>
+              </NavLink>
             </nav>
           </div>
 
           <div className="flex items-center gap-4 text-sm">
             <span className="text-xs bg-slate-800 px-3 py-1 rounded-md text-slate-300 border border-slate-700">
-              Module 11: Communications
+              Module 12: Intelligence
             </span>
           </div>
         </div>

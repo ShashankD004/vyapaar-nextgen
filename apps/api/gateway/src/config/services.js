@@ -99,7 +99,7 @@ export const SERVICE_REGISTRY = Object.freeze({
     timeoutMs: parseInt(process.env.INTELLIGENCE_TIMEOUT_MS || '15000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/intelligence',
-    enabled: false
+    enabled: true
   },
   forecasting: {
     name: 'forecasting-service',

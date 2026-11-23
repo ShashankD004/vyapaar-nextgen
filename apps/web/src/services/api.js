@@ -1153,3 +1153,71 @@ export async function updateCustomerPreferences(data, token, organizationId) {
   });
   return parseJsonOrThrow(res);
 }
+
+/* =====================================================================
+   INTELLIGENCE MICROSERVICE API CLIENT (Module 12)
+   ===================================================================== */
+
+export async function fetchIntelligenceDashboard(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/intelligence/dashboard`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchRiskAssessments(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/intelligence/risk${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function assessInvoiceRisk(invoiceId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/intelligence/risk`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ invoiceId })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchRecoveryForecast(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/intelligence/forecasts${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function simulateRecoveryScenario(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/intelligence/forecasts/simulate`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchRecommendations(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/intelligence/recommendations${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function actOnRecommendation(id, action, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/intelligence/recommendations/${id}/action`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ action })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function askCopilot(message, conversationId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/intelligence/copilot/inquire`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ message, conversationId })
+  });
+  return parseJsonOrThrow(res);
+}
