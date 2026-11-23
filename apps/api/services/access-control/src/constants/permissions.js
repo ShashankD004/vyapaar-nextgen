@@ -502,7 +502,12 @@ export const PERMISSION_CATALOGUE = Object.freeze([
   { permission_key: 'intelligence.read', module: 'intelligence', action: 'read', description: 'View intelligence dashboard, risk scores, forecasts, and analytics', resource_type: 'intelligence' },
   { permission_key: 'intelligence.copilot', module: 'intelligence', action: 'copilot', description: 'Interact with the Cash Recovery Copilot conversational agent', resource_type: 'intelligence' },
   { permission_key: 'intelligence.recommendations.manage', module: 'intelligence', action: 'recommendations.manage', description: 'Accept, dismiss, defer, and manage intelligence recommendations', resource_type: 'recommendation' },
-  { permission_key: 'intelligence.forecasts.manage', module: 'intelligence', action: 'forecasts.manage', description: 'Generate cash recovery forecasts and run what-if simulations', resource_type: 'forecast' }
+  { permission_key: 'intelligence.forecasts.manage', module: 'intelligence', action: 'forecasts.manage', description: 'Generate cash recovery forecasts and run what-if simulations', resource_type: 'forecast' },
+
+  // --- Audit & Compliance Domain (Module 13) ---
+  { permission_key: 'audit.read', module: 'audit', action: 'read', description: 'View audit logs, event details, and compliance summaries', resource_type: 'audit' },
+  { permission_key: 'audit.export', module: 'audit', action: 'export', description: 'Export audit events and compliance records to CSV or JSON', resource_type: 'audit' },
+  { permission_key: 'audit.verify', module: 'audit', action: 'verify', description: 'Perform cryptographic integrity verification on hash chains', resource_type: 'audit' }
 ]);
 
 export const VALID_PERMISSION_KEYS = new Set(

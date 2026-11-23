@@ -1221,3 +1221,53 @@ export async function askCopilot(message, conversationId, token, organizationId)
   });
   return parseJsonOrThrow(res);
 }
+
+// ==========================================
+// Module 13 — Audit Microservice APIs
+// ==========================================
+
+export async function fetchAuditEvents(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/audit/events${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchAuditEventDetail(id, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/audit/events/${id}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchAuditDashboard(token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/audit/dashboard`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function verifyAuditIntegrity(params = {}, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/audit/integrity/verify`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(params)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchAuditCheckpoints(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/audit/integrity/checkpoints${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function exportAuditTrail(data = {}, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/audit/export`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return res;
+}
