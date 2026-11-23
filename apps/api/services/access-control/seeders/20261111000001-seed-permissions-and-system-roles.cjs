@@ -102,7 +102,22 @@ const PERMISSIONS = [
   { key: 'products.tax.read', module: 'products', action: 'tax.read', desc: 'View tax classifications and rates', resource: 'tax_category' },
   { key: 'products.tax.manage', module: 'products', action: 'tax.manage', desc: 'Create, update, and manage tax classifications', resource: 'tax_category' },
   { key: 'products.duplicates.check', module: 'products', action: 'duplicates.check', desc: 'Check for potential duplicate catalogue entries', resource: 'product' },
-  { key: 'products.activity.read', module: 'products', action: 'activity.read', desc: 'View product catalogue activity and audit history', resource: 'product' }
+  { key: 'products.activity.read', module: 'products', action: 'activity.read', desc: 'View product catalogue activity and audit history', resource: 'product' },
+
+  // Communications (Module 11)
+  { key: 'communications.read', module: 'communications', action: 'read', desc: 'View communications, delivery status, and message history', resource: 'communication' },
+  { key: 'communications.send', module: 'communications', action: 'send', desc: 'Request, schedule, and send customer and internal communications', resource: 'communication' },
+  { key: 'communications.manage', module: 'communications', action: 'manage', desc: 'Cancel, retry, and administer queued communications', resource: 'communication' },
+  { key: 'communications.templates.read', module: 'communications', action: 'templates.read', desc: 'View message templates across channels and languages', resource: 'template' },
+  { key: 'communications.templates.manage', module: 'communications', action: 'templates.manage', desc: 'Create, update, activate, and archive message templates', resource: 'template' },
+  { key: 'communications.preferences.read', module: 'communications', action: 'preferences.read', desc: 'View customer communication preferences and consent status', resource: 'preference' },
+  { key: 'communications.preferences.manage', module: 'communications', action: 'preferences.manage', desc: 'Record consent, update preferences, and process opt-outs', resource: 'preference' },
+
+  // Intelligence & Copilot (Module 12)
+  { key: 'intelligence.read', module: 'intelligence', action: 'read', desc: 'View intelligence dashboard, risk scores, forecasts, and analytics', resource: 'intelligence' },
+  { key: 'intelligence.copilot', module: 'intelligence', action: 'copilot', desc: 'Interact with the Cash Recovery Copilot conversational agent', resource: 'intelligence' },
+  { key: 'intelligence.recommendations.manage', module: 'intelligence', action: 'recommendations.manage', desc: 'Accept, dismiss, defer, and manage intelligence recommendations', resource: 'recommendation' },
+  { key: 'intelligence.forecasts.manage', module: 'intelligence', action: 'forecasts.manage', desc: 'Generate cash recovery forecasts and run what-if simulations', resource: 'forecast' }
 ];
 
 const SYSTEM_ROLES = [

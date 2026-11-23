@@ -1069,3 +1069,87 @@ export async function executeCollectionRule(id, token, organizationId) {
   });
   return parseJsonOrThrow(res);
 }
+
+/* =====================================================================
+   COMMUNICATIONS MICROSERVICE API CLIENT (Module 11)
+   ===================================================================== */
+
+export async function fetchCommunicationsDashboard(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/communications/dashboard`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCommunicationMessages(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/communications/messages${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCommunicationMessage(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/communications/messages/${id}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function sendCommunicationMessage(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/communications/messages`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function cancelCommunicationMessage(id, reason, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/communications/messages/${id}/cancel`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ reason })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCommunicationTemplates(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/communications/templates${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function createCommunicationTemplate(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/communications/templates`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateCommunicationTemplate(id, data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/communications/templates/${id}`, {
+    method: 'PUT',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCustomerPreferences(customerId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/communications/preferences/${customerId}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateCustomerPreferences(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/communications/preferences`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}

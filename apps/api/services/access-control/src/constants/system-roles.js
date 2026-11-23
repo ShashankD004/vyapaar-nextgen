@@ -101,7 +101,18 @@ export const SYSTEM_ROLES = Object.freeze([
       'products.tax.read',
       'products.tax.manage',
       'products.duplicates.check',
-      'products.activity.read'
+      'products.activity.read',
+      'communications.read',
+      'communications.send',
+      'communications.manage',
+      'communications.templates.read',
+      'communications.templates.manage',
+      'communications.preferences.read',
+      'communications.preferences.manage',
+      'intelligence.read',
+      'intelligence.copilot',
+      'intelligence.recommendations.manage',
+      'intelligence.forecasts.manage'
     ]
   },
   {
@@ -187,7 +198,18 @@ export const SYSTEM_ROLES = Object.freeze([
       'products.tax.read',
       'products.tax.manage',
       'products.duplicates.check',
-      'products.activity.read'
+      'products.activity.read',
+      'communications.read',
+      'communications.send',
+      'communications.manage',
+      'communications.templates.read',
+      'communications.templates.manage',
+      'communications.preferences.read',
+      'communications.preferences.manage',
+      'intelligence.read',
+      'intelligence.copilot',
+      'intelligence.recommendations.manage',
+      'intelligence.forecasts.manage'
     ]
   },
   {
@@ -256,7 +278,18 @@ export const SYSTEM_ROLES = Object.freeze([
       'products.units.read',
       'products.tax.read',
       'products.tax.manage',
-      'products.activity.read'
+      'products.activity.read',
+      'communications.read',
+      'communications.send',
+      'communications.manage',
+      'communications.templates.read',
+      'communications.templates.manage',
+      'communications.preferences.read',
+      'communications.preferences.manage',
+      'intelligence.read',
+      'intelligence.copilot',
+      'intelligence.recommendations.manage',
+      'intelligence.forecasts.manage'
     ]
   },
   {
@@ -294,7 +327,13 @@ export const SYSTEM_ROLES = Object.freeze([
       'products.cost.read',
       'products.categories.read',
       'products.units.read',
-      'products.tax.read'
+      'products.tax.read',
+      'communications.read',
+      'communications.send',
+      'communications.templates.read',
+      'communications.preferences.read',
+      'intelligence.read',
+      'intelligence.copilot'
     ]
   },
   {
@@ -325,7 +364,15 @@ export const SYSTEM_ROLES = Object.freeze([
       'products.price.read',
       'products.categories.read',
       'products.units.read',
-      'products.tax.read'
+      'products.tax.read',
+      'communications.read',
+      'communications.send',
+      'communications.templates.read',
+      'communications.preferences.read',
+      'communications.preferences.manage',
+      'intelligence.read',
+      'intelligence.copilot',
+      'intelligence.recommendations.manage'
     ]
   },
   {
@@ -349,7 +396,11 @@ export const SYSTEM_ROLES = Object.freeze([
       'products.price.read',
       'products.categories.read',
       'products.units.read',
-      'products.tax.read'
+      'products.tax.read',
+      'communications.read',
+      'communications.templates.read',
+      'communications.preferences.read',
+      'intelligence.read'
     ]
   }
 ]);

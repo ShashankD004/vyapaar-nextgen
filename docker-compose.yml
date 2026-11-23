@@ -287,6 +287,43 @@ services:
       retries: 5
       start_period: 15s
 
+  communications-service:
+    build:
+      context: .
+      dockerfile: apps/api/services/communications/Dockerfile
+    container_name: vyapaar-communications
+    restart: unless-stopped
+    profiles:
+      - services
+    expose:
+      - "${COMMUNICATIONS_SERVICE_PORT:-4010}"
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      COMMUNICATIONS_SERVICE_PORT: ${COMMUNICATIONS_SERVICE_PORT:-4010}
+      COMMUNICATIONS_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
+      JWT_ISSUER: ${JWT_ISSUER:-vyapaar.auth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
+      ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
+      CUSTOMERS_SERVICE_URL: ${CUSTOMERS_SERVICE_URL:-http://vyapaar-customers:4004}
+      INVOICE_SERVICE_URL: ${INVOICE_SERVICE_URL:-http://vyapaar-invoices:4006}
+      PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://vyapaar-payments:4007}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:4010/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
 volumes:
   postgres_data:
     name: vyapaar_postgres_data
