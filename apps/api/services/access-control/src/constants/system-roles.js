@@ -112,7 +112,10 @@ export const SYSTEM_ROLES = Object.freeze([
       'intelligence.read',
       'intelligence.copilot',
       'intelligence.recommendations.manage',
-      'intelligence.forecasts.manage'
+      'intelligence.forecasts.manage',
+      'audit.read',
+      'audit.export',
+      'audit.verify'
     ]
   },
   {
@@ -209,7 +212,10 @@ export const SYSTEM_ROLES = Object.freeze([
       'intelligence.read',
       'intelligence.copilot',
       'intelligence.recommendations.manage',
-      'intelligence.forecasts.manage'
+      'intelligence.forecasts.manage',
+      'audit.read',
+      'audit.export',
+      'audit.verify'
     ]
   },
   {
@@ -289,7 +295,9 @@ export const SYSTEM_ROLES = Object.freeze([
       'intelligence.read',
       'intelligence.copilot',
       'intelligence.recommendations.manage',
-      'intelligence.forecasts.manage'
+      'intelligence.forecasts.manage',
+      'audit.read',
+      'audit.export'
     ]
   },
   {
@@ -333,7 +341,8 @@ export const SYSTEM_ROLES = Object.freeze([
       'communications.templates.read',
       'communications.preferences.read',
       'intelligence.read',
-      'intelligence.copilot'
+      'intelligence.copilot',
+      'audit.read'
     ]
   },
   {
@@ -400,7 +409,8 @@ export const SYSTEM_ROLES = Object.freeze([
       'communications.read',
       'communications.templates.read',
       'communications.preferences.read',
-      'intelligence.read'
+      'intelligence.read',
+      'audit.read'
     ]
   }
 ]);

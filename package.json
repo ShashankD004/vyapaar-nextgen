@@ -17,6 +17,7 @@
     "apps/api/services/collections",
     "apps/api/services/communications",
     "apps/api/services/intelligence",
+    "apps/api/services/audit",
     "packages/shared"
   ],
   "scripts": {
@@ -33,6 +34,7 @@
     "dev:collections": "npm run dev --workspace=@vyapaar/collections",
     "dev:communications": "npm run dev --workspace=@vyapaar/communications",
     "dev:intelligence": "npm run dev --workspace=@vyapaar/intelligence",
+    "dev:audit": "npm run dev --workspace=@vyapaar/audit",
     "migrate:auth": "npm run migrate --workspace=@vyapaar/auth",
     "migrate:organizations": "npm run migrate --workspace=@vyapaar/organizations",
     "migrate:access-control": "npm run migrate --workspace=@vyapaar/access-control",
@@ -44,6 +46,7 @@
     "migrate:collections": "npm run migrate --workspace=@vyapaar/collections",
     "migrate:communications": "npm run migrate --workspace=@vyapaar/communications",
     "migrate:intelligence": "npm run migrate --workspace=@vyapaar/intelligence",
+    "migrate:audit": "npm run migrate --workspace=@vyapaar/audit",
     "seed:access-control": "npm run seed --workspace=@vyapaar/access-control",
     "seed:products": "npm run seed --workspace=@vyapaar/products",
     "lint": "eslint .",

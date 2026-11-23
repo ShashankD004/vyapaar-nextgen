@@ -117,7 +117,12 @@ const PERMISSIONS = [
   { key: 'intelligence.read', module: 'intelligence', action: 'read', desc: 'View intelligence dashboard, risk scores, forecasts, and analytics', resource: 'intelligence' },
   { key: 'intelligence.copilot', module: 'intelligence', action: 'copilot', desc: 'Interact with the Cash Recovery Copilot conversational agent', resource: 'intelligence' },
   { key: 'intelligence.recommendations.manage', module: 'intelligence', action: 'recommendations.manage', desc: 'Accept, dismiss, defer, and manage intelligence recommendations', resource: 'recommendation' },
-  { key: 'intelligence.forecasts.manage', module: 'intelligence', action: 'forecasts.manage', desc: 'Generate cash recovery forecasts and run what-if simulations', resource: 'forecast' }
+  { key: 'intelligence.forecasts.manage', module: 'intelligence', action: 'forecasts.manage', desc: 'Generate cash recovery forecasts and run what-if simulations', resource: 'forecast' },
+
+  // Audit & Compliance (Module 13)
+  { key: 'audit.read', module: 'audit', action: 'read', desc: 'View audit logs, event details, and compliance summaries', resource: 'audit' },
+  { key: 'audit.export', module: 'audit', action: 'export', desc: 'Export audit events and compliance records to CSV or JSON', resource: 'audit' },
+  { key: 'audit.verify', module: 'audit', action: 'verify', desc: 'Perform cryptographic integrity verification on hash chains', resource: 'audit' }
 ];
 
 const SYSTEM_ROLES = [

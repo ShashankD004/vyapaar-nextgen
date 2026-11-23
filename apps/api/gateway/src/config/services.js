@@ -143,11 +143,11 @@ export const SERVICE_REGISTRY = Object.freeze({
   },
   audit: {
     name: 'audit-service',
-    url: process.env.AUDIT_SERVICE_URL || 'http://localhost:4018',
+    url: process.env.AUDIT_SERVICE_URL || 'http://localhost:4012',
     timeoutMs: parseInt(process.env.AUDIT_TIMEOUT_MS || '5000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/audit',
-    enabled: false
+    enabled: true
   },
   notifications: {
     name: 'notification-service',
