@@ -122,7 +122,13 @@ const PERMISSIONS = [
   // Audit & Compliance (Module 13)
   { key: 'audit.read', module: 'audit', action: 'read', desc: 'View audit logs, event details, and compliance summaries', resource: 'audit' },
   { key: 'audit.export', module: 'audit', action: 'export', desc: 'Export audit events and compliance records to CSV or JSON', resource: 'audit' },
-  { key: 'audit.verify', module: 'audit', action: 'verify', desc: 'Perform cryptographic integrity verification on hash chains', resource: 'audit' }
+  { key: 'audit.verify', module: 'audit', action: 'verify', desc: 'Perform cryptographic integrity verification on hash chains', resource: 'audit' },
+
+  // In-App Notifications (Module 14)
+  { key: 'notifications.read', module: 'notifications', action: 'read', desc: 'View in-app notifications and user alert feeds', resource: 'notification' },
+  { key: 'notifications.manage', module: 'notifications', action: 'manage', desc: 'Mark read, archive, and manage notification states', resource: 'notification' },
+  { key: 'notifications.preferences.read', module: 'notifications', action: 'preferences.read', desc: 'View user alert delivery preferences and categories', resource: 'notification_preference' },
+  { key: 'notifications.preferences.manage', module: 'notifications', action: 'preferences.manage', desc: 'Configure notification channels, quiet hours, and alerts', resource: 'notification_preference' }
 ];
 
 const SYSTEM_ROLES = [

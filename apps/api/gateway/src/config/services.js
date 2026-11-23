@@ -151,11 +151,11 @@ export const SERVICE_REGISTRY = Object.freeze({
   },
   notifications: {
     name: 'notification-service',
-    url: process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:4019',
+    url: process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:4013',
     timeoutMs: parseInt(process.env.NOTIFICATION_TIMEOUT_MS || '5000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/notifications',
-    enabled: false
+    enabled: true
   },
   workflow: {
     name: 'workflow-service',

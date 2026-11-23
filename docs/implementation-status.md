@@ -18,10 +18,35 @@
 | **Module 11** | **Communications Microservice (Multi-Channel & TRAI Compliance)** | **COMPLETE** | Communications Microservice (`apps/api/services/communications`, Port 4010), 8-table schema (`communication_templates`, `communication_requests`, `communication_delivery_attempts`, `customer_communication_preferences`, `communication_activities`, `communication_sequences`, `outbox_events`, `processed_events`), multi-channel dispatch engine (Email, SMS, WhatsApp), TRAI quiet-hours compliance (21:00-08:00 IST Asia/Kolkata), multilingual localization with Kannada (ಕನ್ನಡ), English, and Hindi, customer opt-in/opt-out consent tracking, provider signature verification, transactional CloudEvents outbox, inbound AMQP consumer, API Gateway proxy (`activeServicesCount: 10`), React Communications UI (`/communications`), 24 backend Vitest tests + 5 frontend RTL tests, Dockerfile |
 | **Module 12** | **Cash Recovery Copilot & Intelligence Microservice** | **COMPLETE** | Intelligence Microservice (`apps/api/services/intelligence`, Port 4011), 9-table schema (`customer_intelligence_profiles`, `invoice_risk_assessments`, `recovery_forecasts`, `intelligence_recommendations`, `copilot_conversations`, `copilot_messages`, `intelligence_feedback`, `outbox_events`, `processed_events`), explainable 6-factor 0-100 invoice risk scoring, payment behavior profiling, cash recovery forecasting with strict currency isolation, what-if scenario simulator, Cash Recovery Copilot conversational engine grounded in ledger data with prompt injection defense, transactional CloudEvents outbox, inbound AMQP consumer, Gateway proxy (`activeServicesCount: 11`), React Intelligence UI (`/intelligence`), 19 backend Vitest tests + 6 frontend RTL tests, Dockerfile |
 | **Module 13** | **Audit Microservice (Tamper-Evident Ledger)** | **COMPLETE** | Audit Microservice (`apps/api/services/audit`, Port 4012), 4-table immutable schema (`audit_events`, `audit_integrity_checkpoints`, `outbox_events`, `processed_events`), strict append-only immutability invariant (zero UPDATE/DELETE), SHA-256 cryptographic hash-chaining linking every event to previous tenant hash, recursive server-side redaction (passwords, JWTs, API keys, bank details, card numbers, PAN), stream integrity verification engine, self-auditing compliance export (CSV/JSON), inbound AMQP domain consumer, Gateway `/api/v1/audit` proxy (`activeServicesCount: 12`), React Audit UI (`/audit`), 22 backend Vitest tests + 6 frontend RTL tests, Dockerfile |
+| **Module 14** | **Notifications Microservice (In-App Alert Center & Preferences)** | **COMPLETE** | Notifications Microservice (`apps/api/services/notifications`, Port 4013), 4-table schema (`notifications`, `notification_preferences`, `outbox_events`, `processed_events`), role-based recipient resolution engine, delivery preference filtering (categories, priority thresholds, quiet hours), unread badge tracking, mark-as-read & archive workflows, Transactional Outbox CloudEvents v1.0, inbound AMQP event consumer across all business domains, Gateway `/api/v1/notifications` proxy (`activeServicesCount: 13`), React Notification Center UI (`/notifications`) & Global Notification Bell dropdown, Dockerfile, 16 backend Vitest tests + 5 frontend RTL tests |
 
 ---
 
-## 2. Module 13 Completion Audit Checklist
+## 2. Module 14 Completion Audit Checklist
+
+### 2.1. Version Control & Git Strategy
+- [x] Dedicated branch `module-14-notifications` branched cleanly from latest verified `develop`.
+- [x] Modules 0–13 verified and preserved without regression.
+- [x] Monorepo workspace configuration updated cleanly (`apps/api/services/notifications`).
+- [x] Zero sensitive files committed (no `.env`, secrets, or credentials).
+
+### 2.2. Notifications Microservice Architecture (`apps/api/services/notifications`)
+- [x] Standalone Express microservice on port `4013` with ES modules, Zod validation, Pino logging, `/health`, `/ready`, and `/api/v1/notifications/docs/openapi.json`.
+- [x] Sequelize persistence & migration (`migrations/20261115000002-create-notifications-tables.cjs`) creating 4 tables (`notifications`, `notification_preferences`, `outbox_events`, `processed_events`).
+- [x] Role-based recipient resolution engine mapping domain events (invoices, payments, reconciliation, collections, etc.) to target tenant users.
+- [x] User delivery preferences engine with category subscription toggles, priority filtering (`LOW`, `NORMAL`, `HIGH`, `URGENT`), and DND quiet hours suppression.
+- [x] In-app notification management APIs: list with filters (`status`, `category`, `priority`), unread count, mark-as-read, mark-all-read, and archive.
+- [x] Transactional Outbox pattern publishing CloudEvents v1.0 standard events to RabbitMQ topic exchange `vyapaar.events.topic`.
+- [x] Inbound AMQP consumer handling domain events with idempotent message processing (`processed_events`).
+- [x] API Gateway integration on Port 4000: proxy `/api/v1/notifications` -> port 4013, active services count updated to 13.
+- [x] Web frontend (`apps/web/src/features/notifications/`): `NotificationBell`, `NotificationList`, `NotificationPreferencesModal`, `NotificationsPage`, router updates (`/notifications`), global header bell with dynamic unread badge, and badge update.
+- [x] Fictional Indian names and Karnataka business entities used exclusively across demonstration, UI, and test fixtures (e.g. Kavya Hegde, Raghavendra Gowda, Nandini Shetty, Meghana Bhat, Sahana Murthy, Demo Cauvery Components, Demo Sahyadri Engineering).
+- [x] Containerized via `Dockerfile` and configured in `docker-compose.yml` under `services` profile.
+- [x] 16 backend Vitest tests (unit, security, consumer/outbox) + 5 frontend React Testing Library tests passing.
+
+---
+
+## 3. Module 13 Completion Audit Checklist
 
 ### 2.1. Version Control & Git Strategy
 - [x] Dedicated branch `module-13-audit` branched cleanly from latest verified `develop`.

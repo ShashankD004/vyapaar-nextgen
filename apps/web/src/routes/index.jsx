@@ -11,6 +11,7 @@ import { CollectionsPage } from '../features/collections/index.js';
 import { CommunicationsPage } from '../features/communications/index.js';
 import { IntelligencePage } from '../features/intelligence/index.js';
 import { AuditPage } from '../features/audit/index.js';
+import { NotificationsPage } from '../features/notifications/index.js';
 
 export const router = createBrowserRouter([
   {
@@ -92,6 +93,14 @@ export const router = createBrowserRouter([
       {
         path: 'audit/:id',
         element: <AuditPage />
+      },
+      {
+        path: 'notifications',
+        element: <NotificationsPage />
+      },
+      {
+        path: 'notifications/:id',
+        element: <NotificationsPage />
       }
     ]
   }

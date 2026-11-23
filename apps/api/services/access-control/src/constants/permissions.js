@@ -507,7 +507,13 @@ export const PERMISSION_CATALOGUE = Object.freeze([
   // --- Audit & Compliance Domain (Module 13) ---
   { permission_key: 'audit.read', module: 'audit', action: 'read', description: 'View audit logs, event details, and compliance summaries', resource_type: 'audit' },
   { permission_key: 'audit.export', module: 'audit', action: 'export', description: 'Export audit events and compliance records to CSV or JSON', resource_type: 'audit' },
-  { permission_key: 'audit.verify', module: 'audit', action: 'verify', description: 'Perform cryptographic integrity verification on hash chains', resource_type: 'audit' }
+  { permission_key: 'audit.verify', module: 'audit', action: 'verify', description: 'Perform cryptographic integrity verification on hash chains', resource_type: 'audit' },
+
+  // --- In-App Notifications Domain (Module 14) ---
+  { permission_key: 'notifications.read', module: 'notifications', action: 'read', description: 'View in-app notifications and user alert feeds', resource_type: 'notification' },
+  { permission_key: 'notifications.manage', module: 'notifications', action: 'manage', description: 'Mark read, archive, and manage notification states', resource_type: 'notification' },
+  { permission_key: 'notifications.preferences.read', module: 'notifications', action: 'preferences.read', description: 'View user alert delivery preferences and categories', resource_type: 'notification_preference' },
+  { permission_key: 'notifications.preferences.manage', module: 'notifications', action: 'preferences.manage', description: 'Configure notification channels, quiet hours, and alerts', resource_type: 'notification_preference' }
 ]);
 
 export const VALID_PERMISSION_KEYS = new Set(
