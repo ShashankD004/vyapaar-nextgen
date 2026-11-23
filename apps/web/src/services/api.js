@@ -1271,3 +1271,64 @@ export async function exportAuditTrail(data = {}, token, organizationId) {
   });
   return res;
 }
+
+// ==========================================
+// Module 14 — Notifications Microservice APIs
+// ==========================================
+
+export async function fetchNotifications(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/notifications${query ? `?${query}` : ''}`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchUnreadNotificationCount(token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/notifications/unread-count`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function markNotificationRead(id, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/notifications/${id}/read`;
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function markAllNotificationsRead(token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/notifications/mark-all-read`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function archiveNotification(id, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/notifications/${id}/archive`;
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchNotificationPreferences(token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/notifications/preferences`;
+  const res = await fetch(url, { headers: getHeaders(token, organizationId) });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateNotificationPreferences(data = {}, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/notifications/preferences`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+

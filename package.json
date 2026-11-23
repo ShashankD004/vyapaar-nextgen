@@ -18,6 +18,7 @@
     "apps/api/services/communications",
     "apps/api/services/intelligence",
     "apps/api/services/audit",
+    "apps/api/services/notifications",
     "packages/shared"
   ],
   "scripts": {
@@ -35,6 +36,7 @@
     "dev:communications": "npm run dev --workspace=@vyapaar/communications",
     "dev:intelligence": "npm run dev --workspace=@vyapaar/intelligence",
     "dev:audit": "npm run dev --workspace=@vyapaar/audit",
+    "dev:notifications": "npm run dev --workspace=@vyapaar/notifications",
     "migrate:auth": "npm run migrate --workspace=@vyapaar/auth",
     "migrate:organizations": "npm run migrate --workspace=@vyapaar/organizations",
     "migrate:access-control": "npm run migrate --workspace=@vyapaar/access-control",
@@ -47,6 +49,7 @@
     "migrate:communications": "npm run migrate --workspace=@vyapaar/communications",
     "migrate:intelligence": "npm run migrate --workspace=@vyapaar/intelligence",
     "migrate:audit": "npm run migrate --workspace=@vyapaar/audit",
+    "migrate:notifications": "npm run migrate --workspace=@vyapaar/notifications",
     "seed:access-control": "npm run seed --workspace=@vyapaar/access-control",
     "seed:products": "npm run seed --workspace=@vyapaar/products",
     "lint": "eslint .",

@@ -115,7 +115,11 @@ export const SYSTEM_ROLES = Object.freeze([
       'intelligence.forecasts.manage',
       'audit.read',
       'audit.export',
-      'audit.verify'
+      'audit.verify',
+      'notifications.read',
+      'notifications.manage',
+      'notifications.preferences.read',
+      'notifications.preferences.manage'
     ]
   },
   {
@@ -215,7 +219,11 @@ export const SYSTEM_ROLES = Object.freeze([
       'intelligence.forecasts.manage',
       'audit.read',
       'audit.export',
-      'audit.verify'
+      'audit.verify',
+      'notifications.read',
+      'notifications.manage',
+      'notifications.preferences.read',
+      'notifications.preferences.manage'
     ]
   },
   {
@@ -297,7 +305,11 @@ export const SYSTEM_ROLES = Object.freeze([
       'intelligence.recommendations.manage',
       'intelligence.forecasts.manage',
       'audit.read',
-      'audit.export'
+      'audit.export',
+      'notifications.read',
+      'notifications.manage',
+      'notifications.preferences.read',
+      'notifications.preferences.manage'
     ]
   },
   {
@@ -342,7 +354,11 @@ export const SYSTEM_ROLES = Object.freeze([
       'communications.preferences.read',
       'intelligence.read',
       'intelligence.copilot',
-      'audit.read'
+      'audit.read',
+      'notifications.read',
+      'notifications.manage',
+      'notifications.preferences.read',
+      'notifications.preferences.manage'
     ]
   },
   {
@@ -381,7 +397,11 @@ export const SYSTEM_ROLES = Object.freeze([
       'communications.preferences.manage',
       'intelligence.read',
       'intelligence.copilot',
-      'intelligence.recommendations.manage'
+      'intelligence.recommendations.manage',
+      'notifications.read',
+      'notifications.manage',
+      'notifications.preferences.read',
+      'notifications.preferences.manage'
     ]
   },
   {
@@ -410,7 +430,9 @@ export const SYSTEM_ROLES = Object.freeze([
       'communications.templates.read',
       'communications.preferences.read',
       'intelligence.read',
-      'audit.read'
+      'audit.read',
+      'notifications.read',
+      'notifications.preferences.read'
     ]
   }
 ]);

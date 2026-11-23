@@ -1,0 +1,169 @@
+import crypto from 'node:crypto';
+import { ProcessedEvent } from '../models/index.js';
+import { getRabbitChannel } from '../config/messaging.js';
+import { config } from '../config/env.js';
+import { logger } from '@vyapaar/shared';
+import { TenantStatusService } from '../services/tenant-status.service.js';
+import { NotificationsService } from '../services/notifications.service.js';
+import { RecipientResolverService } from '../services/recipient-resolver.service.js';
+
+function formatEventNotification(routingKey, data) {
+  switch (routingKey) {
+    case 'invoice.issued.v1':
+      return {
+        category: 'billing',
+        priority: 'normal',
+        title: `Invoice Issued: ${data.invoiceNumber || data.id || 'INV-2026'}`,
+        body: `Sales invoice ${data.invoiceNumber || ''} for ${data.customerName || 'customer'} of amount ₹${data.amount || '0'} has been finalized and issued.`,
+        action_url: `/invoices/${data.invoiceId || data.id || ''}`,
+        resource_type: 'invoice',
+        resource_id: data.invoiceId || data.id
+      };
+    case 'payment.allocated.v1':
+      return {
+        category: 'payments',
+        priority: 'normal',
+        title: `Payment Allocated: ₹${data.allocatedAmount || data.amount || '0'}`,
+        body: `Payment ${data.paymentReference || ''} has been successfully allocated against invoice ${data.invoiceNumber || ''}.`,
+        action_url: `/payments/${data.paymentId || data.id || ''}`,
+        resource_type: 'payment',
+        resource_id: data.paymentId || data.id
+      };
+    case 'reconciliation.exception_created.v1':
+      return {
+        category: 'reconciliation',
+        priority: 'high',
+        title: 'Reconciliation Discrepancy Exception',
+        body: `Discrepancy detected during statement matching: ${data.reason || 'Unmatched bank line'}. Action required.`,
+        action_url: `/reconciliation`,
+        resource_type: 'reconciliation_exception',
+        resource_id: data.exceptionId || data.id
+      };
+    case 'collection_promise.broken.v1':
+      return {
+        category: 'collections',
+        priority: 'high',
+        title: 'Promise to Pay Broken',
+        body: `Customer ${data.customerName || 'debtor'} failed to fulfill promise of ₹${data.amount || '0'} due on ${data.promiseDate || 'scheduled date'}.`,
+        action_url: `/collections/${data.caseId || ''}`,
+        resource_type: 'collection_case',
+        resource_id: data.caseId || data.id
+      };
+    case 'collection_case.assigned.v1':
+      return {
+        category: 'collections',
+        priority: 'normal',
+        title: 'Collection Case Assigned',
+        body: `Collection case ${data.caseNumber || ''} for ${data.customerName || 'customer'} has been assigned to you.`,
+        action_url: `/collections/${data.caseId || data.id || ''}`,
+        resource_type: 'collection_case',
+        resource_id: data.caseId || data.id
+      };
+    default:
+      return {
+        category: 'system',
+        priority: 'low',
+        title: `System Alert: ${routingKey}`,
+        body: `A system event ${routingKey} occurred.`,
+        action_url: null,
+        resource_type: 'entity',
+        resource_id: data.id || null
+      };
+  }
+}
+
+export async function handleInboundEvent(content, routingKey = 'system.event') {
+  const eventId = content.id || crypto.randomUUID();
+
+  // Deduplication check
+  const alreadyProcessed = await ProcessedEvent.findOne({
+    where: { event_id: String(eventId) }
+  });
+  if (alreadyProcessed) {
+    return false;
+  }
+
+  const data = content.data || content.payload || {};
+  const orgId = data.organizationId || data.organization_id || content.organizationId || content.organization_id;
+
+  // Handle tenant suspension
+  if (routingKey === 'organization.suspended.v1' && orgId) {
+    await TenantStatusService.setSuspended(orgId, true);
+  } else if (routingKey === 'organization.reactivated.v1' && orgId) {
+    await TenantStatusService.setSuspended(orgId, false);
+  }
+
+  if (orgId) {
+    const recipients = await RecipientResolverService.resolveRecipients(orgId, routingKey, data);
+    const template = formatEventNotification(routingKey, data);
+
+    for (const recipientId of recipients) {
+      await NotificationsService.createNotification({
+        organization_id: orgId,
+        recipient_id: recipientId,
+        category: template.category,
+        priority: template.priority,
+        title: template.title,
+        body: template.body,
+        action_url: template.action_url,
+        resource_type: template.resource_type,
+        resource_id: template.resource_id,
+        data,
+        source_event_id: eventId
+      });
+    }
+  }
+
+  await ProcessedEvent.create({
+    id: crypto.randomUUID(),
+    event_id: String(eventId),
+    handler_name: 'notifications-consumer',
+    processed_at: new Date()
+  });
+
+  return true;
+}
+
+export async function startNotificationsConsumer() {
+  const channel = await getRabbitChannel();
+  if (!channel) {
+    logger.warn('[Notifications Consumer] Skipping consumer setup (RabbitMQ not connected).');
+    return null;
+  }
+
+  const queue = config.rabbitmq.queue;
+  await channel.assertQueue(queue, {
+    durable: true
+  });
+
+  const routingKeys = [
+    'invoice.issued.v1',
+    'payment.allocated.v1',
+    'reconciliation.exception_created.v1',
+    'collection_case.assigned.v1',
+    'collection_promise.broken.v1',
+    'organization.suspended.v1',
+    'organization.reactivated.v1'
+  ];
+
+  for (const rk of routingKeys) {
+    await channel.bindQueue(queue, config.rabbitmq.exchange, rk);
+  }
+
+  await channel.consume(queue, async (msg) => {
+    if (!msg) return;
+
+    try {
+      const content = JSON.parse(msg.content.toString());
+      const routingKey = msg.fields.routingKey;
+      await handleInboundEvent(content, routingKey);
+      channel.ack(msg);
+    } catch (err) {
+      logger.error(`[Notifications Consumer] Error processing event: ${err.message}`);
+      channel.ack(msg);
+    }
+  });
+
+  logger.info('[Notifications Consumer] Notifications consumer subscribed to topic exchange.');
+  return channel;
+}
