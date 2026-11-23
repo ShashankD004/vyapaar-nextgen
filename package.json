@@ -16,6 +16,7 @@
     "apps/api/services/reconciliation",
     "apps/api/services/collections",
     "apps/api/services/communications",
+    "apps/api/services/intelligence",
     "packages/shared"
   ],
   "scripts": {
@@ -31,6 +32,7 @@
     "dev:reconciliation": "npm run dev --workspace=@vyapaar/reconciliation",
     "dev:collections": "npm run dev --workspace=@vyapaar/collections",
     "dev:communications": "npm run dev --workspace=@vyapaar/communications",
+    "dev:intelligence": "npm run dev --workspace=@vyapaar/intelligence",
     "migrate:auth": "npm run migrate --workspace=@vyapaar/auth",
     "migrate:organizations": "npm run migrate --workspace=@vyapaar/organizations",
     "migrate:access-control": "npm run migrate --workspace=@vyapaar/access-control",
@@ -41,6 +43,7 @@
     "migrate:reconciliation": "npm run migrate --workspace=@vyapaar/reconciliation",
     "migrate:collections": "npm run migrate --workspace=@vyapaar/collections",
     "migrate:communications": "npm run migrate --workspace=@vyapaar/communications",
+    "migrate:intelligence": "npm run migrate --workspace=@vyapaar/intelligence",
     "seed:access-control": "npm run seed --workspace=@vyapaar/access-control",
     "seed:products": "npm run seed --workspace=@vyapaar/products",
     "lint": "eslint .",
