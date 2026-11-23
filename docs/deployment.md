@@ -23,6 +23,7 @@ Vyapaar NextGEN uses containerized infrastructure for reproducible local develop
 | **Invoices Service** (profile: `services`) | `vyapaar-invoices` | Built from `apps/api/services/invoices/Dockerfile` | Internal `4006` (`expose`) | HTTP `GET /health` |
 | **Payments Service** (profile: `services`) | `vyapaar-payments` | Built from `apps/api/services/payments/Dockerfile` | Internal `4007` (`expose`) | HTTP `GET /health` |
 | **Reconciliation Service** (profile: `services`) | `vyapaar-reconciliation` | Built from `apps/api/services/reconciliation/Dockerfile` | Internal `4008` (`expose`) | HTTP `GET /health` |
+| **Collections Service** (profile: `services`) | `vyapaar-collections` | Built from `apps/api/services/collections/Dockerfile` | Internal `4009` (`expose`) | HTTP `GET /health` |
 
 ### 2.2. Common Lifecycle Commands
 

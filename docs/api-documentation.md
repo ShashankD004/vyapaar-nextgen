@@ -597,7 +597,37 @@ All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org
 
 ---
 
-## 11. Standard Error Envelope Format
+## 11. Collections Microservice Endpoints (`/api/v1/collections`)
+
+All routes require `Authorization: Bearer <jwt>`, valid `X-Organization-Id: <org_uuid>`, and deny-by-default `collections.*` RBAC permissions:
+- `GET /api/v1/collections/analytics/dashboard` (`collections.analytics.read` or `collections.cases.read`) &mdash; Aggregated portfolio metrics: total cases, open cases, critical cases, total outstanding, collection rate, broken promises, and open disputes.
+- `GET /api/v1/collections/analytics/aging` (`collections.analytics.read`) &mdash; Receivables aging analysis across 6 buckets (`not_yet_due`, `1_30`, `31_60`, `61_90`, `91_120`, `over_120`) segregated strictly by currency.
+- `POST /api/v1/collections/cases` (`collections.cases.create`) &mdash; Open new collection case. Auto-generates `CAS-YYYYMM-XXXXX` reference and computes initial priority score.
+- `GET /api/v1/collections/cases` (`collections.cases.read`) &mdash; List collection cases with search, pagination (`page`, `limit`), and filters (`caseStatus`, `priorityBand`, `assignedTo`).
+- `GET /api/v1/collections/cases/:id` (`collections.cases.read`) &mdash; Fetch complete case details including customer snapshot, tasks, promises, disputes, history, and communication activity timeline.
+- `PATCH /api/v1/collections/cases/:id` (`collections.cases.manage`) &mdash; Update case status, priority band, notes, or assignee.
+- `POST /api/v1/collections/cases/:id/recalculate-priority` (`collections.cases.manage`) &mdash; On-demand re-execution of 6-factor prioritization scoring engine.
+- `GET /api/v1/collections/cases/:id/history` (`collections.cases.read`) &mdash; Audit trail of case state and priority transitions.
+- `POST /api/v1/collections/cases/:id/promises` (`collections.promises.create`) &mdash; Record debtor promise to pay. Invariant: Does not alter invoice balance upon creation.
+- `GET /api/v1/collections/cases/:id/promises` (`collections.promises.read`) &mdash; List promises to pay for a case.
+- `PATCH /api/v1/collections/promises/:id/status` (`collections.promises.manage`) &mdash; Update promise status (`pending`, `fulfilled`, `partially_fulfilled`, `broken`, `cancelled`).
+- `POST /api/v1/collections/promises/:id/evaluate` (`collections.promises.manage`) &mdash; Authoritatively evaluate promise fulfillment against Payments Service allocations.
+- `POST /api/v1/collections/cases/:id/disputes` (`collections.disputes.create`) &mdash; Raise billing dispute across 8 supported categories.
+- `GET /api/v1/collections/cases/:id/disputes` (`collections.disputes.read`) &mdash; List disputes for a case.
+- `PATCH /api/v1/collections/disputes/:id/resolve` (`collections.disputes.resolve`) &mdash; Resolve dispute with non-destructive resolution outcome (`upheld`, `denied`, `partially_upheld`, `withdrawn`).
+- `POST /api/v1/collections/cases/:id/tasks` (`collections.tasks.create`) &mdash; Schedule follow-up collection task.
+- `GET /api/v1/collections/cases/:id/tasks` (`collections.tasks.read`) &mdash; List tasks for a case.
+- `PATCH /api/v1/collections/tasks/:id` (`collections.tasks.manage`) &mdash; Update task status, due date, or complete task.
+- `POST /api/v1/collections/cases/:id/activities` (`collections.cases.manage`) &mdash; Log debtor communication activity.
+- `POST /api/v1/collections/rules` (`collections.rules.manage`) &mdash; Define automation rule.
+- `GET /api/v1/collections/rules` (`collections.rules.read`) &mdash; List automation rules.
+- `POST /api/v1/collections/rules/execute` (`collections.rules.execute`) &mdash; Trigger automated rule evaluation.
+- `GET /api/v1/collections/docs/openapi.json` &mdash; OpenAPI 3.0 specification.
+- `GET /health` &mdash; Microservice health probe.
+
+---
+
+## 12. Standard Error Envelope Format
 
 All unhandled errors and operational client exceptions return a structured error response:
 

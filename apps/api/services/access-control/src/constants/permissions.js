@@ -279,6 +279,97 @@ export const PERMISSION_CATALOGUE = Object.freeze([
     description: 'Record and track payment promises and follow-up schedules',
     resource_type: 'collection'
   },
+  {
+    permission_key: 'collections.cases.create',
+    module: 'collections',
+    action: 'cases.create',
+    description: 'Create and open customer or invoice collection cases',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.cases.update',
+    module: 'collections',
+    action: 'cases.update',
+    description: 'Update collection case details, notes, priority, and next follow-up dates',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.cases.assign',
+    module: 'collections',
+    action: 'cases.assign',
+    description: 'Assign or reassign collection cases to debt recovery agents',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.cases.close',
+    module: 'collections',
+    action: 'cases.close',
+    description: 'Formally close resolved, settled, or administratively closed collection cases',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.tasks.create',
+    module: 'collections',
+    action: 'tasks.create',
+    description: 'Create manual and scheduled recovery tasks and reminders',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.tasks.update',
+    module: 'collections',
+    action: 'tasks.update',
+    description: 'Complete, cancel, reassign, or modify collection recovery tasks',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.promises.create',
+    module: 'collections',
+    action: 'promises.create',
+    description: 'Log formal customer promise-to-pay commitments',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.promises.manage',
+    module: 'collections',
+    action: 'promises.manage',
+    description: 'Cancel, update, and manage promise-to-pay records and tracking',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.disputes.create',
+    module: 'collections',
+    action: 'disputes.create',
+    description: 'Log and open customer invoice dispute cases',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.disputes.manage',
+    module: 'collections',
+    action: 'disputes.manage',
+    description: 'Review, assign, update, and resolve collection disputes',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.rules.manage',
+    module: 'collections',
+    action: 'rules.manage',
+    description: 'Configure and govern automated collection trigger-action workflow rules',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.reports.view',
+    module: 'collections',
+    action: 'reports.view',
+    description: 'View receivables aging analysis, collector performance, and recovery metrics',
+    resource_type: 'collection'
+  },
+  {
+    permission_key: 'collections.reports.export',
+    module: 'collections',
+    action: 'reports.export',
+    description: 'Export collection portfolios, aging ledgers, and recovery audit reports',
+    resource_type: 'collection'
+  },
 
   // --- Financial & Operational Reports ---
   {

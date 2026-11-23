@@ -17,7 +17,8 @@ This document defines the exact boundary, ownership, key operations, and phase a
 | **Invoicing Service** | `apps/api/services/invoices` | Module 7 | **Implemented** | B2B GST invoice drafts, issuance, sequential `INV-XXXXXX` numbers, immutable customer/product & tax snapshots, voiding, revisions, PDF rendering |
 | **Payment Service** | `apps/api/services/payments` | Module 8 | **Implemented** | Manual payment recording across methods, sequential `PAY-XXXXXX` numbers, multi-invoice allocation, controlled reversals, bounded refunds, receipt generation |
 | **Reconciliation Service** | `apps/api/services/reconciliation` | Module 9 | **Implemented** | Bank account config, CSV parsing & mapping, transaction deduplication, 5-tier explainable matching, session lifecycle, separation of duties, exceptions |
-| **Web Frontend** | `apps/web` | Module 0–9 | **Implemented** | Single-page UI, layout shells, useAuthorization hook, Can component, Customers, Products, Invoices, Payments & Reconciliation Portals |
+| **Collections Service** | `apps/api/services/collections` | Module 10 | **Implemented** | Prioritization engine (0-100 scoring), 6-bucket aging analysis, promise-to-pay lifecycle, billing dispute resolution, automated dunning rules, outbox |
+| **Web Frontend** | `apps/web` | Module 0–10 | **Implemented** | Single-page UI, layout shells, useAuthorization hook, Can component, Customers, Products, Invoices, Payments, Reconciliation & Collections Portals |
 | **Shared Package** | `packages/shared` | Module 0 | **Implemented** | Standard errors, structured logger, CloudEvents envelopes, Zod primitives |
 | **Vendor Service** | `apps/api/services/vendor` | Future | Planned | Supplier records, procurement agreements, bank details, vendor ledger links |
 | **Inventory Service** | `apps/api/services/inventory` | Future | Planned | Multi-warehouse stock tracking, reservations, batch/serial tracking, transfers |
@@ -138,3 +139,30 @@ This document defines the exact boundary, ownership, key operations, and phase a
   - Transactional Outbox pattern publishing CloudEvents v1.0 standard events to RabbitMQ topic exchange `vyapaar.events.topic`.
   - Swagger UI documentation at `/api/v1/payments/docs`.
 - **Constraints**: Validates Auth Service JWTs via shared secret; verifies organization context via middleware; communicates with Customers Service (4004) and Invoices Service (4006) strictly via authenticated REST APIs or RabbitMQ domain events. Performs zero direct database access or foreign keys into upstream services. Never uses IEEE-754 floating-point arithmetic for financial amounts. Never deletes posted financial records.
+
+### 2.8. Reconciliation Microservice (`apps/api/services/reconciliation`) &mdash; Implemented in Module 9
+- **Boundary**: Internal bank reconciliation and statement matching microservice on port 4008.
+- **Responsibilities**:
+  - Bank account configuration with masked identifiers (`••••1234`) and cryptographic hashes.
+  - Robust CSV parser with RFC-4180 parsing, multi-format date extraction, and balance validation.
+  - Deterministic SHA-256 transaction hash deduplication (`transaction_hash`).
+  - Explainable 5-tier matching engine (Rules 1-5) with 0-100 confidence scoring.
+  - Interactive manual matching split-view and batch auto-matching.
+  - Reconciliation session lifecycle with strict separation of duties.
+  - Discrepancy exception registry with assignees and audit resolution notes.
+  - Inbound AMQP payment reversal compensation consumer.
+  - Transactional Outbox pattern emitting CloudEvents v1.0 standard events to `vyapaar.events.topic`.
+- **Constraints**: No raw account numbers stored; zero cross-database queries into Payments or Invoices tables; strict currency matching invariants.
+
+### 2.9. Collections Microservice (`apps/api/services/collections`) &mdash; Implemented in Module 10
+- **Boundary**: Internal receivables intelligence, recovery, and dunning automation microservice on port 4009.
+- **Responsibilities**:
+  - Receivables aging analysis across 6 buckets (`not_yet_due`, `1_30`, `31_60`, `61_90`, `91_120`, `over_120`) with strict currency isolation.
+  - Explainable prioritization engine with deterministic scoring (0–100) across 6 weighted factors.
+  - Promise-to-pay lifecycle (`pending`, `fulfilled`, `partially_fulfilled`, `broken`, `cancelled`) evaluated against authoritative payment allocations.
+  - Structured billing dispute workflow across 8 dispute reasons with non-destructive resolution outcomes (`upheld`, `denied`, `partially_upheld`, `withdrawn`).
+  - Automated collection rules engine (overdue reminder tasks, broken promise escalations, auto-resolution) with idempotency keys.
+  - Task and append-only activity tracking for debtor interactions.
+  - Transactional Outbox pattern publishing CloudEvents v1.0 standard events to RabbitMQ topic exchange `vyapaar.events.topic`.
+  - Inbound AMQP consumer handling `payment.allocated.v1`, `payment.created.v1`, `invoice.voided.v1`, and `organization.suspended.v1`.
+- **Constraints**: A promise is never treated as received cash; never reduces invoice balances on promise creation; never alters invoices or reverses payments directly; communicates strictly via REST APIs and RabbitMQ events.

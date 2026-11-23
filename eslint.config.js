@@ -44,6 +44,7 @@ export default [
       }
     },
     rules: {
+      'no-empty': ['error', { allowEmptyCatch: true }],
       'no-unused-vars': [
         'warn',
         {

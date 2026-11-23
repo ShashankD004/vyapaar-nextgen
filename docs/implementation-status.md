@@ -14,7 +14,35 @@
 | **Module 7** | **Invoices Microservice (B2B GST Invoicing)** | **COMPLETE** | Invoices Microservice (`apps/api/services/invoices`, Port 4006), 8-table schema (`invoices`, `invoice_lines`, `invoice_number_sequences`, `invoice_status_history`, `invoice_tax_snapshots`, `invoice_activity`, `outbox_events`, `processed_events`), exact BigInt fixed-point decimal engine (`@vyapaar/shared/money`) with ISO currency precision (`JPY`=0, `KWD`=3, `INR`=2), configurable concurrency-safe sequential numbering (`/numbering-config`), draft edit/preview/delete & immutable issuance snapshots, controlled void/revise & PDF 1.4 rendering, idempotent settlement consumer, Gateway `/api/v1/invoices` proxy (`activeServicesCount: 6`), React Invoices UI (`/invoices`) + React Testing Library tests, Dockerfile |
 | **Module 8** | **Payments Microservice (Payments & Settlement)** | **COMPLETE** | Payments Microservice (`apps/api/services/payments`, Port 4007), 8-table schema (`payments`, `payment_allocations`, `payment_reversals`, `payment_refunds`, `payment_activity`, `payment_reference_sequences`, `outbox_events`, `processed_events`), concurrency-safe `PAY-XXXXXX` references, multi-invoice allocations, partial settlement & unallocated tracking, controlled reversals & refunds, exact BigInt decimal math, Transactional Outbox CloudEvents v1.0, Gateway `/api/v1/payments` proxy (`activeServicesCount: 7`), React Payments UI (`/payments`), 19 backend Vitest tests + 6 frontend RTL tests, Dockerfile |
 | **Module 9** | **Reconciliation Microservice (Bank Statement Matching)** | **COMPLETE** | Reconciliation Microservice (`apps/api/services/reconciliation`, Port 4008), 10-table schema (`bank_accounts`, `bank_statements`, `bank_transactions`, `reconciliation_sessions`, `reconciliation_matches`, `reconciliation_exceptions`, `reconciliation_activity`, `reconciliation_sequences`, `outbox_events`, `processed_events`), 11 new permissions (68 master catalogue total), masked bank accounts, robust CSV parser with column mapping and balance discrepancy validation, deterministic SHA-256 transaction hash deduplication, 5-tier explainable matching engine (Rules 1-5) with 0-100 confidence scoring, interactive manual matching split-view, session lifecycle with strict separation of duties, discrepancy exception registry with assignment and resolution notes, payment reversal compensation consumer, Transactional CloudEvents Outbox, Gateway `/api/v1/reconciliation` proxy (`activeServicesCount: 8`), React Reconciliation UI (`/reconciliation`), 25 backend Vitest tests + 5 frontend RTL tests, Dockerfile |
-| Module 10 | Collections Intelligence & Workflow Engine | Up Next | Automated dunning, payment reminders, aging analysis, workflow state machine |
+| **Module 10** | **Collections Intelligence & Cash Recovery Microservice** | **COMPLETE** | Collections Microservice (`apps/api/services/collections`, Port 4009), 10-table schema (`collection_cases`, `collection_tasks`, `collection_activities`, `collection_promises`, `collection_disputes`, `collection_rules`, `collection_rule_executions`, `collection_case_history`, `collection_sequences`, `outbox_events`, `processed_events`), explainable 0-100 prioritization scoring across 6 factor weights, 6-bucket receivables aging analysis (`not_yet_due`, `1_30`, `31_60`, `61_90`, `91_120`, `over_120`) with strict currency isolation, promise-to-pay lifecycle evaluated against authoritative payment allocations, 8-reason billing dispute workflow with non-destructive resolution outcomes, automated collection rules engine with idempotency keys, transactional CloudEvents outbox, inbound AMQP event consumer, API Gateway proxy (`activeServicesCount: 9`), React Collections UI (`/collections`), 23 backend Vitest tests + 5 frontend RTL tests, Dockerfile |
+| Module 11 | Cash-Flow Intelligence & Forecasting Microservice | Up Next | Direct/indirect cash flow forecasting, scenario simulation, liquidity analytics, working capital metrics |
+
+---
+
+## 2. Module 10 Completion Audit Checklist
+
+### 2.1. Version Control & Git Strategy
+- [x] Dedicated branch `module-10-collections` branched cleanly from latest verified `develop`.
+- [x] Modules 0–9 verified and preserved without regression.
+- [x] Monorepo workspace configuration updated cleanly (`apps/api/services/collections`).
+- [x] Zero sensitive files committed (no `.env`, secrets, or credentials).
+
+### 2.2. Collections Microservice Architecture (`apps/api/services/collections`)
+- [x] Standalone Express microservice on port `4009` with ES modules, Zod validation, Pino logging, `/health`, `/ready`, and `/api/v1/collections/docs/openapi.json`.
+- [x] Sequelize persistence & migration (`migrations/20261113000001-create-collections-tables.cjs`) creating 10 tables (`collection_cases`, `collection_tasks`, `collection_activities`, `collection_promises`, `collection_disputes`, `collection_rules`, `collection_rule_executions`, `collection_case_history`, `collection_sequences`, `outbox_events`, `processed_events`).
+- [x] Concurrency-safe atomic reference generator `CAS-YYYYMM-XXXXX` per organization tenant.
+- [x] Explainable prioritization engine with deterministic scoring (0–100) and transparent factor points (Days overdue: 0–25, Outstanding amount: 0–20, Broken promises: 0–20, Payment history: 0–15, Recency of activity: 0–10, Active disputes: 0–10) yielding priority bands (`critical`, `high`, `medium`, `low`).
+- [x] Receivables aging analysis engine with 6 buckets (`not_yet_due`, `1_30`, `31_60`, `61_90`, `91_120`, `over_120`), strict currency segregation (no cross-currency summing), and exact decimal arithmetic.
+- [x] Promise-to-pay lifecycle (`pending`, `fulfilled`, `partially_fulfilled`, `broken`, `cancelled`) evaluated strictly against authoritative payment allocations from Payments Service (Port 4007). Invariant: A promise is never a payment; never reduce invoice balances on promise creation.
+- [x] Structured billing dispute workflow (`incorrect_amount`, `incorrect_tax`, `duplicate_invoice`, etc.) with resolution outcomes (`upheld`, `denied`, `partially_upheld`, `withdrawn`) without modifying invoices or reversing payments automatically.
+- [x] Automated collection rules engine (overdue reminder tasks, broken promise escalations, dispute follow-up, settled case auto-resolution) with execution tracking.
+- [x] Task and append-only activity tracking for debtor interactions.
+- [x] Transactional Outbox pattern publishing CloudEvents v1.0 standard events to RabbitMQ topic exchange `vyapaar.events.topic`.
+- [x] Inbound AMQP consumer handling `payment.allocated.v1`, `payment.created.v1`, `invoice.voided.v1`, `organization.suspended.v1`.
+- [x] API Gateway integration on Port 4000: proxy `/api/v1/collections` -> port 4009, active services count updated to 9.
+- [x] Web frontend (`apps/web/src/features/collections/`): `CollectionsDashboard`, `CreateCaseModal`, `CaseDetailModal`, `PromiseModal`, `DisputeModal`, `TaskModal`, `CollectionsPage`, router updates (`/collections`, `/collections/:id`), sidebar navigation, and header badge.
+- [x] Containerized via `Dockerfile` and configured in `docker-compose.yml` under `services` profile.
+- [x] 23 backend Vitest tests (unit, security, concurrency, outbox) + 5 frontend React Testing Library tests passing.
 
 ---
 

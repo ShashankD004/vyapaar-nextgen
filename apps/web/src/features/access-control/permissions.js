@@ -53,8 +53,22 @@ export const PERMISSIONS = Object.freeze({
   RECONCILIATION_REPORTS_EXPORT: 'reconciliation.reports.export',
 
   // Collections & Recovery
-  COLLECTIONS_MANAGE: 'collections.manage',
-  COLLECTIONS_COMMUNICATE: 'collections.communicate',
+  COLLECTIONS_READ: 'collections.read',
+  COLLECTIONS_ASSIGN: 'collections.assign',
+  COLLECTIONS_MANAGE_PROMISES: 'collections.manage_promises',
+  COLLECTIONS_CASES_CREATE: 'collections.cases.create',
+  COLLECTIONS_CASES_UPDATE: 'collections.cases.update',
+  COLLECTIONS_CASES_ASSIGN: 'collections.cases.assign',
+  COLLECTIONS_CASES_CLOSE: 'collections.cases.close',
+  COLLECTIONS_TASKS_CREATE: 'collections.tasks.create',
+  COLLECTIONS_TASKS_UPDATE: 'collections.tasks.update',
+  COLLECTIONS_PROMISES_CREATE: 'collections.promises.create',
+  COLLECTIONS_PROMISES_MANAGE: 'collections.promises.manage',
+  COLLECTIONS_DISPUTES_CREATE: 'collections.disputes.create',
+  COLLECTIONS_DISPUTES_MANAGE: 'collections.disputes.manage',
+  COLLECTIONS_RULES_MANAGE: 'collections.rules.manage',
+  COLLECTIONS_REPORTS_VIEW: 'collections.reports.view',
+  COLLECTIONS_REPORTS_EXPORT: 'collections.reports.export',
 
   // Financial Reports
   REPORTS_READ: 'reports.read',
