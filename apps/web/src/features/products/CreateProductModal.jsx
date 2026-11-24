@@ -26,7 +26,9 @@ export function CreateProductModal({
     sellingPrice: '',
     purchaseCost: '',
     currency: 'INR',
-    isTaxInclusive: false
+    isTaxInclusive: false,
+    trackInventory: false,
+    reorderLevel: ''
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
@@ -86,7 +88,9 @@ export function CreateProductModal({
           ? { purchaseCost: form.purchaseCost }
           : {}),
         currency: form.currency || 'INR',
-        isTaxInclusive: Boolean(form.isTaxInclusive)
+        isTaxInclusive: Boolean(form.isTaxInclusive),
+        trackInventory: Boolean(form.trackInventory),
+        reorderLevel: form.reorderLevel !== '' ? Number(form.reorderLevel) : null
       };
       await onSubmit(payload);
       onClose();
@@ -306,7 +310,7 @@ export function CreateProductModal({
               </div>
             )}
 
-            <div className="sm:col-span-2">
+            <div className="sm:col-span-2 flex flex-wrap items-center gap-6">
               <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
@@ -316,7 +320,33 @@ export function CreateProductModal({
                 />
                 <span>Selling price is inclusive of GST/tax</span>
               </label>
+
+              <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.trackInventory}
+                  onChange={(e) => setForm({ ...form, trackInventory: e.target.checked })}
+                  className="rounded border-slate-700 bg-slate-950 text-indigo-500"
+                />
+                <span>Track inventory stock</span>
+              </label>
             </div>
+
+            {form.trackInventory && (
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">
+                  Reorder Level (Alert threshold)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={form.reorderLevel}
+                  onChange={(e) => setForm({ ...form, reorderLevel: e.target.value })}
+                  placeholder="e.g. 10 units"
+                  className="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-lg text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+            )}
 
             <div className="sm:col-span-2">
               <label className="block text-xs font-medium text-slate-300 mb-1">Description</label>

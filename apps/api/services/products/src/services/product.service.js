@@ -37,10 +37,23 @@ function toSlug(name) {
     .slice(0, 150) || 'category';
 }
 
+function escapeCsvCell(val) {
+  if (val === null || val === undefined) return '';
+  const str = String(val);
+  if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
 export function serializeProduct(product, { canReadCost = false } = {}) {
   if (!product) return null;
   const plain = typeof product.toJSON === 'function' ? product.toJSON() : { ...product };
   plain.selling_price = formatMoney(plain.selling_price) || '0.00';
+  plain.track_inventory = Boolean(plain.track_inventory);
+  plain.reorder_level = plain.reorder_level !== null && plain.reorder_level !== undefined
+    ? Number(plain.reorder_level)
+    : null;
 
   if (canReadCost) {
     plain.purchase_cost = plain.purchase_cost !== null && plain.purchase_cost !== undefined
@@ -144,6 +157,8 @@ export class ProductService {
           purchase_cost: payload.purchaseCost !== undefined ? payload.purchaseCost : null,
           currency: payload.currency || 'INR',
           is_tax_inclusive: Boolean(payload.isTaxInclusive),
+          track_inventory: Boolean(payload.trackInventory),
+          reorder_level: payload.reorderLevel !== undefined ? payload.reorderLevel : null,
           status: PRODUCT_STATUSES.ACTIVE,
           metadata: payload.metadata || null,
           created_by: actorId || null,
@@ -300,6 +315,8 @@ export class ProductService {
       if (payload.purchaseCost !== undefined) updateFields.purchase_cost = payload.purchaseCost;
       if (payload.currency !== undefined) updateFields.currency = payload.currency;
       if (payload.isTaxInclusive !== undefined) updateFields.is_tax_inclusive = payload.isTaxInclusive;
+      if (payload.trackInventory !== undefined) updateFields.track_inventory = Boolean(payload.trackInventory);
+      if (payload.reorderLevel !== undefined) updateFields.reorder_level = payload.reorderLevel;
       if (payload.metadata !== undefined) updateFields.metadata = payload.metadata;
 
       await productRepository.update(existing, updateFields, { transaction });
@@ -630,6 +647,338 @@ export class ProductService {
       created,
       skipped,
       errors
+    };
+  }
+
+  async importPreview(organizationId, items) {
+    const rows = [];
+    const seenBatchSkus = new Set();
+    let validCount = 0;
+    let invalidCount = 0;
+    let duplicateCount = 0;
+
+    for (let i = 0; i < items.length; i += 1) {
+      const raw = items[i];
+      const errors = [];
+      const rowNum = i + 1;
+
+      const name = raw.name ? String(raw.name).trim() : '';
+      if (!name) {
+        errors.push('Product name is required');
+      }
+
+      const rawSku = raw.sku ? String(raw.sku).trim().toUpperCase() : null;
+      let isDuplicate = false;
+      let existing = null;
+
+      if (rawSku) {
+        if (!/^[A-Za-z0-9._-]+$/.test(rawSku)) {
+          errors.push('SKU contains invalid characters');
+        } else if (seenBatchSkus.has(rawSku)) {
+          isDuplicate = true;
+          duplicateCount += 1;
+        } else {
+          seenBatchSkus.add(rawSku);
+          existing = await productRepository.findBySkuAndOrg(rawSku, organizationId);
+          if (existing) {
+            isDuplicate = true;
+            duplicateCount += 1;
+          }
+        }
+      }
+
+      const sellingPrice = raw.sellingPrice ?? raw.selling_price;
+      if (sellingPrice === undefined || sellingPrice === null || sellingPrice === '') {
+        errors.push('Selling price is required');
+      } else {
+        const num = Number(sellingPrice);
+        if (!Number.isFinite(num) || num < 0) {
+          errors.push('Selling price must be a non-negative number');
+        }
+      }
+
+      const productType = (raw.productType || raw.product_type || 'good').toLowerCase();
+      if (!['good', 'service'].includes(productType)) {
+        errors.push("Product type must be 'good' or 'service'");
+      }
+
+      const valid = errors.length === 0;
+      if (valid) {
+        validCount += 1;
+      } else {
+        invalidCount += 1;
+      }
+
+      rows.push({
+        rowNumber: rowNum,
+        valid,
+        sku: rawSku || 'AUTO-GENERATE',
+        name: name || 'Untitled',
+        productType,
+        sellingPrice:
+          sellingPrice !== undefined && sellingPrice !== null && sellingPrice !== ''
+            ? formatMoney(sellingPrice)
+            : null,
+        isDuplicate,
+        existingId: existing ? existing.id : null,
+        errors
+      });
+    }
+
+    return {
+      totalRows: items.length,
+      validCount,
+      invalidCount,
+      duplicateCount,
+      rows
+    };
+  }
+
+  async importExecute(
+    organizationId,
+    items,
+    duplicateStrategy = 'reject_duplicates',
+    actorId,
+    { correlationId, canUpdateCost = false, canReadCost = false } = {}
+  ) {
+    const preview = await this.importPreview(organizationId, items);
+
+    if (duplicateStrategy === 'reject_duplicates' && preview.duplicateCount > 0) {
+      const duplicateSkus = preview.rows.filter((r) => r.isDuplicate).map((r) => r.sku);
+      throw new ConflictError(
+        `Import rejected: Duplicate SKUs detected (${duplicateSkus.slice(0, 5).join(', ')}) with strategy 'reject_duplicates'`
+      );
+    }
+
+    const created = [];
+    const updated = [];
+    const skipped = [];
+    const errors = [];
+
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      const previewRow = preview.rows[i];
+      const rowNum = i + 1;
+
+      if (!previewRow.valid && !previewRow.isDuplicate) {
+        errors.push({
+          rowNumber: rowNum,
+          sku: previewRow.sku,
+          name: previewRow.name,
+          error: previewRow.errors.join('; ')
+        });
+        continue;
+      }
+
+      const sku = item.sku ? String(item.sku).trim().toUpperCase() : null;
+
+      try {
+        if (sku) {
+          const existing = await productRepository.findBySkuAndOrg(sku, organizationId);
+          if (existing) {
+            if (duplicateStrategy === 'skip_existing') {
+              skipped.push({
+                rowNumber: rowNum,
+                sku: existing.sku,
+                name: existing.name,
+                reason: 'SKU already exists (skipped by policy)'
+              });
+              continue;
+            } else if (duplicateStrategy === 'update_existing') {
+              const updatedItem = await this.updateProduct(
+                organizationId,
+                existing.id,
+                {
+                  name: item.name,
+                  description: item.description,
+                  productType: item.productType || item.product_type,
+                  categoryId: item.categoryId || item.category_id,
+                  subcategoryId: item.subcategoryId || item.subcategory_id,
+                  unitId: item.unitId || item.unit_id,
+                  taxCategoryId: item.taxCategoryId || item.tax_category_id,
+                  hsnSacCode: item.hsnSacCode || item.hsn_sac_code,
+                  sellingPrice: item.sellingPrice ?? item.selling_price,
+                  purchaseCost: item.purchaseCost ?? item.purchase_cost,
+                  currency: item.currency || 'INR',
+                  isTaxInclusive: item.isTaxInclusive ?? item.is_tax_inclusive,
+                  trackInventory: item.trackInventory ?? item.track_inventory,
+                  reorderLevel: item.reorderLevel ?? item.reorder_level,
+                  priceChangeReason: item.priceChangeReason || 'Catalog bulk import update'
+                },
+                actorId,
+                {
+                  correlationId,
+                  canUpdatePrice: true,
+                  canUpdateCost,
+                  canReadCost
+                }
+              );
+              updated.push(updatedItem);
+              continue;
+            }
+          }
+        }
+
+        const createdItem = await this.createProduct(
+          organizationId,
+          {
+            name: item.name,
+            sku: sku || undefined,
+            productType: item.productType || item.product_type || 'good',
+            description: item.description || null,
+            categoryId: item.categoryId || item.category_id || null,
+            subcategoryId: item.subcategoryId || item.subcategory_id || null,
+            unitId: item.unitId || item.unit_id || null,
+            taxCategoryId: item.taxCategoryId || item.tax_category_id || null,
+            hsnSacCode: item.hsnSacCode || item.hsn_sac_code || null,
+            sellingPrice: item.sellingPrice ?? item.selling_price,
+            purchaseCost: item.purchaseCost ?? item.purchase_cost,
+            currency: item.currency || 'INR',
+            isTaxInclusive: Boolean(item.isTaxInclusive ?? item.is_tax_inclusive),
+            trackInventory: Boolean(item.trackInventory ?? item.track_inventory),
+            reorderLevel: item.reorderLevel ?? item.reorder_level ?? null
+          },
+          actorId,
+          { correlationId, canUpdateCost, canReadCost }
+        );
+        created.push(createdItem);
+      } catch (err) {
+        errors.push({
+          rowNumber: rowNum,
+          sku: item.sku || null,
+          name: item.name || 'Unknown',
+          error: err.message
+        });
+      }
+    }
+
+    await productPublisher.publish({
+      type: PRODUCT_EVENT_TYPES.PRODUCT_IMPORT_COMPLETED,
+      aggregateType: 'product_catalog',
+      aggregateId: organizationId,
+      organizationId,
+      actorId,
+      correlationId,
+      data: {
+        organization_id: organizationId,
+        strategy: duplicateStrategy,
+        total_rows: items.length,
+        created_count: created.length,
+        updated_count: updated.length,
+        skipped_count: skipped.length,
+        error_count: errors.length
+      }
+    });
+
+    return {
+      totalRows: items.length,
+      importedCount: created.length,
+      updatedCount: updated.length,
+      skippedCount: skipped.length,
+      errorCount: errors.length,
+      created,
+      updated,
+      skipped,
+      errors
+    };
+  }
+
+  async exportProducts(
+    organizationId,
+    query,
+    format = 'json',
+    actorId,
+    { correlationId, canReadCost = false } = {}
+  ) {
+    const products = await productRepository.listAllForExport(organizationId, query);
+
+    await productPublisher.publish({
+      type: PRODUCT_EVENT_TYPES.PRODUCT_EXPORTED,
+      aggregateType: 'product_catalog',
+      aggregateId: organizationId,
+      organizationId,
+      actorId,
+      correlationId,
+      data: {
+        organization_id: organizationId,
+        format,
+        item_count: products.length
+      }
+    });
+
+    if (format === 'csv') {
+      const headers = [
+        'ID',
+        'SKU',
+        'Name',
+        'Product Type',
+        'Category',
+        'Subcategory',
+        'Unit',
+        'Tax Slab',
+        'Tax Rate %',
+        'HSN/SAC',
+        'Selling Price',
+        'Purchase Cost',
+        'Currency',
+        'Tax Inclusive',
+        'Track Inventory',
+        'Reorder Level',
+        'Status',
+        'Created At'
+      ];
+
+      const rows = products.map((p) => {
+        const plain = p.toJSON ? p.toJSON() : p;
+        const categoryName = p.category ? p.category.name : '';
+        const subcategoryName = p.subcategory ? p.subcategory.name : '';
+        const unitCode = p.unit ? p.unit.code : '';
+        const taxName = p.taxCategory ? p.taxCategory.name : '';
+        const taxRate = p.taxCategory ? p.taxCategory.tax_rate : '';
+        const costStr = canReadCost
+          ? plain.purchase_cost !== null && plain.purchase_cost !== undefined
+            ? formatMoney(plain.purchase_cost)
+            : ''
+          : 'REDACTED';
+
+        return [
+          escapeCsvCell(plain.id),
+          escapeCsvCell(plain.sku),
+          escapeCsvCell(plain.name),
+          escapeCsvCell(plain.product_type),
+          escapeCsvCell(categoryName),
+          escapeCsvCell(subcategoryName),
+          escapeCsvCell(unitCode),
+          escapeCsvCell(taxName),
+          escapeCsvCell(taxRate),
+          escapeCsvCell(plain.hsn_sac_code || ''),
+          escapeCsvCell(formatMoney(plain.selling_price)),
+          escapeCsvCell(costStr),
+          escapeCsvCell(plain.currency || 'INR'),
+          escapeCsvCell(plain.is_tax_inclusive ? 'TRUE' : 'FALSE'),
+          escapeCsvCell(plain.track_inventory ? 'TRUE' : 'FALSE'),
+          escapeCsvCell(plain.reorder_level ?? ''),
+          escapeCsvCell(plain.status),
+          escapeCsvCell(plain.created_at ? new Date(plain.created_at).toISOString() : '')
+        ].join(',');
+      });
+
+      const csvContent = [headers.join(','), ...rows].join('\r\n');
+      return {
+        format: 'csv',
+        contentType: 'text/csv; charset=utf-8',
+        filename: `products-export-${new Date().toISOString().slice(0, 10)}.csv`,
+        data: csvContent,
+        count: products.length
+      };
+    }
+
+    return {
+      format: 'json',
+      contentType: 'application/json',
+      filename: `products-export-${new Date().toISOString().slice(0, 10)}.json`,
+      data: products.map((p) => serializeProduct(p, { canReadCost })),
+      count: products.length
     };
   }
 

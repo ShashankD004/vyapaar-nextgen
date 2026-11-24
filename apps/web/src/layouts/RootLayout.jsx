@@ -188,7 +188,7 @@ export function RootLayout() {
           <div className="flex items-center gap-4 text-sm">
             <NotificationBell />
             <span className="text-xs bg-slate-800 px-3 py-1 rounded-md text-slate-300 border border-slate-700">
-              Module 15: Access Control Hardened
+              Module 16: Products Hardened
             </span>
           </div>
         </div>

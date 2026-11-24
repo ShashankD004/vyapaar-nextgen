@@ -7,7 +7,9 @@ import {
   RefreshCw,
   Plus,
   FolderTree,
-  Scale
+  Scale,
+  Upload,
+  Download
 } from 'lucide-react';
 import { Can, PERMISSIONS, useAuthorization } from '../access-control/index.js';
 import { ProductDashboard } from './ProductDashboard.jsx';
@@ -15,6 +17,7 @@ import { ProductList } from './ProductList.jsx';
 import { CreateProductModal } from './CreateProductModal.jsx';
 import { EditProductModal } from './EditProductModal.jsx';
 import { ProductDetail } from './ProductDetail.jsx';
+import { ProductImportModal } from './ProductImportModal.jsx';
 import { CategoryManagerModal } from './CategoryManagerModal.jsx';
 import { UnitTaxManagerModal } from './UnitTaxManagerModal.jsx';
 import {
@@ -30,7 +33,8 @@ import {
   fetchProductUnits,
   createProductUnit,
   fetchProductTaxCategories,
-  createProductTaxCategory
+  createProductTaxCategory,
+  exportProducts
 } from '../../services/api.js';
 
 export function ProductsPage() {
@@ -64,6 +68,7 @@ export function ProductsPage() {
   const [loading, setLoading] = useState(false);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
   const [isUnitsTaxOpen, setIsUnitsTaxOpen] = useState(false);
@@ -153,6 +158,39 @@ export function ProductsPage() {
     }
   }
 
+  async function handleExport(format = 'csv') {
+    try {
+      const res = await exportProducts(filters, format, token, organizationId);
+      if (format === 'csv') {
+        const csvText = typeof res.data === 'string' ? res.data : String(res.data || '');
+        const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', res.filename || `products-${Date.now()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      } else {
+        const blob = new Blob([JSON.stringify(res.data, null, 2)], {
+          type: 'application/json'
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', res.filename || `products-${Date.now()}.json`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+      notify('success', `Exported ${res.count ?? 'catalog'} items successfully`);
+    } catch (err) {
+      notify('error', err.message || 'Failed to export products');
+    }
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {toast && (
@@ -223,6 +261,27 @@ export function ProductsPage() {
               >
                 <RefreshCw className="w-4 h-4" />
               </button>
+
+              <button
+                type="button"
+                onClick={() => handleExport('csv')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
+                title="Export catalog items as CSV"
+              >
+                <Download className="w-3.5 h-3.5 text-sky-400" />
+                <span>Export</span>
+              </button>
+
+              <Can permission={PERMISSIONS.PRODUCTS_CREATE}>
+                <button
+                  type="button"
+                  onClick={() => setIsImportOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
+                >
+                  <Upload className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Import</span>
+                </button>
+              </Can>
 
               <Can permission={PERMISSIONS.PRODUCTS_CREATE}>
                 <button
@@ -359,6 +418,17 @@ export function ProductsPage() {
         onCreateTaxCategory={async (data) => {
           await createProductTaxCategory(data, token, organizationId);
           notify('success', 'Custom tax slab created');
+          await loadCatalog();
+        }}
+      />
+
+      <ProductImportModal
+        isOpen={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+        token={token}
+        organizationId={organizationId}
+        onSuccess={async () => {
+          notify('success', 'Bulk catalog import processed');
           await loadCatalog();
         }}
       />

@@ -566,6 +566,38 @@ export async function createProductTaxCategory(data, token, organizationId) {
   return parseJsonOrThrow(res);
 }
 
+export async function previewProductImport(items, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/import/preview`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ items })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function executeProductImport(items, duplicateStrategy = 'reject_duplicates', token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/import`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ items, duplicateStrategy })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function exportProducts(params = {}, format = 'json', token, organizationId) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') {
+      query.append(k, String(v));
+    }
+  });
+  query.set('format', format);
+  const res = await fetch(`${API_BASE_URL}/api/v1/products/export?${query.toString()}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
 // ============================================================================
 // Invoices Service APIs (Module 7)
 // ============================================================================

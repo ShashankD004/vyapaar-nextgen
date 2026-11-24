@@ -4,16 +4,25 @@ import { productController } from '../controllers/product.controller.js';
 import { taxCategoryController } from '../controllers/tax-category.controller.js';
 import { unitController } from '../controllers/unit.controller.js';
 import { authenticate } from '../middleware/authenticate.js';
-import { requirePermission } from '../middleware/authorization.js';
+import { requirePermission, requireAnyPermission } from '../middleware/authorization.js';
 import { organizationContext } from '../middleware/organizationContext.js';
 
 export const productRouter = Router();
 
 productRouter.use(authenticate, organizationContext);
 
-// Dashboard stats, duplicate check, bulk import
+// Dashboard stats, duplicate check, bulk import, export & advanced import
 productRouter.get('/stats', requirePermission('products.read'), (req, res, next) =>
   productController.stats(req, res, next)
+);
+productRouter.get('/export', requireAnyPermission(['products.export', 'products.read']), (req, res, next) =>
+  productController.exportProducts(req, res, next)
+);
+productRouter.post('/import/preview', requireAnyPermission(['products.create', 'products.read']), (req, res, next) =>
+  productController.importPreview(req, res, next)
+);
+productRouter.post('/import', requirePermission('products.create'), (req, res, next) =>
+  productController.importExecute(req, res, next)
 );
 productRouter.get(
   '/duplicates',

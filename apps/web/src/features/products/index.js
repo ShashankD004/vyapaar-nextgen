@@ -6,3 +6,4 @@ export { CreateProductModal } from './CreateProductModal.jsx';
 export { EditProductModal } from './EditProductModal.jsx';
 export { CategoryManagerModal } from './CategoryManagerModal.jsx';
 export { UnitTaxManagerModal } from './UnitTaxManagerModal.jsx';
+export { ProductImportModal } from './ProductImportModal.jsx';

@@ -19,7 +19,8 @@ export const ALL_PRODUCT_PERMISSIONS = [
   'products.tax.read',
   'products.tax.manage',
   'products.duplicates.check',
-  'products.activity.read'
+  'products.activity.read',
+  'products.export'
 ];
 
 export const VIEWER_PRODUCT_PERMISSIONS = [

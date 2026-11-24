@@ -187,7 +187,7 @@ export function ProductDetail({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-800 text-sm">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 mt-6 pt-6 border-t border-slate-800 text-sm">
           <div>
             <p className="text-xs text-slate-500">Category</p>
             <p className="text-slate-200 font-medium mt-0.5">
@@ -206,6 +206,14 @@ export function ProductDetail({
           <div>
             <p className="text-xs text-slate-500">HSN / SAC Code</p>
             <p className="text-slate-200 font-mono mt-0.5">{product.hsn_sac_code || '—'}</p>
+          </div>
+          <div>
+            <p className="text-xs text-slate-500">Inventory Tracking</p>
+            <p className="text-slate-200 font-medium mt-0.5">
+              {product.track_inventory
+                ? `Enabled ${product.reorder_level ? `(min ${product.reorder_level})` : ''}`
+                : 'Disabled (Non-stock)'}
+            </p>
           </div>
           <div>
             <p className="text-xs text-slate-500 flex items-center gap-1">

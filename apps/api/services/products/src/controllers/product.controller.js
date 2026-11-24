@@ -6,6 +6,9 @@ import {
   bulkCreateProductsSchema,
   createProductSchema,
   duplicateCheckSchema,
+  exportProductsQuerySchema,
+  importExecuteSchema,
+  importPreviewSchema,
   listProductsQuerySchema,
   updateProductSchema
 } from '../validators/product.validator.js';
@@ -86,6 +89,67 @@ export class ProductController {
         }
       );
       return sendCreated(res, result);
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  async importPreview(req, res, next) {
+    try {
+      const { items } = importPreviewSchema.parse(req.body);
+      const result = await productService.importPreview(req.organizationId, items);
+      return sendSuccess(res, result);
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  async importExecute(req, res, next) {
+    try {
+      const { items, duplicateStrategy } = importExecuteSchema.parse(req.body);
+      const [canUpdateCost, canReadCost] = await Promise.all([
+        checkCallerPermission(req, 'products.cost.update'),
+        checkCallerPermission(req, 'products.cost.read')
+      ]);
+      const result = await productService.importExecute(
+        req.organizationId,
+        items,
+        duplicateStrategy,
+        req.user.id,
+        {
+          correlationId: req.correlationId,
+          canUpdateCost,
+          canReadCost
+        }
+      );
+      return sendSuccess(res, result);
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  async exportProducts(req, res, next) {
+    try {
+      const query = exportProductsQuerySchema.parse(req.query);
+      const canReadCost = await checkCallerPermission(req, 'products.cost.read');
+      const result = await productService.exportProducts(
+        req.organizationId,
+        query,
+        query.format,
+        req.user.id,
+        {
+          correlationId: req.correlationId,
+          canReadCost
+        }
+      );
+
+      if (query.format === 'csv' && (req.headers.accept?.includes('text/csv') || req.query.download === 'true')) {
+        res.setHeader('Content-Type', result.contentType);
+        res.setHeader('Content-Disposition', `attachment; filename="${result.filename}"`);
+        return res.status(200).send(result.data);
+      }
+
+      return sendSuccess(res, result);
     } catch (err) {
       return next(err);
     }

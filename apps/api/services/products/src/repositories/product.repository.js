@@ -120,6 +120,7 @@ export class ProductRepository {
       subcategoryId,
       taxCategoryId,
       unitId,
+      trackInventory,
       includeArchived = false,
       page = 1,
       limit = 20,
@@ -149,6 +150,9 @@ export class ProductRepository {
     }
     if (unitId) {
       where.unit_id = unitId;
+    }
+    if (trackInventory !== undefined) {
+      where.track_inventory = trackInventory;
     }
 
     if (q && String(q).trim().length > 0) {
@@ -186,6 +190,52 @@ export class ProductRepository {
     };
   }
 
+  async listAllForExport(
+    organizationId,
+    {
+      q,
+      status,
+      productType,
+      categoryId,
+      subcategoryId,
+      taxCategoryId,
+      unitId,
+      trackInventory,
+      includeArchived = false
+    } = {}
+  ) {
+    const where = { organization_id: organizationId };
+
+    if (status) {
+      where.status = status;
+    } else if (!includeArchived) {
+      where.status = 'active';
+    }
+
+    if (productType) where.product_type = productType;
+    if (categoryId) where.category_id = categoryId;
+    if (subcategoryId) where.subcategory_id = subcategoryId;
+    if (taxCategoryId) where.tax_category_id = taxCategoryId;
+    if (unitId) where.unit_id = unitId;
+    if (trackInventory !== undefined) where.track_inventory = trackInventory;
+
+    if (q && String(q).trim().length > 0) {
+      const term = String(q).trim().toLowerCase();
+      where[Op.or] = [
+        seqWhere(fn('LOWER', col('Product.name')), { [Op.like]: `%${term}%` }),
+        seqWhere(fn('LOWER', col('Product.sku')), { [Op.like]: `%${term}%` }),
+        seqWhere(fn('LOWER', col('Product.hsn_sac_code')), { [Op.like]: `%${term}%` })
+      ];
+    }
+
+    return Product.findAll({
+      where,
+      include: DEFAULT_INCLUDES,
+      order: [['created_at', 'ASC']],
+      limit: 5000
+    });
+  }
+
   async create(data, options = {}) {
     return Product.create(data, options);
   }
@@ -202,7 +252,9 @@ export class ProductRepository {
       goodsCount,
       servicesCount,
       activeCategoriesCount,
-      uncategorizedCount
+      uncategorizedCount,
+      trackedInventoryCount,
+      taxConfiguredCount
     ] = await Promise.all([
       Product.count({ where: { organization_id: organizationId } }),
       Product.count({ where: { organization_id: organizationId, status: 'active' } }),
@@ -218,6 +270,16 @@ export class ProductRepository {
       }),
       Product.count({
         where: { organization_id: organizationId, status: 'active', category_id: null }
+      }),
+      Product.count({
+        where: { organization_id: organizationId, status: 'active', track_inventory: true }
+      }),
+      Product.count({
+        where: {
+          organization_id: organizationId,
+          status: 'active',
+          tax_category_id: { [Op.ne]: null }
+        }
       })
     ]);
 
@@ -228,7 +290,9 @@ export class ProductRepository {
       goodsCount,
       servicesCount,
       activeCategoriesCount,
-      uncategorizedCount
+      uncategorizedCount,
+      trackedInventoryCount,
+      taxConfiguredCount
     };
   }
 }

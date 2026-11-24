@@ -26,7 +26,14 @@ export const ACTIVITY_TYPES = Object.freeze({
   PRODUCT_PRICE_CHANGED: 'product.price_changed',
   PRODUCT_ARCHIVED: 'product.archived',
   PRODUCT_RESTORED: 'product.restored',
-  PRODUCT_CATEGORY_CHANGED: 'product.category_changed'
+  PRODUCT_CATEGORY_CHANGED: 'product.category_changed',
+  PRODUCT_IMPORT_COMPLETED: 'product.import_completed'
+});
+
+export const IMPORT_STRATEGIES = Object.freeze({
+  REJECT_DUPLICATES: 'reject_duplicates',
+  SKIP_EXISTING: 'skip_existing',
+  UPDATE_EXISTING: 'update_existing'
 });
 
 export const DEFAULT_SYSTEM_UNITS = Object.freeze([
