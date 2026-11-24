@@ -84,6 +84,8 @@ export const createProductSchema = z.object({
   purchaseCost: nullableMoneySchema,
   currency: currencySchema.default('INR'),
   isTaxInclusive: z.boolean().default(false),
+  trackInventory: z.boolean().default(false),
+  reorderLevel: z.coerce.number().int().min(0).optional().nullable(),
   metadata: metadataSchema
 });
 
@@ -102,6 +104,8 @@ export const updateProductSchema = z
     purchaseCost: nullableMoneySchema,
     currency: currencySchema.optional(),
     isTaxInclusive: z.boolean().optional(),
+    trackInventory: z.boolean().optional(),
+    reorderLevel: z.coerce.number().int().min(0).optional().nullable(),
     priceChangeReason: z.string().trim().max(255).optional().nullable(),
     metadata: metadataSchema
   })
@@ -117,6 +121,10 @@ export const listProductsQuerySchema = z.object({
   subcategoryId: uuidSchema.optional(),
   taxCategoryId: uuidSchema.optional(),
   unitId: uuidSchema.optional(),
+  trackInventory: z
+    .union([z.boolean(), z.enum(['true', 'false'])])
+    .transform((v) => v === true || v === 'true')
+    .optional(),
   includeArchived: z
     .union([z.boolean(), z.enum(['true', 'false'])])
     .transform((v) => v === true || v === 'true')
@@ -136,4 +144,19 @@ export const duplicateCheckSchema = z.object({
 
 export const bulkCreateProductsSchema = z.object({
   items: z.array(createProductSchema).min(1).max(100)
+});
+
+export const importPreviewSchema = z.object({
+  items: z.array(z.record(z.any())).min(1, 'At least one item row is required').max(500)
+});
+
+export const importExecuteSchema = z.object({
+  items: z.array(z.record(z.any())).min(1, 'At least one item row is required').max(500),
+  duplicateStrategy: z
+    .enum(['reject_duplicates', 'skip_existing', 'update_existing'])
+    .default('reject_duplicates')
+});
+
+export const exportProductsQuerySchema = listProductsQuerySchema.extend({
+  format: z.enum(['csv', 'json']).default('json')
 });

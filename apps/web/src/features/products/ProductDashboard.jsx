@@ -1,5 +1,5 @@
 import React from 'react';
-import { Package, Briefcase, FolderTree, Archive } from 'lucide-react';
+import { Package, Briefcase, FolderTree, Archive, Boxes } from 'lucide-react';
 
 export function ProductDashboard({ stats }) {
   if (!stats) return null;
@@ -20,6 +20,13 @@ export function ProductDashboard({ stats }) {
       accent: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
     },
     {
+      label: 'Tracked Inventory',
+      value: stats.trackedInventoryCount ?? 0,
+      sub: `${stats.taxConfiguredCount ?? 0} with GST slabs configured`,
+      icon: Boxes,
+      accent: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20'
+    },
+    {
       label: 'Active Categories',
       value: stats.activeCategoriesCount ?? 0,
       sub: `${stats.uncategorizedCount ?? 0} uncategorized active items`,
@@ -36,7 +43,7 @@ export function ProductDashboard({ stats }) {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
       {cards.map((card) => {
         const Icon = card.icon;
         return (

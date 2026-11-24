@@ -79,6 +79,15 @@ export const Product = sequelize.define(
       allowNull: false,
       defaultValue: 'active'
     },
+    track_inventory: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false
+    },
+    reorder_level: {
+      type: DataTypes.INTEGER,
+      allowNull: true
+    },
     metadata: {
       type: DataTypes.JSON,
       allowNull: true

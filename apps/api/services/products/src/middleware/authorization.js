@@ -94,3 +94,30 @@ export function requirePermission(permissionKey) {
     }
   };
 }
+
+export function requireAnyPermission(permissionKeys) {
+  const keys = Array.isArray(permissionKeys) ? permissionKeys : [permissionKeys];
+  return async (req, res, next) => {
+    try {
+      if (!req.user || !req.user.id) {
+        return next(new UnauthorizedError('Authentication required'));
+      }
+
+      if (!req.organizationId) {
+        return next(new BadRequestError('Organization context is required'));
+      }
+
+      for (const key of keys) {
+        if (await checkCallerPermission(req, key)) {
+          return next();
+        }
+      }
+
+      return next(
+        new ForbiddenError(`Forbidden: Missing required permission (one of: ${keys.join(', ')})`)
+      );
+    } catch (err) {
+      next(err);
+    }
+  };
+}

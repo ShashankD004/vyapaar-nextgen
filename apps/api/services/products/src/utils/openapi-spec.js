@@ -18,6 +18,15 @@ export const productOpenApiSpec = {
     '/stats': {
       get: { summary: 'Get real catalog summary counts for the organization' }
     },
+    '/export': {
+      get: { summary: 'Export catalog items as CSV or JSON with tenant filtering' }
+    },
+    '/import/preview': {
+      post: { summary: 'Preview and validate bulk catalog rows, detect intra-batch and database duplicate SKUs' }
+    },
+    '/import': {
+      post: { summary: 'Execute bulk catalog import with configurable duplicate strategies (reject, skip, update)' }
+    },
     '/duplicates': {
       get: { summary: 'Check candidate SKU, name, and HSN/SAC for duplicates within organization' },
       post: { summary: 'Check candidate SKU, name, and HSN/SAC for duplicates within organization' }

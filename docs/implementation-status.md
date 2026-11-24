@@ -20,10 +20,36 @@
 | **Module 13** | **Audit Microservice (Tamper-Evident Ledger)** | **COMPLETE** | Audit Microservice (`apps/api/services/audit`, Port 4012), 4-table immutable schema (`audit_events`, `audit_integrity_checkpoints`, `outbox_events`, `processed_events`), strict append-only immutability invariant (zero UPDATE/DELETE), SHA-256 cryptographic hash-chaining linking every event to previous tenant hash, recursive server-side redaction (passwords, JWTs, API keys, bank details, card numbers, PAN), stream integrity verification engine, self-auditing compliance export (CSV/JSON), inbound AMQP domain consumer, Gateway `/api/v1/audit` proxy (`activeServicesCount: 12`), React Audit UI (`/audit`), 22 backend Vitest tests + 6 frontend RTL tests, Dockerfile |
 | **Module 14** | **Notifications Microservice (In-App Alert Center & Preferences)** | **COMPLETE** | Notifications Microservice (`apps/api/services/notifications`, Port 4013), 4-table schema (`notifications`, `notification_preferences`, `outbox_events`, `processed_events`), role-based recipient resolution engine, delivery preference filtering (categories, priority thresholds, quiet hours), unread badge tracking, mark-as-read & archive workflows, Transactional Outbox CloudEvents v1.0, inbound AMQP event consumer across all business domains, Gateway `/api/v1/notifications` proxy (`activeServicesCount: 13`), React Notification Center UI (`/notifications`) & Global Notification Bell dropdown, Dockerfile, 16 backend Vitest tests + 5 frontend RTL tests |
 | **Module 15** | **Access Control Service Hardening (RBAC & Tenant Isolation)** | **COMPLETE** | Access Control Microservice (`apps/api/services/access-control`, Port 4003), 103 granular permissions catalogue, 7 system roles (including Super Admin boundary), bulk role synchronization (`PUT /users/:userId/roles`), comprehensive effective access breakdown (`GET /me/effective-access`), resource-level authorization helper (`hasResourceAccess`), colon/dot permission normalizer, last-owner invariant protection, Redis/memory permission cache invalidation, audit event integration, React Access Control UI (`/access-control`) & Access Denied experience (`/access-denied`), 39 backend Vitest tests + 5 frontend RTL tests |
+| **Module 16** | **Products Service Hardening (Catalogue & Pricing)** | **COMPLETE** | Products Microservice (`apps/api/services/products`, Port 4005), physical inventory boundaries (`track_inventory`, `reorder_level`), exact decimal pricing (`DECIMAL(18, 2)`), category DAG cycle prevention, bulk import preview & execution with duplicate strategies (`reject_duplicates`, `skip_existing`, `update_existing`), RFC 4180 CSV / JSON export with cost redaction, immutable invoice snapshot protection, 18 backend Vitest tests + 5 frontend RTL tests |
 
 ---
 
-## 2. Module 15 Completion Audit Checklist
+## 2. Module 16 Completion Audit Checklist
+
+### 2.1. Version Control & Git Strategy
+- [x] Dedicated branch `module-16-products-hardening` branched cleanly from latest verified `develop`.
+- [x] Modules 0–15 verified and preserved without regression.
+- [x] Monorepo workspace configuration preserved.
+- [x] Zero sensitive files committed.
+
+### 2.2. Products Hardening Architecture (`apps/api/services/products`)
+- [x] Reused existing microservice `apps/api/services/products/` on Port 4005 with zero duplicate services or duplicate tables.
+- [x] Added `track_inventory` (boolean, default false) and `reorder_level` (integer, nullable) with migration `20261116000001-harden-products-table.cjs` and index.
+- [x] Enforced exact decimal precision `DECIMAL(18, 2)` for selling price and purchase cost.
+- [x] Multi-level category hierarchy with self-parenting and circular loop cycle prevention.
+- [x] Deletion safeguards preventing removal of categories with child subcategories or assigned products.
+- [x] Bulk import preview API (`POST /api/v1/products/import/preview`) validating rows and detecting intra-batch & database duplicate SKUs without DB writes.
+- [x] Bulk import execution API (`POST /api/v1/products/import`) supporting `reject_duplicates`, `skip_existing`, and `update_existing` strategies.
+- [x] Catalog export API (`GET /api/v1/products/export`) supporting CSV (RFC 4180) and JSON with tenant isolation and purchase cost redaction.
+- [x] Published CloudEvents v1.0 standard events (`product.import.completed.v1`, `product.exported.v1`, `product.price.changed.v1`).
+- [x] Preserved downstream accounting immutability: invoice line items snapshot product details at issuance and are never altered by catalog changes.
+- [x] Web frontend: `ProductDashboard` with 5 metrics including inventory tracking, `ProductImportModal` with Karnataka demo CSV loader, Export CSV button, Inventory Tracking fields in `CreateProductModal`, `EditProductModal`, `ProductList`, and `ProductDetail`.
+- [x] Fictional Indian names and Karnataka businesses used exclusively (*Demo Cauvery Components*, *Demo Sahyadri Engineering*, *Demo Malnad Agro Traders*, *Kavya Hegde*, *Sahana Murthy*).
+- [x] 18 backend Vitest tests (100% passing) + 5 frontend React Testing Library tests (100% passing).
+
+---
+
+## 3. Module 15 Completion Audit Checklist
 
 ### 2.1. Version Control & Git Strategy
 - [x] Dedicated branch `module-15-access-control-hardening` branched cleanly from latest verified `develop`.
