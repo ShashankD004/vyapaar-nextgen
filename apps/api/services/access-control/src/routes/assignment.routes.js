@@ -16,5 +16,13 @@ router.delete('/:assignmentId', requirePermission('roles.assign'), assignmentCon
 
 // List role assignments for a specific user in the current organization
 router.get('/user/:userId', requirePermission('roles.read'), assignmentController.listUserRoles);
+router.put('/user/:userId', requirePermission('roles.assign'), assignmentController.replaceUserRoles);
+
+// Direct /users/:userId/roles routes
+router.get('/users/:userId/roles', requirePermission('roles.read'), assignmentController.listUserRoles);
+router.put('/users/:userId/roles', requirePermission('roles.assign'), assignmentController.replaceUserRoles);
+
+// List all organization members with their active role assignments
+router.get('/members', requirePermission('roles.read'), assignmentController.listOrganizationMembers);
 
 export default router;

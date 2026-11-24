@@ -179,7 +179,7 @@ describe('Access Control Microservice — RBAC & Permissions Test Suite', () => 
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data.length).toBe(99);
+      expect(res.body.data.length).toBe(103);
 
       const keys = res.body.data.map((p) => p.permission_key);
       expect(keys).toContain('customers.create');
@@ -225,7 +225,7 @@ describe('Access Control Microservice — RBAC & Permissions Test Suite', () => 
       expect(res.body.success).toBe(true);
       expect(res.body.data.role_key).toBe('business_owner');
       expect(res.body.data.is_system).toBe(true);
-      expect(res.body.data.permissions.length).toBe(99);
+      expect(res.body.data.permissions.length).toBe(102);
     });
 
     it('PATCH /api/v1/access-control/roles/:id rejects modifying system roles with 403 Forbidden', async () => {
@@ -745,6 +745,206 @@ describe('Access Control Microservice — RBAC & Permissions Test Suite', () => 
       perms = await authorizationEngine.getEffectivePermissions(tempUser, orgId1);
       expect(perms.has('payments.record')).toBe(false);
       expect(perms.size).toBe(0);
+    });
+  });
+
+  // =========================================================================
+  // 7. Module 15 Hardening — Effective Access, Bulk Roles, Super Admin & Resource Checks
+  // =========================================================================
+  describe('7. Module 15 Hardening — Effective Access, Bulk Roles, Super Admin & Resource Checks', () => {
+    it('GET /api/v1/access-control/me/effective-access returns complete breakdown', async () => {
+      const res = await request(app)
+        .get('/api/v1/access-control/me/effective-access')
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('X-Organization-Id', orgId1);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.organizationId).toBe(orgId1);
+      expect(res.body.data.userId).toBe(userOwner.id);
+      expect(res.body.data.isOwner).toBe(true);
+      expect(res.body.data.permissionCount).toBe(102);
+      expect(Array.isArray(res.body.data.roles)).toBe(true);
+      expect(res.body.data.systemRoles).toContain('business_owner');
+    });
+
+    it('GET /api/v1/access-control/users/:userId/roles returns assigned roles for target user', async () => {
+      const res = await request(app)
+        .get(`/api/v1/access-control/users/${userAccountant.id}/roles`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('X-Organization-Id', orgId1);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(Array.isArray(res.body.data)).toBe(true);
+      expect(res.body.data.some((a) => a.role?.role_key === 'accountant')).toBe(true);
+    });
+
+    it('PUT /api/v1/access-control/users/:userId/roles synchronizes roles and rejects unauthorized escalation', async () => {
+      // 1. Owner synchronizes roles for member Kavya Hegde
+      const kavyaUserId = randomUUID();
+      const syncRes = await request(app)
+        .put(`/api/v1/access-control/users/${kavyaUserId}/roles`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('X-Organization-Id', orgId1)
+        .send({
+          roleIds: [accountantRole.id, viewerRole.id]
+        });
+
+      expect(syncRes.status).toBe(200);
+      expect(syncRes.body.success).toBe(true);
+      expect(syncRes.body.data.length).toBe(2);
+
+      // Verify permissions via authorization engine
+      const perms = await authorizationEngine.getEffectivePermissions(kavyaUserId, orgId1);
+      expect(perms.has('payments.record')).toBe(true);
+      expect(perms.has('invoices.create')).toBe(true);
+
+      // 2. Non-owner (Accountant) attempts to escalate privileges by granting Business Owner
+      const escalateRes = await request(app)
+        .put(`/api/v1/access-control/users/${kavyaUserId}/roles`)
+        .set('Authorization', `Bearer ${accountantToken}`)
+        .set('X-Organization-Id', orgId1)
+        .send({
+          roleIds: [ownerRole.id]
+        });
+
+      expect(escalateRes.status).toBe(403);
+      expect(escalateRes.body.success).toBe(false);
+    });
+
+    it('PUT /api/v1/access-control/users/:userId/roles enforces last active owner invariant', async () => {
+      // Attempting to remove the only Business Owner in orgId1
+      const res = await request(app)
+        .put(`/api/v1/access-control/users/${userOwner.id}/roles`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('X-Organization-Id', orgId1)
+        .send({
+          roleIds: [accountantRole.id] // demoting owner
+        });
+
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.message).toContain('last remaining active Business Owner');
+    });
+
+    it('GET /api/v1/access-control/assignments/members returns active organization roster', async () => {
+      const res = await request(app)
+        .get('/api/v1/access-control/assignments/members')
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('X-Organization-Id', orgId1);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(Array.isArray(res.body.data)).toBe(true);
+      expect(res.body.data.length).toBeGreaterThanOrEqual(1);
+      expect(res.body.data.some((m) => m.userId === userOwner.id)).toBe(true);
+    });
+
+    it('POST /api/v1/access-control/roles/:roleId/permissions replaces custom role permissions', async () => {
+      // Create custom role
+      const createRes = await request(app)
+        .post('/api/v1/access-control/roles')
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('X-Organization-Id', orgId1)
+        .send({
+          displayName: 'Demo Kannada Compliance Lead',
+          description: 'Custom compliance role for Karnataka operations',
+          permissions: ['audit.read', 'customers.read']
+        });
+
+      expect(createRes.status).toBe(201);
+      const customRoleId = createRes.body.data.id;
+
+      // Update permissions via POST alias
+      const postPermsRes = await request(app)
+        .post(`/api/v1/access-control/roles/${customRoleId}/permissions`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('X-Organization-Id', orgId1)
+        .send({
+          permissions: ['audit.read', 'audit.verify', 'customers.read']
+        });
+
+      expect(postPermsRes.status).toBe(200);
+      expect(postPermsRes.body.success).toBe(true);
+      expect(postPermsRes.body.data.permissions.length).toBe(3);
+    });
+
+    it('Super Admin role has platform governance but is bounded from tenant ledger mutations', async () => {
+      const superAdminRole = await Role.findOne({ where: { role_key: 'super_admin' } });
+      expect(superAdminRole).not.toBeNull();
+      expect(superAdminRole.is_system).toBe(true);
+
+      const roleDetail = await request(app)
+        .get(`/api/v1/access-control/roles/${superAdminRole.id}`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('X-Organization-Id', orgId1);
+
+      expect(roleDetail.status).toBe(200);
+      const permKeys = roleDetail.body.data.permissions.map((p) => p.permission_key);
+      expect(permKeys).toContain('platform.manage');
+      expect(permKeys).toContain('audit.read');
+      // Bound from direct financial mutations
+      expect(permKeys).not.toContain('invoices.issue');
+      expect(permKeys).not.toContain('payments.reverse');
+    });
+
+    it('authorizationEngine.hasResourceAccess validates tenant boundary, record status, and permissions', async () => {
+      const mockInvoiceGood = {
+        id: randomUUID(),
+        organization_id: orgId1,
+        status: 'draft'
+      };
+      const mockInvoiceCrossTenant = {
+        id: randomUUID(),
+        organization_id: orgId2,
+        status: 'draft'
+      };
+
+      // In orgId1, owner has access
+      const canAccessGood = await authorizationEngine.hasResourceAccess(
+        userOwner.id,
+        orgId1,
+        mockInvoiceGood,
+        { permission: 'invoices.create', allowedStatuses: ['draft', 'active'] }
+      );
+      expect(canAccessGood).toBe(true);
+
+      // Cross-tenant resource must be rejected
+      const canAccessCross = await authorizationEngine.hasResourceAccess(
+        userOwner.id,
+        orgId1,
+        mockInvoiceCrossTenant,
+        { permission: 'invoices.create' }
+      );
+      expect(canAccessCross).toBe(false);
+
+      // Wrong status must be rejected
+      const canAccessWrongStatus = await authorizationEngine.hasResourceAccess(
+        userOwner.id,
+        orgId1,
+        mockInvoiceGood,
+        { allowedStatuses: ['issued'] }
+      );
+      expect(canAccessWrongStatus).toBe(false);
+    });
+
+    it('Permission normalization seamlessly maps colon and dot format', async () => {
+      // Invoices.issue with colon
+      const hasColon = await authorizationEngine.hasPermission(
+        userOwner.id,
+        orgId1,
+        'invoices:issue'
+      );
+      expect(hasColon).toBe(true);
+
+      // Normal dot
+      const hasDot = await authorizationEngine.hasPermission(
+        userOwner.id,
+        orgId1,
+        'invoices.issue'
+      );
+      expect(hasDot).toBe(true);
     });
   });
 });

@@ -12,6 +12,7 @@ import { CommunicationsPage } from '../features/communications/index.js';
 import { IntelligencePage } from '../features/intelligence/index.js';
 import { AuditPage } from '../features/audit/index.js';
 import { NotificationsPage } from '../features/notifications/index.js';
+import { RolesPermissionsPage, AccessDeniedPage } from '../features/access-control/index.js';
 
 export const router = createBrowserRouter([
   {
@@ -101,6 +102,14 @@ export const router = createBrowserRouter([
       {
         path: 'notifications/:id',
         element: <NotificationsPage />
+      },
+      {
+        path: 'access-control',
+        element: <RolesPermissionsPage />
+      },
+      {
+        path: 'access-denied',
+        element: <AccessDeniedPage />
       }
     ]
   }

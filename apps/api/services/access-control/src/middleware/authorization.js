@@ -1,4 +1,5 @@
 import { authorizationEngine } from '../services/authorization.engine.js';
+import { assignmentRepository } from '../repositories/assignment.repository.js';
 import { ForbiddenError, UnauthorizedError, BadRequestError } from '@vyapaar/shared';
 
 /**
@@ -121,3 +122,67 @@ export function requireAllPermissions(permissionKeys = []) {
     }
   };
 }
+
+/**
+ * Middleware factory requiring user to hold at least ONE of the specified roles in the organization.
+ */
+export function requireRole(roleKeys) {
+  const allowed = Array.isArray(roleKeys) ? roleKeys : [roleKeys];
+  return async (req, res, next) => {
+    try {
+      if (!req.user || !req.user.id) {
+        return next(new UnauthorizedError('Authentication required'));
+      }
+
+      if (!req.organizationId) {
+        return next(new BadRequestError('Organization context is required for authorization'));
+      }
+
+      const assignments = await assignmentRepository.listUserActiveAssignments(
+        req.organizationId,
+        req.user.id
+      );
+      const userRoleKeys = assignments.map((a) => a.role?.role_key).filter(Boolean);
+      const hasMatch = allowed.some((r) => userRoleKeys.includes(r));
+
+      if (!hasMatch) {
+        return next(
+          new ForbiddenError(`Forbidden: Requires one of roles [${allowed.join(', ')}]`)
+        );
+      }
+
+      req.userRoles = userRoleKeys;
+      next();
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
+/**
+ * Middleware factory verifying that the target resource belongs strictly to the active tenant.
+ */
+export function requireResourceOwnership(getResourceFn, ownerField = 'organization_id') {
+  return async (req, res, next) => {
+    try {
+      if (!req.organizationId) {
+        return next(new BadRequestError('Organization context is required for authorization'));
+      }
+
+      const resource = typeof getResourceFn === 'function' ? await getResourceFn(req) : null;
+      if (!resource) {
+        return next(new ForbiddenError('Target resource not found or inaccessible'));
+      }
+
+      if (resource[ownerField] && resource[ownerField] !== req.organizationId) {
+        return next(new ForbiddenError('Cross-tenant resource access is forbidden'));
+      }
+
+      req.targetResource = resource;
+      next();
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+

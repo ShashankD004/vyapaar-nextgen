@@ -7,7 +7,9 @@ export const ACCESS_CONTROL_EVENT_TYPES = Object.freeze({
   ROLE_PERMISSIONS_UPDATED: 'vyapaar.role.permissions_updated',
   USER_ROLE_ASSIGNED: 'vyapaar.user.role_assigned',
   USER_ROLE_REVOKED: 'vyapaar.user.role_revoked',
-  AUTHORIZATION_POLICY_UPDATED: 'vyapaar.authorization.policy_updated'
+  USER_ROLES_SYNCHRONIZED: 'vyapaar.user.roles_synchronized',
+  AUTHORIZATION_POLICY_UPDATED: 'vyapaar.authorization.policy_updated',
+  ACCESS_DENIED: 'vyapaar.authorization.access_denied'
 });
 
 export const ROUTING_KEYS = Object.freeze({
@@ -17,7 +19,9 @@ export const ROUTING_KEYS = Object.freeze({
   [ACCESS_CONTROL_EVENT_TYPES.ROLE_PERMISSIONS_UPDATED]: 'role.permissions_updated.v1',
   [ACCESS_CONTROL_EVENT_TYPES.USER_ROLE_ASSIGNED]: 'user.role_assigned.v1',
   [ACCESS_CONTROL_EVENT_TYPES.USER_ROLE_REVOKED]: 'user.role_revoked.v1',
-  [ACCESS_CONTROL_EVENT_TYPES.AUTHORIZATION_POLICY_UPDATED]: 'authorization.policy_updated.v1'
+  [ACCESS_CONTROL_EVENT_TYPES.USER_ROLES_SYNCHRONIZED]: 'user.roles_synchronized.v1',
+  [ACCESS_CONTROL_EVENT_TYPES.AUTHORIZATION_POLICY_UPDATED]: 'authorization.policy_updated.v1',
+  [ACCESS_CONTROL_EVENT_TYPES.ACCESS_DENIED]: 'authorization.access_denied.v1'
 });
 
 export function buildEventEnvelope(type, aggregateType, aggregateId, data, correlationId) {

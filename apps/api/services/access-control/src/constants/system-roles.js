@@ -4,6 +4,7 @@
  */
 
 export const SYSTEM_ROLE_KEYS = Object.freeze({
+  SUPER_ADMIN: 'super_admin',
   BUSINESS_OWNER: 'business_owner',
   ADMIN: 'admin',
   FINANCE_MANAGER: 'finance_manager',
@@ -14,6 +15,23 @@ export const SYSTEM_ROLE_KEYS = Object.freeze({
 
 export const SYSTEM_ROLES = Object.freeze([
   {
+    role_key: SYSTEM_ROLE_KEYS.SUPER_ADMIN,
+    display_name: 'Super Admin',
+    description: 'Platform infrastructure and tenant governance administrator (strictly bounded from tenant financial ledgers)',
+    is_system: true,
+    is_default: false,
+    is_protected: true,
+    permissions: [
+      'platform.manage',
+      'organization.settings.read',
+      'members.read',
+      'roles.read',
+      'audit.read',
+      'audit.verify',
+      'notifications.read'
+    ]
+  },
+  {
     role_key: SYSTEM_ROLE_KEYS.BUSINESS_OWNER,
     display_name: 'Business Owner',
     description: 'Complete operational and governance authority within the organization tenant',
@@ -21,10 +39,12 @@ export const SYSTEM_ROLES = Object.freeze([
     is_default: false,
     is_protected: true,
     permissions: [
+      'dashboard.read',
       'customers.read',
       'customers.create',
       'customers.update',
       'customers.archive',
+      'customers.export',
       'invoices.read',
       'invoices.create',
       'invoices.update',
@@ -90,6 +110,7 @@ export const SYSTEM_ROLES = Object.freeze([
       'products.update',
       'products.archive',
       'products.restore',
+      'products.export',
       'products.price.read',
       'products.price.update',
       'products.cost.read',
@@ -130,9 +151,11 @@ export const SYSTEM_ROLES = Object.freeze([
     is_default: false,
     is_protected: true,
     permissions: [
+      'dashboard.read',
       'customers.read',
       'customers.create',
       'customers.update',
+      'customers.export',
       'invoices.read',
       'invoices.create',
       'invoices.update',
@@ -194,6 +217,7 @@ export const SYSTEM_ROLES = Object.freeze([
       'products.update',
       'products.archive',
       'products.restore',
+      'products.export',
       'products.price.read',
       'products.price.update',
       'products.cost.read',
@@ -234,7 +258,9 @@ export const SYSTEM_ROLES = Object.freeze([
     is_default: false,
     is_protected: true,
     permissions: [
+      'dashboard.read',
       'customers.read',
+      'customers.export',
       'invoices.read',
       'invoices.create',
       'invoices.update',
@@ -320,6 +346,7 @@ export const SYSTEM_ROLES = Object.freeze([
     is_default: false,
     is_protected: true,
     permissions: [
+      'dashboard.read',
       'customers.read',
       'invoices.read',
       'invoices.create',
@@ -369,6 +396,7 @@ export const SYSTEM_ROLES = Object.freeze([
     is_default: false,
     is_protected: true,
     permissions: [
+      'dashboard.read',
       'customers.read',
       'invoices.read',
       'payments.read',
@@ -412,6 +440,7 @@ export const SYSTEM_ROLES = Object.freeze([
     is_default: true,
     is_protected: true,
     permissions: [
+      'dashboard.read',
       'customers.read',
       'invoices.read',
       'payments.read',

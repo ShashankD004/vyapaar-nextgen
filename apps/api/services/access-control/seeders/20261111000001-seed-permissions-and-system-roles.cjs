@@ -3,11 +3,16 @@
 const crypto = require('node:crypto');
 
 const PERMISSIONS = [
+  // Dashboard & Platform
+  { key: 'dashboard.read', module: 'dashboard', action: 'read', desc: 'View executive KPI metrics, receivables overview, and operational summary', resource: 'dashboard' },
+  { key: 'platform.manage', module: 'platform', action: 'manage', desc: 'Platform administration, cross-tenant telemetry, and system maintenance', resource: 'platform' },
+
   // Customers
   { key: 'customers.read', module: 'customers', action: 'read', desc: 'View customer records, credit terms, and contact information', resource: 'customer' },
   { key: 'customers.create', module: 'customers', action: 'create', desc: 'Register and onboard new customer accounts', resource: 'customer' },
   { key: 'customers.update', module: 'customers', action: 'update', desc: 'Modify customer profile, addresses, and credit limits', resource: 'customer' },
   { key: 'customers.archive', module: 'customers', action: 'archive', desc: 'Archive or deactivate customer accounts', resource: 'customer' },
+  { key: 'customers.export', module: 'customers', action: 'export', desc: 'Export customer directories, contact registries, and credit reports', resource: 'customer' },
 
   // Invoices
   { key: 'invoices.read', module: 'invoices', action: 'read', desc: 'View sales invoices, credit notes, and billing history', resource: 'invoice' },
@@ -91,6 +96,7 @@ const PERMISSIONS = [
   { key: 'products.update', module: 'products', action: 'update', desc: 'Modify product descriptions, classifications, and details', resource: 'product' },
   { key: 'products.archive', module: 'products', action: 'archive', desc: 'Soft-archive products from active catalogue use', resource: 'product' },
   { key: 'products.restore', module: 'products', action: 'restore', desc: 'Restore previously archived catalogue products', resource: 'product' },
+  { key: 'products.export', module: 'products', action: 'export', desc: 'Export product catalogue entries, price lists, and inventory classifications', resource: 'product' },
   { key: 'products.price.read', module: 'products', action: 'price.read', desc: 'View selling price and historical selling price trends', resource: 'product' },
   { key: 'products.price.update', module: 'products', action: 'price.update', desc: 'Update product catalogue selling prices', resource: 'product' },
   { key: 'products.cost.read', module: 'products', action: 'cost.read', desc: 'View confidential purchase/reference product costs', resource: 'product' },
@@ -132,6 +138,22 @@ const PERMISSIONS = [
 ];
 
 const SYSTEM_ROLES = [
+  {
+    key: 'super_admin',
+    name: 'Super Admin',
+    desc: 'Platform infrastructure and tenant governance administrator (strictly bounded from tenant financial ledgers)',
+    is_protected: true,
+    is_default: false,
+    permissions: [
+      'platform.manage',
+      'organization.settings.read',
+      'members.read',
+      'roles.read',
+      'audit.read',
+      'audit.verify',
+      'notifications.read'
+    ]
+  },
   {
     key: 'business_owner',
     name: 'Business Owner',

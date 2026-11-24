@@ -50,6 +50,128 @@ export async function fetchMyPermissions(token, organizationId) {
   return parseJsonOrThrow(response);
 }
 
+export async function fetchMyEffectiveAccess(token, organizationId) {
+  const response = await fetch(`${API_BASE_URL}/api/v1/access-control/me/effective-access`, {
+    method: 'GET',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(response);
+}
+
+export async function fetchRoles(params = {}, token, organizationId) {
+  const query = new URLSearchParams(params).toString();
+  const url = `${API_BASE_URL}/api/v1/access-control/roles${query ? `?${query}` : ''}`;
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(response);
+}
+
+export async function fetchRoleById(roleId, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/access-control/roles/${roleId}`;
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(response);
+}
+
+export async function createCustomRole(data, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/access-control/roles`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(response);
+}
+
+export async function updateRole(roleId, data, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/access-control/roles/${roleId}`;
+  const response = await fetch(url, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(response);
+}
+
+export async function replaceRolePermissions(roleId, permissions, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/access-control/roles/${roleId}/permissions`;
+  const response = await fetch(url, {
+    method: 'PUT',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ permissions })
+  });
+  return parseJsonOrThrow(response);
+}
+
+export async function archiveRole(roleId, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/access-control/roles/${roleId}`;
+  const response = await fetch(url, {
+    method: 'DELETE',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(response);
+}
+
+export async function fetchAllPermissions(token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/access-control/permissions`;
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(response);
+}
+
+export async function fetchOrganizationMembersWithRoles(token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/access-control/assignments/members`;
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(response);
+}
+
+export async function fetchUserRoles(userId, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/access-control/users/${userId}/roles`;
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(response);
+}
+
+export async function assignUserRole(data, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/access-control/assignments`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(response);
+}
+
+export async function revokeUserRole(assignmentId, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/access-control/assignments/${assignmentId}`;
+  const response = await fetch(url, {
+    method: 'DELETE',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(response);
+}
+
+export async function replaceUserRoles(userId, roleIds, token, organizationId) {
+  const url = `${API_BASE_URL}/api/v1/access-control/users/${userId}/roles`;
+  const response = await fetch(url, {
+    method: 'PUT',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ roleIds })
+  });
+  return parseJsonOrThrow(response);
+}
+
 /* =====================================================================
    CUSTOMERS MICROSERVICE API CLIENT
    ===================================================================== */

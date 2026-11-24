@@ -23,6 +23,29 @@ router.get(
   assignmentController.getMyPermissions
 );
 
+// Current user's comprehensive effective access breakdown
+router.get(
+  '/me/effective-access',
+  authenticate,
+  organizationContext,
+  assignmentController.getEffectiveAccess
+);
+
+// Organization user role access management routes
+router.get(
+  '/users/:userId/roles',
+  authenticate,
+  organizationContext,
+  assignmentController.listUserRoles
+);
+
+router.put(
+  '/users/:userId/roles',
+  authenticate,
+  organizationContext,
+  assignmentController.replaceUserRoles
+);
+
 // High-performance direct permission authorization check
 router.post(
   '/authorize',

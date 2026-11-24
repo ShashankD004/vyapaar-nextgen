@@ -39,6 +39,39 @@ export class AssignmentController {
     }
   }
 
+  async replaceUserRoles(req, res, next) {
+    try {
+      const assignments = await userRoleService.replaceUserRoles(
+        req.organizationId,
+        req.user,
+        req.params.userId,
+        req.body,
+        req.correlationId
+      );
+      return sendSuccess(res, assignments, 200, 'User roles synchronized successfully');
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async listOrganizationMembers(req, res, next) {
+    try {
+      const members = await userRoleService.listOrganizationMembers(req.organizationId);
+      return sendSuccess(res, members, 200, 'Organization members and roles retrieved successfully');
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getEffectiveAccess(req, res, next) {
+    try {
+      const access = await userRoleService.getEffectiveAccess(req.organizationId, req.user.id);
+      return sendSuccess(res, access, 200, 'Effective access breakdown retrieved successfully');
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async getMyPermissions(req, res, next) {
     try {
       const result = await userRoleService.getMyPermissions(req.organizationId, req.user.id);
