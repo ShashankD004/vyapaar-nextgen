@@ -47,6 +47,40 @@ export class AuditService {
     return entry;
   }
 
+  async recordAccessDenied({
+    organizationId,
+    actorUserId,
+    requiredPermission,
+    attemptedResource = null,
+    correlationId
+  }) {
+    const entry = {
+      id: `denied-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      eventType: 'ACCESS_DENIED',
+      organizationId,
+      actorUserId,
+      details: { requiredPermission, attemptedResource },
+      status: 'denied',
+      timestamp: new Date().toISOString(),
+      correlationId
+    };
+
+    this.inMemoryLogs.push(entry);
+    if (this.inMemoryLogs.length > 1000) {
+      this.inMemoryLogs.shift();
+    }
+
+    await accessControlPublisher.publish({
+      type: ACCESS_CONTROL_EVENT_TYPES.ACCESS_DENIED,
+      aggregateType: 'authorization_denial',
+      aggregateId: organizationId,
+      data: entry,
+      correlationId
+    });
+
+    return entry;
+  }
+
   getAuditLogs({ organizationId, limit = 50 } = {}) {
     return this.inMemoryLogs
       .filter((l) => !organizationId || l.organizationId === organizationId)

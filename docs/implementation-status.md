@@ -19,10 +19,36 @@
 | **Module 12** | **Cash Recovery Copilot & Intelligence Microservice** | **COMPLETE** | Intelligence Microservice (`apps/api/services/intelligence`, Port 4011), 9-table schema (`customer_intelligence_profiles`, `invoice_risk_assessments`, `recovery_forecasts`, `intelligence_recommendations`, `copilot_conversations`, `copilot_messages`, `intelligence_feedback`, `outbox_events`, `processed_events`), explainable 6-factor 0-100 invoice risk scoring, payment behavior profiling, cash recovery forecasting with strict currency isolation, what-if scenario simulator, Cash Recovery Copilot conversational engine grounded in ledger data with prompt injection defense, transactional CloudEvents outbox, inbound AMQP consumer, Gateway proxy (`activeServicesCount: 11`), React Intelligence UI (`/intelligence`), 19 backend Vitest tests + 6 frontend RTL tests, Dockerfile |
 | **Module 13** | **Audit Microservice (Tamper-Evident Ledger)** | **COMPLETE** | Audit Microservice (`apps/api/services/audit`, Port 4012), 4-table immutable schema (`audit_events`, `audit_integrity_checkpoints`, `outbox_events`, `processed_events`), strict append-only immutability invariant (zero UPDATE/DELETE), SHA-256 cryptographic hash-chaining linking every event to previous tenant hash, recursive server-side redaction (passwords, JWTs, API keys, bank details, card numbers, PAN), stream integrity verification engine, self-auditing compliance export (CSV/JSON), inbound AMQP domain consumer, Gateway `/api/v1/audit` proxy (`activeServicesCount: 12`), React Audit UI (`/audit`), 22 backend Vitest tests + 6 frontend RTL tests, Dockerfile |
 | **Module 14** | **Notifications Microservice (In-App Alert Center & Preferences)** | **COMPLETE** | Notifications Microservice (`apps/api/services/notifications`, Port 4013), 4-table schema (`notifications`, `notification_preferences`, `outbox_events`, `processed_events`), role-based recipient resolution engine, delivery preference filtering (categories, priority thresholds, quiet hours), unread badge tracking, mark-as-read & archive workflows, Transactional Outbox CloudEvents v1.0, inbound AMQP event consumer across all business domains, Gateway `/api/v1/notifications` proxy (`activeServicesCount: 13`), React Notification Center UI (`/notifications`) & Global Notification Bell dropdown, Dockerfile, 16 backend Vitest tests + 5 frontend RTL tests |
+| **Module 15** | **Access Control Service Hardening (RBAC & Tenant Isolation)** | **COMPLETE** | Access Control Microservice (`apps/api/services/access-control`, Port 4003), 103 granular permissions catalogue, 7 system roles (including Super Admin boundary), bulk role synchronization (`PUT /users/:userId/roles`), comprehensive effective access breakdown (`GET /me/effective-access`), resource-level authorization helper (`hasResourceAccess`), colon/dot permission normalizer, last-owner invariant protection, Redis/memory permission cache invalidation, audit event integration, React Access Control UI (`/access-control`) & Access Denied experience (`/access-denied`), 39 backend Vitest tests + 5 frontend RTL tests |
 
 ---
 
-## 2. Module 14 Completion Audit Checklist
+## 2. Module 15 Completion Audit Checklist
+
+### 2.1. Version Control & Git Strategy
+- [x] Dedicated branch `module-15-access-control-hardening` branched cleanly from latest verified `develop`.
+- [x] Modules 0–14 verified and preserved without regression.
+- [x] Monorepo workspace configuration preserved.
+- [x] Zero sensitive files committed (no `.env`, secrets, or credentials).
+
+### 2.2. Access Control Hardening Architecture
+- [x] Reused existing microservice `apps/api/services/access-control/` on Port 4003 with zero duplicate services or duplicate tables.
+- [x] Expanded master permission catalogue to 103 granular permissions with seamless colon (`:`) and dot (`.`) normalization.
+- [x] Defined 7 system roles including distinct Super Admin role strictly bounded from tenant financial ledgers.
+- [x] Implemented bulk user role replacement API (`PUT /users/:userId/roles`) with privilege escalation guards and last-owner protection.
+- [x] Implemented detailed effective access breakdown endpoint (`GET /me/effective-access`).
+- [x] Implemented member access roster endpoint (`GET /assignments/members`).
+- [x] Implemented resource-level authorization helper (`hasResourceAccess`) validating tenant ownership, record status, and permissions.
+- [x] Implemented `requireRole` and `requireResourceOwnership` middleware factories.
+- [x] Implemented instant cache invalidation on role changes and permission alterations.
+- [x] Added `USER_ROLES_SYNCHRONIZED` and `ACCESS_DENIED` security audit events with CloudEvents v1.0 outbox publishing.
+- [x] Web frontend: `RolesPermissionsPage` (`/access-control`), `CustomRoleModal`, `UserAccessManagementModal`, `AccessDeniedPage` (`/access-denied`), and header navigation link.
+- [x] Fictional Indian names and Karnataka businesses used exclusively in demo sample data (*Kavya Hegde*, *Raghavendra Gowda*, *Nandini Shetty*, *Meghana Bhat*, *Sahana Murthy*).
+- [x] 39 backend Vitest tests (100% passing) + 5 frontend React Testing Library tests (100% passing).
+
+---
+
+## 3. Module 14 Completion Audit Checklist
 
 ### 2.1. Version Control & Git Strategy
 - [x] Dedicated branch `module-14-notifications` branched cleanly from latest verified `develop`.

@@ -1,5 +1,6 @@
 import { assignmentRepository } from '../repositories/assignment.repository.js';
 import { cacheService } from './cache.service.js';
+import { normalizePermissionKey } from '../constants/permissions.js';
 
 export class AuthorizationEngine {
   /**
@@ -52,11 +53,13 @@ export class AuthorizationEngine {
 
   /**
    * Verifies if a user holds a specific permission in an organization.
+   * Supports both dot and colon notation (e.g. 'invoices.issue' and 'invoices:issue').
    */
   async hasPermission(userId, organizationId, permissionKey) {
     if (!permissionKey) return false;
     const permissions = await this.getEffectivePermissions(userId, organizationId);
-    return permissions.has(permissionKey);
+    const normalized = normalizePermissionKey(permissionKey);
+    return permissions.has(permissionKey) || permissions.has(normalized);
   }
 
   /**
@@ -65,7 +68,7 @@ export class AuthorizationEngine {
   async hasAnyPermission(userId, organizationId, permissionKeys = []) {
     if (!permissionKeys || permissionKeys.length === 0) return false;
     const permissions = await this.getEffectivePermissions(userId, organizationId);
-    return permissionKeys.some((k) => permissions.has(k));
+    return permissionKeys.some((k) => permissions.has(k) || permissions.has(normalizePermissionKey(k)));
   }
 
   /**
@@ -74,7 +77,34 @@ export class AuthorizationEngine {
   async hasAllPermissions(userId, organizationId, permissionKeys = []) {
     if (!permissionKeys || permissionKeys.length === 0) return false;
     const permissions = await this.getEffectivePermissions(userId, organizationId);
-    return permissionKeys.every((k) => permissions.has(k));
+    return permissionKeys.every((k) => permissions.has(k) || permissions.has(normalizePermissionKey(k)));
+  }
+
+  /**
+   * Evaluates resource-level authorization.
+   * Verifies that:
+   * 1. The resource is present and belongs to the active tenant organization (resource.organization_id === organizationId).
+   * 2. If allowedStatuses is configured, the resource's status is compliant.
+   * 3. If requiredPermission is configured, the user holds that permission in the organization.
+   */
+  async hasResourceAccess(userId, organizationId, resource, { permission, allowedStatuses, ownerField = 'organization_id' } = {}) {
+    if (!resource || !organizationId || !userId) return false;
+    // Strict multi-tenant isolation guard
+    if (resource[ownerField] !== undefined && resource[ownerField] !== organizationId) {
+      return false;
+    }
+    // Record status guard (e.g. draft, active)
+    if (Array.isArray(allowedStatuses) && allowedStatuses.length > 0) {
+      if (!allowedStatuses.includes(resource.status)) {
+        return false;
+      }
+    }
+    // Permission guard
+    if (permission) {
+      const allowed = await this.hasPermission(userId, organizationId, permission);
+      if (!allowed) return false;
+    }
+    return true;
   }
 
   /**

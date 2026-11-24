@@ -6,6 +6,13 @@
 export const PERMISSION_CATALOGUE = Object.freeze([
   // --- Customers Domain ---
   {
+    permission_key: 'dashboard.read',
+    module: 'dashboard',
+    action: 'read',
+    description: 'View executive KPI metrics, receivables overview, and operational summary',
+    resource_type: 'dashboard'
+  },
+  {
     permission_key: 'customers.read',
     module: 'customers',
     action: 'read',
@@ -31,6 +38,13 @@ export const PERMISSION_CATALOGUE = Object.freeze([
     module: 'customers',
     action: 'archive',
     description: 'Archive or deactivate customer accounts',
+    resource_type: 'customer'
+  },
+  {
+    permission_key: 'customers.export',
+    module: 'customers',
+    action: 'export',
+    description: 'Export customer directories, contact registries, and credit reports',
     resource_type: 'customer'
   },
 
@@ -476,6 +490,7 @@ export const PERMISSION_CATALOGUE = Object.freeze([
   { permission_key: 'products.update', module: 'products', action: 'update', description: 'Modify product descriptions, classifications, and details', resource_type: 'product' },
   { permission_key: 'products.archive', module: 'products', action: 'archive', description: 'Soft-archive products from active catalogue use', resource_type: 'product' },
   { permission_key: 'products.restore', module: 'products', action: 'restore', description: 'Restore previously archived catalogue products', resource_type: 'product' },
+  { permission_key: 'products.export', module: 'products', action: 'export', description: 'Export product catalogue entries, price lists, and inventory classifications', resource_type: 'product' },
   { permission_key: 'products.price.read', module: 'products', action: 'price.read', description: 'View selling price and historical selling price trends', resource_type: 'product' },
   { permission_key: 'products.price.update', module: 'products', action: 'price.update', description: 'Update product catalogue selling prices', resource_type: 'product' },
   { permission_key: 'products.cost.read', module: 'products', action: 'cost.read', description: 'View confidential purchase/reference product costs', resource_type: 'product' },
@@ -513,9 +528,27 @@ export const PERMISSION_CATALOGUE = Object.freeze([
   { permission_key: 'notifications.read', module: 'notifications', action: 'read', description: 'View in-app notifications and user alert feeds', resource_type: 'notification' },
   { permission_key: 'notifications.manage', module: 'notifications', action: 'manage', description: 'Mark read, archive, and manage notification states', resource_type: 'notification' },
   { permission_key: 'notifications.preferences.read', module: 'notifications', action: 'preferences.read', description: 'View user alert delivery preferences and categories', resource_type: 'notification_preference' },
-  { permission_key: 'notifications.preferences.manage', module: 'notifications', action: 'preferences.manage', description: 'Configure notification channels, quiet hours, and alerts', resource_type: 'notification_preference' }
+  { permission_key: 'notifications.preferences.manage', module: 'notifications', action: 'preferences.manage', description: 'Configure notification channels, quiet hours, and alerts', resource_type: 'notification_preference' },
+
+  // --- Platform Governance Domain (Module 15) ---
+  { permission_key: 'platform.manage', module: 'platform', action: 'manage', description: 'Platform administration, cross-tenant telemetry, and system maintenance', resource_type: 'platform' }
 ]);
 
 export const VALID_PERMISSION_KEYS = new Set(
   PERMISSION_CATALOGUE.map((p) => p.permission_key)
 );
+
+/**
+ * Normalizes permission keys across colon (:), hyphen (-), and dot (.) formats.
+ * e.g. 'invoices:issue' -> 'invoices.issue', 'products:manage-pricing' -> 'products.price.update'
+ */
+export function normalizePermissionKey(key) {
+  if (!key || typeof key !== 'string') return '';
+  const cleaned = key.trim().toLowerCase().replace(/:/g, '.').replace(/-/g, '_');
+  // Handle common prompt semantic aliases
+  if (cleaned === 'products.manage_pricing') return 'products.price.update';
+  if (cleaned === 'audit.verify_integrity') return 'audit.verify';
+  if (cleaned === 'notifications.manage_preferences') return 'notifications.preferences.manage';
+  if (cleaned === 'invoices.issue_draft') return 'invoices.issue';
+  return cleaned;
+}

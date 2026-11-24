@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, NavLink } from 'react-router-dom';
-import { Layers, Users, Home, Package, FileText, CreditCard, Scale, ShieldAlert, MessageSquare, BrainCircuit, Shield, Bell } from 'lucide-react';
+import { Layers, Users, Home, Package, FileText, CreditCard, Scale, ShieldAlert, MessageSquare, BrainCircuit, Shield, Bell, ShieldCheck } from 'lucide-react';
 import { NotificationBell } from '../features/notifications/index.js';
 
 export function RootLayout() {
@@ -169,13 +169,26 @@ export function RootLayout() {
                 <Bell className="w-3.5 h-3.5" />
                 <span>Notifications</span>
               </NavLink>
+              <NavLink
+                to="/access-control"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
+                    isActive
+                      ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  }`
+                }
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Access</span>
+              </NavLink>
             </nav>
           </div>
 
           <div className="flex items-center gap-4 text-sm">
             <NotificationBell />
             <span className="text-xs bg-slate-800 px-3 py-1 rounded-md text-slate-300 border border-slate-700">
-              Modules 13 & 14: Audit & Notifications
+              Module 15: Access Control Hardened
             </span>
           </div>
         </div>
