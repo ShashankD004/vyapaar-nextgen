@@ -23,6 +23,7 @@
     "apps/api/services/exports",
     "apps/api/services/imports",
     "apps/api/services/analytics",
+    "apps/api/services/forecasting",
     "apps/api/services/reporting",
     "apps/api/services/workflow",
     "apps/api/services/file-storage",
