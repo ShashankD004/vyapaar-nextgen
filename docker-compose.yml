@@ -106,7 +106,9 @@ services:
       JWT_ISSUER: ${JWT_ISSUER:-vyapaar.auth}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -138,7 +140,9 @@ services:
       JWT_ISSUER: ${JWT_ISSUER:-vyapaar.auth}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -172,7 +176,9 @@ services:
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
       CUSTOMERS_SERVICE_URL: ${CUSTOMERS_SERVICE_URL:-http://vyapaar-customers:4004}
       PRODUCTS_SERVICE_URL: ${PRODUCTS_SERVICE_URL:-http://vyapaar-products:4005}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -206,7 +212,9 @@ services:
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
       CUSTOMERS_SERVICE_URL: ${CUSTOMERS_SERVICE_URL:-http://vyapaar-customers:4004}
       INVOICE_SERVICE_URL: ${INVOICE_SERVICE_URL:-http://vyapaar-invoices:4006}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -239,7 +247,9 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
       PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://vyapaar-payments:4007}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -275,7 +285,9 @@ services:
       INVOICE_SERVICE_URL: ${INVOICE_SERVICE_URL:-http://vyapaar-invoices:4006}
       PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://vyapaar-payments:4007}
       RECONCILIATION_SERVICE_URL: ${RECONCILIATION_SERVICE_URL:-http://vyapaar-reconciliation:4008}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -310,7 +322,9 @@ services:
       CUSTOMERS_SERVICE_URL: ${CUSTOMERS_SERVICE_URL:-http://vyapaar-customers:4004}
       INVOICE_SERVICE_URL: ${INVOICE_SERVICE_URL:-http://vyapaar-invoices:4006}
       PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://vyapaar-payments:4007}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -346,7 +360,9 @@ services:
       INVOICE_SERVICE_URL: ${INVOICE_SERVICE_URL:-http://vyapaar-invoices:4006}
       PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://vyapaar-payments:4007}
       COLLECTIONS_SERVICE_URL: ${COLLECTIONS_SERVICE_URL:-http://vyapaar-collections:4009}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -378,7 +394,9 @@ services:
       JWT_ISSUER: ${JWT_ISSUER:-vyapaar.auth}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -410,17 +428,19 @@ services:
       JWT_ISSUER: ${JWT_ISSUER:-vyapaar.auth}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-      healthcheck:
-        test: ["CMD-SHELL", "node -e \"fetch('http://localhost:4013/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
-        interval: 15s
-        timeout: 5s
-        retries: 5
-        start_period: 15s
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:4013/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   credit-notes-service:
     build:
@@ -443,17 +463,19 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
       INVOICES_SERVICE_URL: ${INVOICES_SERVICE_URL:-http://invoices-service:4006}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-      healthcheck:
-        test: ["CMD-SHELL", "node -e \"fetch('http://localhost:4014/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
-        interval: 15s
-        timeout: 5s
-        retries: 5
-        start_period: 15s
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:4014/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   exports-service:
     build:
@@ -480,17 +502,19 @@ services:
       INVOICES_SERVICE_URL: ${INVOICES_SERVICE_URL:-http://invoices-service:4006}
       PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://payments-service:4007}
       CREDIT_NOTES_SERVICE_URL: ${CREDIT_NOTES_SERVICE_URL:-http://credit-notes-service:4014}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-      healthcheck:
-        test: ["CMD-SHELL", "node -e \"fetch('http://localhost:4015/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
-        interval: 15s
-        timeout: 5s
-        retries: 5
-        start_period: 15s
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:4015/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   reporting-service:
     build:
@@ -516,7 +540,9 @@ services:
       PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://payments-service:4007}
       CREDIT_NOTES_SERVICE_URL: ${CREDIT_NOTES_SERVICE_URL:-http://credit-notes-service:4014}
       EXPORTS_SERVICE_URL: ${EXPORTS_SERVICE_URL:-http://exports-service:4015}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -555,7 +581,9 @@ services:
       COLLECTIONS_SERVICE_URL: ${COLLECTIONS_SERVICE_URL:-http://collections-service:4009}
       EXPORTS_SERVICE_URL: ${EXPORTS_SERVICE_URL:-http://exports-service:4015}
       REPORTING_SERVICE_URL: ${REPORTING_SERVICE_URL:-http://reporting-service:4017}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -591,7 +619,9 @@ services:
       SUBSCRIPTION_SERVICE_URL: ${SUBSCRIPTION_SERVICE_URL:-http://subscriptions-service:4022}
     volumes:
       - file_storage_data:/var/lib/vyapaar/private_storage
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -623,7 +653,9 @@ services:
       JWT_ISSUER: ${JWT_ISSUER:-vyapaar.auth}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       STORAGE_SERVICE_URL: ${STORAGE_SERVICE_URL:-http://file-storage-service:4021}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -656,7 +688,9 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ORGANIZATIONS_SERVICE_URL: ${ORGANIZATIONS_SERVICE_URL:-http://organizations-service:4002}
       SUBSCRIPTION_SERVICE_URL: ${SUBSCRIPTION_SERVICE_URL:-http://subscriptions-service:4022}
-    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -669,7 +703,8 @@ services:
       start_period: 15s
 
 volumes:
-  mysql_data:$([Environment]::NewLine)    name: vyapaar_mysql_data
+  mysql_data:
+    name: vyapaar_mysql_data
   redis_data:
     name: vyapaar_redis_data
   rabbitmq_data:
