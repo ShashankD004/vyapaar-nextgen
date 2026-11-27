@@ -2,7 +2,7 @@ import { createApp, logger } from './app.js';
 import { config } from './config/env.js';
 import { sequelize } from './config/database.js';
 import { connectRabbitMQ, closeRabbitMQ } from './config/messaging.js';
-import { redisClient } from './config/redis.js';
+import { getRedisClient } from './config/redis.js';
 import { setupOrganizationEventConsumer } from './events/organization.consumer.js';
 
 const app = createApp();

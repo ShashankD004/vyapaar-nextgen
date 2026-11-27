@@ -1,3 +1,4 @@
+/* global setImmediate, clearImmediate */
 import { logger } from '@vyapaar/shared';
 import { exportService } from '../services/export.service.js';
 

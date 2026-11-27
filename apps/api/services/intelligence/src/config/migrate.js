@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sequelize } from './database.js';
 import { logger } from '@vyapaar/shared';
 
@@ -22,7 +22,7 @@ export async function runMigrations() {
   for (const file of files) {
     logger.info(`[Migrate] Executing migration: ${file}`);
     const migrationPath = path.join(migrationsDir, file);
-    const migration = await import(migrationPath);
+    const migration = await import(pathToFileURL(migrationPath).href);
     const m = migration.default || migration;
     if (typeof m.up === 'function') {
       await m.up(queryInterface, sequelize.constructor);

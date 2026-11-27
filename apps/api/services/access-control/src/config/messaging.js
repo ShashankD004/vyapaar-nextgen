@@ -40,6 +40,8 @@ export async function getRabbitChannel() {
   }
 }
 
+export const connectRabbitMQ = getRabbitChannel;
+
 export async function closeRabbitMQ() {
   try {
     if (channel) {
