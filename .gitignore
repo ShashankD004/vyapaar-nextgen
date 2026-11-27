@@ -39,3 +39,8 @@ Thumbs.db
 # Docker volume data local cache (if any)
 .docker-data/
 
+
+# Local database backups
+backups/
+*.sql
+*.sql.gz
