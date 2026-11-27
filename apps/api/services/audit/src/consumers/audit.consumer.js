@@ -17,6 +17,7 @@ function mapCategory(routingKey) {
   if (routingKey.startsWith('customer.')) return 'customers';
   if (routingKey.startsWith('product.')) return 'products';
   if (routingKey.startsWith('export.')) return 'exports';
+  if (routingKey.startsWith('report.')) return 'reporting';
   return 'general';
 }
 
@@ -90,6 +91,7 @@ export async function startAuditConsumer() {
     'invoice.#',
     'credit_note.#',
     'export.#',
+    'report.#',
     'payment.#',
     'customer.#',
     'product.#',

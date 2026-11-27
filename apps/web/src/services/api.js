@@ -1654,3 +1654,104 @@ export async function downloadExportFile(id, token, organizationId) {
   return res.blob();
 }
 
+// ============================================================
+// Module 19 — Reporting Service APIs
+// ============================================================
+
+export async function fetchReportCatalogue(params = {}, token, organizationId) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') query.append(k, String(v));
+  });
+  const res = await fetch(`${API_BASE_URL}/api/v1/reports?${query.toString()}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchReportDefinition(reportCode, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reports/${reportCode}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function runReport(reportCode, payload, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reports/${reportCode}/run`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(payload)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchReportExecutions(params = {}, token, organizationId) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') query.append(k, String(v));
+  });
+  const res = await fetch(`${API_BASE_URL}/api/v1/reports/executions?${query.toString()}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchReportExecutionById(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reports/executions/${id}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function cancelReportExecution(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reports/executions/${id}/cancel`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function downloadReportFile(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reports/executions/${id}/download`, {
+    headers: getHeaders(token, organizationId)
+  });
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw new Error(errBody?.error?.message || 'Failed to download report file');
+  }
+  return res.blob();
+}
+
+export async function fetchReportSchedules(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reports/schedules`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createReportSchedule(payload, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reports/schedules`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(payload)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateReportSchedule(id, payload, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reports/schedules/${id}`, {
+    method: 'PATCH',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(payload)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function deleteReportSchedule(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/reports/schedules/${id}`, {
+    method: 'DELETE',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+

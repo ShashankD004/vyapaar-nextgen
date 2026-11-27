@@ -117,5 +117,12 @@ export const PERMISSIONS = Object.freeze({
   CREDIT_NOTES_APPLY: 'credit_notes.apply',
   CREDIT_NOTES_VOID: 'credit_notes.void',
   CREDIT_NOTES_EXPORT: 'credit_notes.export',
-  CREDIT_NOTES_MANAGE_CONFIG: 'credit_notes.manage_config'
+  CREDIT_NOTES_MANAGE_CONFIG: 'credit_notes.manage_config',
+  REPORTS_READ: 'reports.read',
+  REPORTS_RUN: 'reports.run',
+  REPORTS_MANAGE_DEFINITIONS: 'reports.manage_definitions',
+  REPORTS_SCHEDULE: 'reports.schedule',
+  REPORTS_MANAGE_SCHEDULES: 'reports.manage_schedules',
+  REPORTS_DOWNLOAD: 'reports.download',
+  REPORTS_EXPORT: 'reports.export'
 });

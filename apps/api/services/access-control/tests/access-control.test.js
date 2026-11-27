@@ -179,7 +179,7 @@ describe('Access Control Microservice — RBAC & Permissions Test Suite', () => 
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data.length).toBe(113);
+      expect(res.body.data.length).toBe(118);
 
       const keys = res.body.data.map((p) => p.permission_key);
       expect(keys).toContain('customers.create');
@@ -225,7 +225,7 @@ describe('Access Control Microservice — RBAC & Permissions Test Suite', () => 
       expect(res.body.success).toBe(true);
       expect(res.body.data.role_key).toBe('business_owner');
       expect(res.body.data.is_system).toBe(true);
-      expect(res.body.data.permissions.length).toBe(112);
+      expect(res.body.data.permissions.length).toBe(117);
     });
 
     it('PATCH /api/v1/access-control/roles/:id rejects modifying system roles with 403 Forbidden', async () => {
@@ -763,7 +763,7 @@ describe('Access Control Microservice — RBAC & Permissions Test Suite', () => 
       expect(res.body.data.organizationId).toBe(orgId1);
       expect(res.body.data.userId).toBe(userOwner.id);
       expect(res.body.data.isOwner).toBe(true);
-      expect(res.body.data.permissionCount).toBe(112);
+      expect(res.body.data.permissionCount).toBe(117);
       expect(Array.isArray(res.body.data.roles)).toBe(true);
       expect(res.body.data.systemRoles).toContain('business_owner');
     });

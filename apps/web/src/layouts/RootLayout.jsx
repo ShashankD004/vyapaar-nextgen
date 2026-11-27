@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, NavLink } from 'react-router-dom';
-import { Layers, Users, Home, Package, FileText, CreditCard, Scale, ShieldAlert, MessageSquare, BrainCircuit, Shield, Bell, ShieldCheck } from 'lucide-react';
+import { Layers, Users, Home, Package, FileText, CreditCard, Scale, ShieldAlert, MessageSquare, BrainCircuit, Shield, Bell, ShieldCheck, BarChart3 } from 'lucide-react';
 import { NotificationBell } from '../features/notifications/index.js';
 
 export function RootLayout() {
@@ -103,6 +103,19 @@ export function RootLayout() {
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Exports</span>
+              </NavLink>
+              <NavLink
+                to="/reports"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
+                    isActive
+                      ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  }`
+                }
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>Reports</span>
               </NavLink>
               <NavLink
                 to="/payments"
@@ -214,7 +227,7 @@ export function RootLayout() {
           <div className="flex items-center gap-4 text-sm">
             <NotificationBell />
             <span className="text-xs bg-slate-800 px-3 py-1 rounded-md text-slate-300 border border-slate-700">
-              Module 18: Exports Service
+              Module 19: Reporting Service
             </span>
           </div>
         </div>

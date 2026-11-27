@@ -543,7 +543,14 @@ export const PERMISSION_CATALOGUE = Object.freeze([
   { permission_key: 'credit_notes.apply', module: 'credit_notes', action: 'apply', description: 'Apply issued credit notes against outstanding invoice balances', resource_type: 'credit_note' },
   { permission_key: 'credit_notes.void', module: 'credit_notes', action: 'void', description: 'Void unapplied credit notes with audit trail', resource_type: 'credit_note' },
   { permission_key: 'credit_notes.export', module: 'credit_notes', action: 'export', description: 'Export credit note PDFs and structured records', resource_type: 'credit_note' },
-  { permission_key: 'credit_notes.manage_config', module: 'credit_notes', action: 'manage_config', description: 'Configure credit note approval thresholds and numbering prefixes', resource_type: 'credit_note_config' }
+  { permission_key: 'credit_notes.manage_config', module: 'credit_notes', action: 'manage_config', description: 'Configure credit note approval thresholds and numbering prefixes', resource_type: 'credit_note_config' },
+
+  // --- Reporting Domain (Module 19) ---
+  { permission_key: 'reports.run', module: 'reports', action: 'run', description: 'Execute live and snapshot business reports', resource_type: 'report' },
+  { permission_key: 'reports.manage_definitions', module: 'reports', action: 'manage_definitions', description: 'Create and manage custom report definitions', resource_type: 'report_definition' },
+  { permission_key: 'reports.schedule', module: 'reports', action: 'schedule', description: 'Create scheduled recurring report deliveries', resource_type: 'report_schedule' },
+  { permission_key: 'reports.manage_schedules', module: 'reports', action: 'manage_schedules', description: 'Pause, update, and delete scheduled reports', resource_type: 'report_schedule' },
+  { permission_key: 'reports.download', module: 'reports', action: 'download', description: 'Download generated report files (CSV, XLSX, PDF, JSON)', resource_type: 'report_execution' }
 ]);
 
 export const VALID_PERMISSION_KEYS = new Set(
