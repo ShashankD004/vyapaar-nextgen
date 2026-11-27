@@ -1,4 +1,4 @@
-import { getRabbitMQChannel } from '../config/messaging.js';
+import { getRabbitChannel as getRabbitMQChannel } from '../config/messaging.js';
 import { cacheService } from '../services/cache.service.js';
 import { logger } from '@vyapaar/shared';
 

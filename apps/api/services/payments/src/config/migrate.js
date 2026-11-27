@@ -26,7 +26,15 @@ export async function runMigrations() {
     const mig = migration.default || migration;
     if (mig && typeof mig.up === 'function') {
       logger.info(`Running Payments migration: ${file}`);
-      await mig.up(queryInterface, sequelize.Sequelize);
+      try {
+        await mig.up(queryInterface, sequelize.Sequelize);
+      } catch (err) {
+        if (err?.parent?.code === 'ER_DUP_KEYNAME' || err?.original?.code === 'ER_DUP_KEYNAME' || err?.message?.includes('Duplicate key name')) {
+          logger.warn(`Skipping already-applied index in ${file}: ${err.message}`);
+        } else {
+          throw err;
+        }
+      }
     }
   }
 }
