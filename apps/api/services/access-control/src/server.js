@@ -52,6 +52,7 @@ function handleShutdown(signal) {
     server.close(async () => {
       logger.info('HTTP server closed');
       try {
+        const redisClient = getRedisClient();
         if (redisClient) {
           redisClient.disconnect();
         }
