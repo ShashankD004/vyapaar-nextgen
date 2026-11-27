@@ -103,11 +103,11 @@ export const SERVICE_REGISTRY = Object.freeze({
   },
   forecasting: {
     name: 'forecasting-service',
-    url: process.env.FORECASTING_SERVICE_URL || 'http://localhost:4013',
+    url: process.env.FORECASTING_SERVICE_URL || 'http://localhost:4019',
     timeoutMs: parseInt(process.env.FORECASTING_TIMEOUT_MS || '15000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/forecasting',
-    enabled: false
+    enabled: true
   },
   imports: {
     name: 'import-service',

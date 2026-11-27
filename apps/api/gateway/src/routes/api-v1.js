@@ -115,6 +115,11 @@ if (SERVICE_REGISTRY.analytics.enabled) {
   apiV1Router.use('/analytics', createServiceProxy(SERVICE_REGISTRY.analytics));
 }
 
+// Forward /api/v1/forecasting/* requests to Forecasting Microservice
+if (SERVICE_REGISTRY.forecasting.enabled) {
+  apiV1Router.use('/forecasting', createServiceProxy(SERVICE_REGISTRY.forecasting));
+}
+
 // Forward /api/v1/reports/* and /api/v1/reporting/* requests to Reporting Microservice
 if (SERVICE_REGISTRY.reporting.enabled) {
   apiV1Router.use('/reports', createServiceProxy(SERVICE_REGISTRY.reporting));
