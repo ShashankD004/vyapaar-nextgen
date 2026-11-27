@@ -1,24 +1,27 @@
 import React from 'react';
 import { Outlet, Link, NavLink } from 'react-router-dom';
-import { Layers, Users, Home, Package, FileText, CreditCard, Scale, ShieldAlert, MessageSquare, BrainCircuit, Shield, Bell, ShieldCheck, BarChart3, GitBranch, HardDrive } from 'lucide-react';
+import { Layers, Users, Home, Package, FileText, CreditCard, Scale, ShieldAlert, MessageSquare, BrainCircuit, Shield, Bell, ShieldCheck, BarChart3, GitBranch, HardDrive, Sun, Moon } from 'lucide-react';
 import { NotificationBell } from '../features/notifications/index.js';
+import { useTheme } from '../context/ThemeContext.jsx';
 
 export function RootLayout() {
+  const { theme, toggleTheme } = useTheme();
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-[var(--text-primary)] transition-colors duration-200">
       {/* Navigation bar */}
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+      <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-8">
             <Link to="/" className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 font-bold">
+              <div className="w-9 h-9 rounded-lg bg-[var(--brand-primary)]/15 border border-[var(--accent-gold)]/40 flex items-center justify-center text-[var(--brand-primary)] font-bold">
                 <Layers className="w-5 h-5" />
               </div>
               <div>
-                <span className="font-bold text-lg text-white">
-                  Vyapaar <span className="text-sky-400">NextGEN</span>
+                <span className="font-heading font-bold text-lg text-[var(--text-primary)]">
+                  Vyapaar <span className="text-[var(--accent-gold)]">NextGEN</span>
                 </span>
-                <span className="hidden sm:inline-block ml-2 text-xs font-mono text-slate-400">
+                <span className="hidden sm:inline-block ml-2 text-xs font-mono text-[var(--text-secondary)]">
                   v0.1.0
                 </span>
               </div>
