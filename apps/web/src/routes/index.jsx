@@ -9,6 +9,7 @@ import { CreditNotesPage } from '../features/credit-notes/index.js';
 import { ExportsPage } from '../features/exports/index.js';
 import { ReportingPage } from '../features/reporting/index.js';
 import { WorkflowsPage } from '../features/workflow/index.js';
+import { FileStoragePage } from '../features/file-storage/index.js';
 import { PaymentsPage } from '../features/payments/index.js';
 import { ReconciliationPage } from '../features/reconciliation/index.js';
 import { CollectionsPage } from '../features/collections/index.js';
@@ -82,6 +83,14 @@ export const router = createBrowserRouter([
       {
         path: 'workflows/:id',
         element: <WorkflowsPage />
+      },
+      {
+        path: 'files',
+        element: <FileStoragePage />
+      },
+      {
+        path: 'files/:id',
+        element: <FileStoragePage />
       },
       {
         path: 'payments',

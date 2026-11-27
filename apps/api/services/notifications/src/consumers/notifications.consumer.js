@@ -119,6 +119,26 @@ function formatEventNotification(routingKey, data) {
         resource_type: 'workflow_instance',
         resource_id: data.instanceId
       };
+    case 'file.quarantined.v1':
+      return {
+        category: 'file_storage',
+        priority: 'urgent',
+        title: 'File Quarantined by Security Scanner',
+        body: `Uploaded file (${data.fileId || ''}) was quarantined (${data.scanStatus || 'quarantined'}).`,
+        action_url: `/files`,
+        resource_type: 'file',
+        resource_id: data.fileId
+      };
+    case 'file.available.v1':
+      return {
+        category: 'file_storage',
+        priority: 'normal',
+        title: 'File Validated & Available',
+        body: `File (${data.fileId || ''}) passed validation and is ready for secure download.`,
+        action_url: `/files`,
+        resource_type: 'file',
+        resource_id: data.fileId
+      };
     case 'payment.allocated.v1':
       return {
         category: 'payments',

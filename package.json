@@ -23,6 +23,7 @@
     "apps/api/services/exports",
     "apps/api/services/reporting",
     "apps/api/services/workflow",
+    "apps/api/services/file-storage",
     "packages/shared"
   ],
   "scripts": {
@@ -45,6 +46,7 @@
     "dev:exports": "npm run dev --workspace=@vyapaar/exports",
     "dev:reporting": "npm run dev --workspace=@vyapaar/reporting",
     "dev:workflow": "npm run dev --workspace=@vyapaar/workflow",
+    "dev:file-storage": "npm run dev --workspace=@vyapaar/file-storage",
     "migrate:auth": "npm run migrate --workspace=@vyapaar/auth",
     "migrate:organizations": "npm run migrate --workspace=@vyapaar/organizations",
     "migrate:access-control": "npm run migrate --workspace=@vyapaar/access-control",
@@ -62,6 +64,7 @@
     "migrate:exports": "npm run migrate --workspace=@vyapaar/exports",
     "migrate:reporting": "npm run migrate --workspace=@vyapaar/reporting",
     "migrate:workflow": "npm run migrate --workspace=@vyapaar/workflow",
+    "migrate:file-storage": "npm run migrate --workspace=@vyapaar/file-storage",
     "seed:access-control": "npm run seed --workspace=@vyapaar/access-control",
     "seed:products": "npm run seed --workspace=@vyapaar/products",
     "lint": "eslint .",

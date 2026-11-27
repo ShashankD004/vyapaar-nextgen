@@ -1873,3 +1873,61 @@ export async function escalateOverdueWorkflowTasks(token, organizationId) {
   return parseJsonOrThrow(res);
 }
 
+// ============================================================
+// Module 21 — File Storage Service APIs
+// ============================================================
+
+export async function fetchStorageSummary(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/files/summary`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchFiles(params = {}, token, organizationId) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') query.append(k, String(v));
+  });
+  const res = await fetch(`${API_BASE_URL}/api/v1/files?${query.toString()}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function uploadFileToStorage(payload, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/files/upload`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(payload)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function verifyFileIntegrity(fileId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/files/${fileId}/verify-integrity`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function deleteStoredFile(fileId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/files/${fileId}`, {
+    method: 'DELETE',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function downloadStoredFile(fileId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/files/${fileId}/download`, {
+    headers: getHeaders(token, organizationId)
+  });
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw new Error(errBody?.error?.message || 'Failed to download file');
+  }
+  return res.blob();
+}
+
