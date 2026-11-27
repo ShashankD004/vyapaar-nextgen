@@ -59,6 +59,26 @@ function formatEventNotification(routingKey, data) {
         resource_type: 'credit_note',
         resource_id: data.credit_note_id || data.id
       };
+    case 'export.completed.v1':
+      return {
+        category: 'exports',
+        priority: 'normal',
+        title: `Export Ready: ${data.export_name || data.export_type || 'Dataset'}`,
+        body: `Your ${String(data.format || 'CSV').toUpperCase()} export (${data.record_count ?? 0} records) is ready for download.`,
+        action_url: `/exports/${data.id || ''}`,
+        resource_type: 'export_job',
+        resource_id: data.id
+      };
+    case 'export.failed.v1':
+      return {
+        category: 'exports',
+        priority: 'high',
+        title: `Export Failed: ${data.export_type || 'Dataset'}`,
+        body: `Your export job failed (${data.failure_code || 'EXPORT_FAILED'}). Please review filters or permissions.`,
+        action_url: `/exports/${data.id || ''}`,
+        resource_type: 'export_job',
+        resource_id: data.id
+      };
     case 'payment.allocated.v1':
       return {
         category: 'payments',

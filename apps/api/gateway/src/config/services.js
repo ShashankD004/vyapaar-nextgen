@@ -123,7 +123,7 @@ export const SERVICE_REGISTRY = Object.freeze({
     timeoutMs: parseInt(process.env.EXPORT_TIMEOUT_MS || '30000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/exports',
-    enabled: false
+    enabled: true
   },
   analytics: {
     name: 'analytics-service',
