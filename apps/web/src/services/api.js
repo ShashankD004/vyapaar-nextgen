@@ -2014,3 +2014,107 @@ export async function fetchSubscriptionBillingHistory(token, organizationId) {
   return parseJsonOrThrow(res);
 }
 
+// ============================================================
+// Module 23 — Platform Admin Service APIs
+// ============================================================
+
+export async function fetchPlatformOverview(token) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/platform-admin/analytics/overview`, {
+    headers: getHeaders(token)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchPlatformOrganizations(q = '', token) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/platform-admin/organizations?q=${encodeURIComponent(q)}`, {
+    headers: getHeaders(token)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function suspendPlatformOrganization(orgId, reason, token) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/platform-admin/organizations/${orgId}/suspend`, {
+    method: 'POST',
+    headers: getHeaders(token),
+    body: JSON.stringify({ reason })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function reactivatePlatformOrganization(orgId, reason, token) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/platform-admin/organizations/${orgId}/reactivate`, {
+    method: 'POST',
+    headers: getHeaders(token),
+    body: JSON.stringify({ reason })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchPlatformFeatureFlags(token) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/platform-admin/feature-flags`, {
+    headers: getHeaders(token)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function upsertPlatformFeatureFlag(payload, token) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/platform-admin/feature-flags`, {
+    method: 'POST',
+    headers: getHeaders(token),
+    body: JSON.stringify(payload)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchPlatformConfigurations(token) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/platform-admin/configuration`, {
+    headers: getHeaders(token)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchPlatformOperationsHealth(token) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/platform-admin/operations/services`, {
+    headers: getHeaders(token)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchPlatformSupportCases(token) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/platform-admin/support-cases`, {
+    headers: getHeaders(token)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createPlatformSupportCase(payload, token) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/platform-admin/support-cases`, {
+    method: 'POST',
+    headers: getHeaders(token),
+    body: JSON.stringify(payload)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchPlatformBreakGlassRequests(token) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/platform-admin/break-glass/requests`, {
+    headers: getHeaders(token)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function approvePlatformBreakGlass(id, token) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/platform-admin/break-glass/requests/${id}/approve`, {
+    method: 'POST',
+    headers: getHeaders(token)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchPlatformSecurityIncidents(token) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/platform-admin/security/incidents`, {
+    headers: getHeaders(token)
+  });
+  return parseJsonOrThrow(res);
+}
+

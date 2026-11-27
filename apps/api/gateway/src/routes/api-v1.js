@@ -126,3 +126,9 @@ if (SERVICE_REGISTRY.fileStorage.enabled) {
 if (SERVICE_REGISTRY.subscriptions.enabled) {
   apiV1Router.use('/subscriptions', createServiceProxy(SERVICE_REGISTRY.subscriptions));
 }
+
+// Forward /api/v1/admin/* and /api/v1/platform-admin/* requests to Platform Admin Microservice
+if (SERVICE_REGISTRY.platformAdmin.enabled) {
+  apiV1Router.use('/admin', createServiceProxy(SERVICE_REGISTRY.platformAdmin));
+  apiV1Router.use('/platform-admin', createServiceProxy(SERVICE_REGISTRY.platformAdmin));
+}

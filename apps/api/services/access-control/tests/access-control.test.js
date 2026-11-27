@@ -179,7 +179,7 @@ describe('Access Control Microservice — RBAC & Permissions Test Suite', () => 
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data.length).toBe(143);
+      expect(res.body.data.length).toBe(161);
 
       const keys = res.body.data.map((p) => p.permission_key);
       expect(keys).toContain('customers.create');

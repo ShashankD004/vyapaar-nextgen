@@ -187,6 +187,6 @@ export const SERVICE_REGISTRY = Object.freeze({
     timeoutMs: parseInt(process.env.PLATFORM_ADMIN_TIMEOUT_MS || '5000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/admin',
-    enabled: false
+    enabled: true
   }
 });

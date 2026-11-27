@@ -157,6 +157,19 @@ export function RootLayout() {
                 <span>Billing</span>
               </NavLink>
               <NavLink
+                to="/platform-admin/dashboard"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
+                    isActive
+                      ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  }`
+                }
+              >
+                <ShieldAlert className="w-3.5 h-3.5" />
+                <span>Platform Admin</span>
+              </NavLink>
+              <NavLink
                 to="/payments"
                 className={({ isActive }) =>
                   `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
@@ -266,7 +279,7 @@ export function RootLayout() {
           <div className="flex items-center gap-4 text-sm">
             <NotificationBell />
             <span className="text-xs bg-slate-800 px-3 py-1 rounded-md text-slate-300 border border-slate-700">
-              Module 22: Subscriptions Service
+              Module 23: Platform Admin Service
             </span>
           </div>
         </div>
