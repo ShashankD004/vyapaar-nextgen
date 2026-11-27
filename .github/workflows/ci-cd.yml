@@ -1,37 +1,45 @@
-name: Vyapaar NextGEN CI/CD
+name: Vyapaar NextGEN CI
 
 on:
   push:
-    branches: [develop, main]
+    branches: [develop]
   pull_request:
     branches: [develop, main]
 
 jobs:
-  test-and-build:
+  verify-and-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
-      - run: npm ci
-      - run: npm test
-      - run: npm run build --workspace=@vyapaar/web
-      - run: npm audit --audit-level=high || true
 
-  deploy-staging:
-    needs: test-and-build
-    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
-    environment: staging
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Staging deployment gated behind AWS credentials & ECS task update"
+      - name: Install dependencies from lockfile
+        run: npm ci
 
-  deploy-production:
-    needs: deploy-staging
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    environment: production
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Production deployment requires manual environment approval"
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run monorepo test suite
+        run: npm test
+
+      - name: Build frontend production bundle
+        run: npm run build --workspace=@vyapaar/web
+
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high || true
+
+      - name: Upload frontend build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vyapaar-web-dist
+          path: apps/web/dist
+          retention-days: 7
