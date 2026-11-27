@@ -131,7 +131,7 @@ export const SERVICE_REGISTRY = Object.freeze({
     timeoutMs: parseInt(process.env.ANALYTICS_TIMEOUT_MS || '10000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/analytics',
-    enabled: false
+    enabled: true
   },
   reporting: {
     name: 'reporting-service',

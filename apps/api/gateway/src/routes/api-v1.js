@@ -110,6 +110,11 @@ if (SERVICE_REGISTRY.imports.enabled) {
   apiV1Router.use('/imports', createServiceProxy(SERVICE_REGISTRY.imports));
 }
 
+// Forward /api/v1/analytics/* requests to Analytics Microservice
+if (SERVICE_REGISTRY.analytics.enabled) {
+  apiV1Router.use('/analytics', createServiceProxy(SERVICE_REGISTRY.analytics));
+}
+
 // Forward /api/v1/reports/* and /api/v1/reporting/* requests to Reporting Microservice
 if (SERVICE_REGISTRY.reporting.enabled) {
   apiV1Router.use('/reports', createServiceProxy(SERVICE_REGISTRY.reporting));
