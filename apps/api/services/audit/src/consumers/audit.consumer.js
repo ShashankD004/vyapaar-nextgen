@@ -7,7 +7,7 @@ import { TenantStatusService } from '../services/tenant-status.service.js';
 import { AuditService } from '../services/audit.service.js';
 
 function mapCategory(routingKey) {
-  if (routingKey.startsWith('invoice.')) return 'billing';
+  if (routingKey.startsWith('invoice.') || routingKey.startsWith('credit_note.')) return 'billing';
   if (routingKey.startsWith('payment.')) return 'payments';
   if (routingKey.startsWith('reconciliation.')) return 'reconciliation';
   if (routingKey.startsWith('collection.')) return 'collections';
@@ -87,6 +87,7 @@ export async function startAuditConsumer() {
 
   const routingKeys = [
     'invoice.#',
+    'credit_note.#',
     'payment.#',
     'customer.#',
     'product.#',

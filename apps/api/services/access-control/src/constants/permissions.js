@@ -531,7 +531,19 @@ export const PERMISSION_CATALOGUE = Object.freeze([
   { permission_key: 'notifications.preferences.manage', module: 'notifications', action: 'preferences.manage', description: 'Configure notification channels, quiet hours, and alerts', resource_type: 'notification_preference' },
 
   // --- Platform Governance Domain (Module 15) ---
-  { permission_key: 'platform.manage', module: 'platform', action: 'manage', description: 'Platform administration, cross-tenant telemetry, and system maintenance', resource_type: 'platform' }
+  { permission_key: 'platform.manage', module: 'platform', action: 'manage', description: 'Platform administration, cross-tenant telemetry, and system maintenance', resource_type: 'platform' },
+
+  // --- Credit Notes Domain (Module 17) ---
+  { permission_key: 'credit_notes.read', module: 'credit_notes', action: 'read', description: 'View credit notes, line snapshots, and invoice credit eligibility', resource_type: 'credit_note' },
+  { permission_key: 'credit_notes.create', module: 'credit_notes', action: 'create', description: 'Draft new credit notes against eligible issued invoices', resource_type: 'credit_note' },
+  { permission_key: 'credit_notes.update', module: 'credit_notes', action: 'update', description: 'Modify draft credit notes prior to approval/issuance', resource_type: 'credit_note' },
+  { permission_key: 'credit_notes.submit', module: 'credit_notes', action: 'submit', description: 'Submit draft credit notes for approval', resource_type: 'credit_note' },
+  { permission_key: 'credit_notes.approve', module: 'credit_notes', action: 'approve', description: 'Approve or reject pending credit notes', resource_type: 'credit_note' },
+  { permission_key: 'credit_notes.issue', module: 'credit_notes', action: 'issue', description: 'Finalize and issue approved credit notes with sequential numbers', resource_type: 'credit_note' },
+  { permission_key: 'credit_notes.apply', module: 'credit_notes', action: 'apply', description: 'Apply issued credit notes against outstanding invoice balances', resource_type: 'credit_note' },
+  { permission_key: 'credit_notes.void', module: 'credit_notes', action: 'void', description: 'Void unapplied credit notes with audit trail', resource_type: 'credit_note' },
+  { permission_key: 'credit_notes.export', module: 'credit_notes', action: 'export', description: 'Export credit note PDFs and structured records', resource_type: 'credit_note' },
+  { permission_key: 'credit_notes.manage_config', module: 'credit_notes', action: 'manage_config', description: 'Configure credit note approval thresholds and numbering prefixes', resource_type: 'credit_note_config' }
 ]);
 
 export const VALID_PERMISSION_KEYS = new Set(

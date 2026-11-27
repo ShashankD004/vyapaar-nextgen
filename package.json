@@ -19,6 +19,7 @@
     "apps/api/services/intelligence",
     "apps/api/services/audit",
     "apps/api/services/notifications",
+    "apps/api/services/credit-notes",
     "packages/shared"
   ],
   "scripts": {
@@ -37,6 +38,7 @@
     "dev:intelligence": "npm run dev --workspace=@vyapaar/intelligence",
     "dev:audit": "npm run dev --workspace=@vyapaar/audit",
     "dev:notifications": "npm run dev --workspace=@vyapaar/notifications",
+    "dev:credit-notes": "npm run dev --workspace=@vyapaar/credit-notes",
     "migrate:auth": "npm run migrate --workspace=@vyapaar/auth",
     "migrate:organizations": "npm run migrate --workspace=@vyapaar/organizations",
     "migrate:access-control": "npm run migrate --workspace=@vyapaar/access-control",
@@ -50,6 +52,7 @@
     "migrate:intelligence": "npm run migrate --workspace=@vyapaar/intelligence",
     "migrate:audit": "npm run migrate --workspace=@vyapaar/audit",
     "migrate:notifications": "npm run migrate --workspace=@vyapaar/notifications",
+    "migrate:credit-notes": "npm run migrate --workspace=@vyapaar/credit-notes",
     "seed:access-control": "npm run seed --workspace=@vyapaar/access-control",
     "seed:products": "npm run seed --workspace=@vyapaar/products",
     "lint": "eslint .",

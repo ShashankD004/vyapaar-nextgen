@@ -5,6 +5,7 @@ import { WelcomeScreen } from '../components/WelcomeScreen.jsx';
 import { CustomersPage } from '../features/customers/index.js';
 import { ProductsPage } from '../features/products/index.js';
 import { InvoicesPage } from '../features/invoices/index.js';
+import { CreditNotesPage } from '../features/credit-notes/index.js';
 import { PaymentsPage } from '../features/payments/index.js';
 import { ReconciliationPage } from '../features/reconciliation/index.js';
 import { CollectionsPage } from '../features/collections/index.js';
@@ -46,6 +47,14 @@ export const router = createBrowserRouter([
       {
         path: 'invoices/:id',
         element: <InvoicesPage />
+      },
+      {
+        path: 'credit-notes',
+        element: <CreditNotesPage />
+      },
+      {
+        path: 'credit-notes/:id',
+        element: <CreditNotesPage />
       },
       {
         path: 'payments',

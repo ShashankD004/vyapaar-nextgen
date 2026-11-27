@@ -1486,3 +1486,107 @@ export async function updateNotificationPreferences(data = {}, token, organizati
   return parseJsonOrThrow(res);
 }
 
+// ============================================================================
+// Credit Notes Service APIs (Module 17)
+// ============================================================================
+
+export async function fetchCreditNoteStats(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/credit-notes/stats`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCreditNotes(params = {}, token, organizationId) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') query.append(k, String(v));
+  });
+  const res = await fetch(`${API_BASE_URL}/api/v1/credit-notes?${query.toString()}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCreditNoteById(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/credit-notes/${id}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchInvoiceCreditEligibility(invoiceId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/credit-notes/invoice/${invoiceId}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createCreditNote(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/credit-notes`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function submitCreditNote(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/credit-notes/${id}/submit`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function approveCreditNote(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/credit-notes/${id}/approve`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function rejectCreditNote(id, reason, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/credit-notes/${id}/reject`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ reason })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function issueCreditNote(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/credit-notes/${id}/issue`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function applyCreditNote(id, data = {}, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/credit-notes/${id}/apply`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function voidCreditNote(id, reason, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/credit-notes/${id}/void`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ reason })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function downloadCreditNotePdf(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/credit-notes/${id}/pdf`, {
+    headers: getHeaders(token, organizationId)
+  });
+  if (!res.ok) throw new Error('Failed to download credit note PDF');
+  return res.blob();
+}
+

@@ -63,11 +63,11 @@ export const SERVICE_REGISTRY = Object.freeze({
   },
   creditNotes: {
     name: 'credit-note-service',
-    url: process.env.CREDIT_NOTE_SERVICE_URL || 'http://localhost:4008',
-    timeoutMs: parseInt(process.env.CREDIT_NOTE_TIMEOUT_MS || '5000', 10),
+    url: process.env.CREDIT_NOTE_SERVICE_URL || 'http://localhost:4014',
+    timeoutMs: parseInt(process.env.CREDIT_NOTE_TIMEOUT_MS || '8000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/credit-notes',
-    enabled: false
+    enabled: true
   },
   reconciliation: {
     name: 'reconciliation-service',

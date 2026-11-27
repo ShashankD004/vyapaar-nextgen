@@ -94,3 +94,8 @@ if (SERVICE_REGISTRY.audit.enabled) {
 if (SERVICE_REGISTRY.notifications.enabled) {
   apiV1Router.use('/notifications', createServiceProxy(SERVICE_REGISTRY.notifications));
 }
+
+// Forward /api/v1/credit-notes/* requests to Credit Notes Microservice
+if (SERVICE_REGISTRY.creditNotes.enabled) {
+  apiV1Router.use('/credit-notes', createServiceProxy(SERVICE_REGISTRY.creditNotes));
+}

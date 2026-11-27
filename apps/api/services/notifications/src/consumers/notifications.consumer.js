@@ -19,6 +19,46 @@ function formatEventNotification(routingKey, data) {
         resource_type: 'invoice',
         resource_id: data.invoiceId || data.id
       };
+    case 'credit_note.submitted.v1':
+      return {
+        category: 'billing',
+        priority: 'high',
+        title: 'Credit Note Approval Required',
+        body: `A credit note for ${data.customer_name || 'customer'} (${data.total_amount || '0'}) is pending your approval.`,
+        action_url: `/credit-notes/${data.id || ''}`,
+        resource_type: 'credit_note',
+        resource_id: data.id
+      };
+    case 'credit_note.approved.v1':
+      return {
+        category: 'billing',
+        priority: 'normal',
+        title: 'Credit Note Approved',
+        body: `Credit note for ${data.customer_name || 'customer'} (${data.total_amount || '0'}) has been approved for issuance.`,
+        action_url: `/credit-notes/${data.id || ''}`,
+        resource_type: 'credit_note',
+        resource_id: data.id
+      };
+    case 'credit_note.issued.v1':
+      return {
+        category: 'billing',
+        priority: 'normal',
+        title: `Credit Note Issued: ${data.credit_note_number || ''}`,
+        body: `Credit note ${data.credit_note_number || ''} for ${data.customer_name || 'customer'} of ${data.currency || 'INR'} ${data.total_amount || '0'} has been issued.`,
+        action_url: `/credit-notes/${data.id || ''}`,
+        resource_type: 'credit_note',
+        resource_id: data.id
+      };
+    case 'credit_note.applied.v1':
+      return {
+        category: 'billing',
+        priority: 'normal',
+        title: `Credit Note Applied: ${data.credit_note_number || ''}`,
+        body: `Credit note ${data.credit_note_number || ''} (${data.amount || '0'}) was applied against invoice balance.`,
+        action_url: `/credit-notes/${data.credit_note_id || data.id || ''}`,
+        resource_type: 'credit_note',
+        resource_id: data.credit_note_id || data.id
+      };
     case 'payment.allocated.v1':
       return {
         category: 'payments',
