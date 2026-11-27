@@ -124,5 +124,12 @@ export const PERMISSIONS = Object.freeze({
   REPORTS_SCHEDULE: 'reports.schedule',
   REPORTS_MANAGE_SCHEDULES: 'reports.manage_schedules',
   REPORTS_DOWNLOAD: 'reports.download',
-  REPORTS_EXPORT: 'reports.export'
+  REPORTS_EXPORT: 'reports.export',
+  WORKFLOWS_READ: 'workflows.read',
+  WORKFLOWS_MANAGE: 'workflows.manage',
+  WORKFLOWS_START: 'workflows.start',
+  WORKFLOWS_APPROVE: 'workflows.approve',
+  WORKFLOWS_REASSIGN: 'workflows.reassign',
+  WORKFLOWS_CANCEL: 'workflows.cancel',
+  WORKFLOWS_ADMIN_OVERRIDE: 'workflows.admin_override'
 });

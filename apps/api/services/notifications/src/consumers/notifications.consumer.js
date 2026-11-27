@@ -89,6 +89,36 @@ function formatEventNotification(routingKey, data) {
         resource_type: 'report_execution',
         resource_id: data.execution_id || data.id
       };
+    case 'workflow.task_assigned.v1':
+      return {
+        category: 'workflow',
+        priority: 'high',
+        title: `Approval Required: ${data.stepName || 'Workflow Task'}`,
+        body: `A workflow task (${data.stepName || 'Approval'}) requires your review.`,
+        action_url: `/workflows`,
+        resource_type: 'workflow_task',
+        resource_id: data.taskId || data.instanceId
+      };
+    case 'workflow.task_escalated.v1':
+      return {
+        category: 'workflow',
+        priority: 'urgent',
+        title: `SLA Escalation: ${data.stepName || 'Workflow Task'}`,
+        body: `Workflow task exceeded its SLA deadline and was escalated to ${data.escalateToRole || 'manager'}.`,
+        action_url: `/workflows`,
+        resource_type: 'workflow_task',
+        resource_id: data.taskId || data.instanceId
+      };
+    case 'workflow.instance_completed.v1':
+      return {
+        category: 'workflow',
+        priority: 'normal',
+        title: `Workflow Completed: ${data.definitionCode || 'Workflow'}`,
+        body: `Workflow for ${data.entityType || 'entity'} (${data.entityId || ''}) completed successfully.`,
+        action_url: `/workflows`,
+        resource_type: 'workflow_instance',
+        resource_id: data.instanceId
+      };
     case 'payment.allocated.v1':
       return {
         category: 'payments',

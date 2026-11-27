@@ -550,7 +550,16 @@ export const PERMISSION_CATALOGUE = Object.freeze([
   { permission_key: 'reports.manage_definitions', module: 'reports', action: 'manage_definitions', description: 'Create and manage custom report definitions', resource_type: 'report_definition' },
   { permission_key: 'reports.schedule', module: 'reports', action: 'schedule', description: 'Create scheduled recurring report deliveries', resource_type: 'report_schedule' },
   { permission_key: 'reports.manage_schedules', module: 'reports', action: 'manage_schedules', description: 'Pause, update, and delete scheduled reports', resource_type: 'report_schedule' },
-  { permission_key: 'reports.download', module: 'reports', action: 'download', description: 'Download generated report files (CSV, XLSX, PDF, JSON)', resource_type: 'report_execution' }
+  { permission_key: 'reports.download', module: 'reports', action: 'download', description: 'Download generated report files (CSV, XLSX, PDF, JSON)', resource_type: 'report_execution' },
+
+  // --- Workflow & Approvals Domain (Module 20) ---
+  { permission_key: 'workflows.read', module: 'workflows', action: 'read', description: 'View workflow definitions, instances, tasks, and SLA metrics', resource_type: 'workflow' },
+  { permission_key: 'workflows.manage', module: 'workflows', action: 'manage', description: 'Create, version, and configure workflow definitions and escalations', resource_type: 'workflow_definition' },
+  { permission_key: 'workflows.start', module: 'workflows', action: 'start', description: 'Initiate workflow instances for business entities', resource_type: 'workflow_instance' },
+  { permission_key: 'workflows.approve', module: 'workflows', action: 'approve', description: 'Approve, reject, or request changes on assigned workflow tasks', resource_type: 'workflow_task' },
+  { permission_key: 'workflows.reassign', module: 'workflows', action: 'reassign', description: 'Reassign pending workflow approval tasks to another user or role', resource_type: 'workflow_task' },
+  { permission_key: 'workflows.cancel', module: 'workflows', action: 'cancel', description: 'Cancel running workflow instances', resource_type: 'workflow_instance' },
+  { permission_key: 'workflows.admin_override', module: 'workflows', action: 'admin_override', description: 'Perform audited administrative overrides on blocked workflows', resource_type: 'workflow_instance' }
 ]);
 
 export const VALID_PERMISSION_KEYS = new Set(

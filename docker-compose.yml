@@ -542,6 +542,47 @@ services:
       retries: 5
       start_period: 15s
 
+  workflow-service:
+    build:
+      context: .
+      dockerfile: apps/api/services/workflow/Dockerfile
+    container_name: vyapaar-workflow
+    restart: unless-stopped
+    profiles:
+      - services
+    expose:
+      - "${WORKFLOW_SERVICE_PORT:-4020}"
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      WORKFLOW_SERVICE_PORT: ${WORKFLOW_SERVICE_PORT:-4020}
+      WORKFLOW_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
+      JWT_ISSUER: ${JWT_ISSUER:-vyapaar.auth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
+      ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
+      ORGANIZATIONS_SERVICE_URL: ${ORGANIZATIONS_SERVICE_URL:-http://organizations-service:4002}
+      INVOICES_SERVICE_URL: ${INVOICES_SERVICE_URL:-http://invoices-service:4006}
+      PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://payments-service:4007}
+      CREDIT_NOTES_SERVICE_URL: ${CREDIT_NOTES_SERVICE_URL:-http://credit-notes-service:4014}
+      COLLECTIONS_SERVICE_URL: ${COLLECTIONS_SERVICE_URL:-http://collections-service:4009}
+      EXPORTS_SERVICE_URL: ${EXPORTS_SERVICE_URL:-http://exports-service:4015}
+      REPORTING_SERVICE_URL: ${REPORTING_SERVICE_URL:-http://reporting-service:4017}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:4020/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
 volumes:
   postgres_data:
     name: vyapaar_postgres_data

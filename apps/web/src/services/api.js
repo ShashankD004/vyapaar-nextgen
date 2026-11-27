@@ -1755,3 +1755,121 @@ export async function deleteReportSchedule(id, token, organizationId) {
   return parseJsonOrThrow(res);
 }
 
+// ============================================================
+// Module 20 — Workflow Service APIs
+// ============================================================
+
+export async function fetchWorkflowSummary(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/summary`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchWorkflowDefinitions(params = {}, token, organizationId) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') query.append(k, String(v));
+  });
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/definitions?${query.toString()}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createWorkflowDefinition(payload, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/definitions`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(payload)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchWorkflowInstances(params = {}, token, organizationId) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') query.append(k, String(v));
+  });
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/instances?${query.toString()}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchWorkflowInstanceById(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/instances/${id}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function startWorkflowInstance(payload, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/instances`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(payload)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function cancelWorkflowInstance(id, reason, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/instances/${id}/cancel`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ reason })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchMyWorkflowTasks(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/tasks/my`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function approveWorkflowTask(taskId, comment, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/tasks/${taskId}/approve`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ comment })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function rejectWorkflowTask(taskId, comment, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/tasks/${taskId}/reject`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ comment })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function requestChangesWorkflowTask(taskId, comment, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/tasks/${taskId}/request-changes`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ comment })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function reassignWorkflowTask(taskId, payload, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/tasks/${taskId}/reassign`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(payload)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function escalateOverdueWorkflowTasks(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/escalate-overdue`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
