@@ -179,7 +179,7 @@ export const SERVICE_REGISTRY = Object.freeze({
     timeoutMs: parseInt(process.env.SUBSCRIPTION_TIMEOUT_MS || '5000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/subscriptions',
-    enabled: false
+    enabled: true
   },
   platformAdmin: {
     name: 'platform-admin-service',

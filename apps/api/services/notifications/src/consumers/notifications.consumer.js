@@ -139,6 +139,26 @@ function formatEventNotification(routingKey, data) {
         resource_type: 'file',
         resource_id: data.fileId
       };
+    case 'subscription.activated.v1':
+      return {
+        category: 'subscriptions',
+        priority: 'normal',
+        title: `Subscription Active: ${data.planCode || 'Plan'}`,
+        body: `Your organization subscription is now active on the ${data.planCode || ''} plan.`,
+        action_url: `/subscriptions`,
+        resource_type: 'subscription',
+        resource_id: data.subscriptionId
+      };
+    case 'subscription.payment.failed.v1':
+      return {
+        category: 'subscriptions',
+        priority: 'urgent',
+        title: 'Subscription Payment Failed',
+        body: `Subscription renewal failed (${data.reason || 'payment declined'}). Please update billing details.`,
+        action_url: `/subscriptions`,
+        resource_type: 'subscription',
+        resource_id: data.subscriptionId
+      };
     case 'payment.allocated.v1':
       return {
         category: 'payments',

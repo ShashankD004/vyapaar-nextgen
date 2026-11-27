@@ -55,13 +55,14 @@ describe('API Gateway — Core Endpoints & Functionality', () => {
     assert.equal(res.body.version, 'v1');
     assert.equal(res.body.status, 'operational');
     assert.equal(res.body.documentation, '/api/v1/docs');
-    assert.equal(res.body.activeServicesCount, 18);
+    assert.equal(res.body.activeServicesCount, 19);
     const serviceNames = res.body.services.map((s) => s.name);
     assert.ok(serviceNames.includes('credit-note-service'));
     assert.ok(serviceNames.includes('export-service'));
     assert.ok(serviceNames.includes('reporting-service'));
     assert.ok(serviceNames.includes('workflow-service'));
     assert.ok(serviceNames.includes('storage-service'));
+    assert.ok(serviceNames.includes('subscription-service'));
     assert.ok(serviceNames.includes('auth-service'));
     assert.ok(serviceNames.includes('organization-service'));
     assert.ok(serviceNames.includes('access-control-service'));

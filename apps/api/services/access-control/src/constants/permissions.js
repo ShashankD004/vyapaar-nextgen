@@ -570,7 +570,18 @@ export const PERMISSION_CATALOGUE = Object.freeze([
   { permission_key: 'files.delete', module: 'files', action: 'delete', description: 'Soft delete files subject to retention rules', resource_type: 'file' },
   { permission_key: 'files.share', module: 'files', action: 'share', description: 'Create and revoke expiring file shares', resource_type: 'file_share' },
   { permission_key: 'files.verify_integrity', module: 'files', action: 'verify_integrity', description: 'Run SHA-256 integrity checks on stored objects', resource_type: 'file' },
-  { permission_key: 'files.manage_retention', module: 'files', action: 'manage_retention', description: 'Manage legal holds and retention overrides', resource_type: 'file' }
+  { permission_key: 'files.manage_retention', module: 'files', action: 'manage_retention', description: 'Manage legal holds and retention overrides', resource_type: 'file' },
+
+  // --- Subscriptions Domain (Module 22) ---
+  { permission_key: 'subscriptions.read', module: 'subscriptions', action: 'read', description: 'View current subscription, plan limits, usage, and billing history', resource_type: 'subscription' },
+  { permission_key: 'subscriptions.manage', module: 'subscriptions', action: 'manage', description: 'Subscribe to plans, start trials, and reactivate subscriptions', resource_type: 'subscription' },
+  { permission_key: 'subscriptions.upgrade', module: 'subscriptions', action: 'upgrade', description: 'Upgrade organization subscription plan', resource_type: 'subscription' },
+  { permission_key: 'subscriptions.downgrade', module: 'subscriptions', action: 'downgrade', description: 'Schedule end-of-cycle subscription downgrade', resource_type: 'subscription' },
+  { permission_key: 'subscriptions.cancel', module: 'subscriptions', action: 'cancel', description: 'Cancel organization subscription', resource_type: 'subscription' },
+  { permission_key: 'subscriptions.manage_billing', module: 'subscriptions', action: 'manage_billing', description: 'Manage subscription billing and payment confirmations', resource_type: 'subscription_billing' },
+  { permission_key: 'subscriptions.manage_entitlements', module: 'subscriptions', action: 'manage_entitlements', description: 'Record usage updates and inspect entitlements', resource_type: 'subscription_entitlement' },
+  { permission_key: 'subscriptions.manage_plans', module: 'subscriptions', action: 'manage_plans', description: 'Platform administration of global SaaS plans', resource_type: 'subscription_plan' },
+  { permission_key: 'subscriptions.manage_overrides', module: 'subscriptions', action: 'manage_overrides', description: 'Grant authorized organization entitlement overrides', resource_type: 'subscription_entitlement' }
 ]);
 
 export const VALID_PERMISSION_KEYS = new Set(
