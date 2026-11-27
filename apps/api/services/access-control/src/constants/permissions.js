@@ -559,7 +559,18 @@ export const PERMISSION_CATALOGUE = Object.freeze([
   { permission_key: 'workflows.approve', module: 'workflows', action: 'approve', description: 'Approve, reject, or request changes on assigned workflow tasks', resource_type: 'workflow_task' },
   { permission_key: 'workflows.reassign', module: 'workflows', action: 'reassign', description: 'Reassign pending workflow approval tasks to another user or role', resource_type: 'workflow_task' },
   { permission_key: 'workflows.cancel', module: 'workflows', action: 'cancel', description: 'Cancel running workflow instances', resource_type: 'workflow_instance' },
-  { permission_key: 'workflows.admin_override', module: 'workflows', action: 'admin_override', description: 'Perform audited administrative overrides on blocked workflows', resource_type: 'workflow_instance' }
+  { permission_key: 'workflows.admin_override', module: 'workflows', action: 'admin_override', description: 'Perform audited administrative overrides on blocked workflows', resource_type: 'workflow_instance' },
+
+  // --- File Storage Domain (Module 21) ---
+  { permission_key: 'files.upload', module: 'files', action: 'upload', description: 'Upload files and create upload sessions', resource_type: 'file' },
+  { permission_key: 'files.read', module: 'files', action: 'read', description: 'View file metadata, versions, and storage usage', resource_type: 'file' },
+  { permission_key: 'files.download', module: 'files', action: 'download', description: 'Download authorized files', resource_type: 'file' },
+  { permission_key: 'files.manage', module: 'files', action: 'manage', description: 'Restore and manage file lifecycle', resource_type: 'file' },
+  { permission_key: 'files.archive', module: 'files', action: 'archive', description: 'Archive stored files', resource_type: 'file' },
+  { permission_key: 'files.delete', module: 'files', action: 'delete', description: 'Soft delete files subject to retention rules', resource_type: 'file' },
+  { permission_key: 'files.share', module: 'files', action: 'share', description: 'Create and revoke expiring file shares', resource_type: 'file_share' },
+  { permission_key: 'files.verify_integrity', module: 'files', action: 'verify_integrity', description: 'Run SHA-256 integrity checks on stored objects', resource_type: 'file' },
+  { permission_key: 'files.manage_retention', module: 'files', action: 'manage_retention', description: 'Manage legal holds and retention overrides', resource_type: 'file' }
 ]);
 
 export const VALID_PERMISSION_KEYS = new Set(

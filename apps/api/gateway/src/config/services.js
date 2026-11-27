@@ -171,7 +171,7 @@ export const SERVICE_REGISTRY = Object.freeze({
     timeoutMs: parseInt(process.env.STORAGE_TIMEOUT_MS || '15000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/storage',
-    enabled: false
+    enabled: true
   },
   subscriptions: {
     name: 'subscription-service',

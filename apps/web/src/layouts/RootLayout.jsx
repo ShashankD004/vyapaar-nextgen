@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, NavLink } from 'react-router-dom';
-import { Layers, Users, Home, Package, FileText, CreditCard, Scale, ShieldAlert, MessageSquare, BrainCircuit, Shield, Bell, ShieldCheck, BarChart3, GitBranch } from 'lucide-react';
+import { Layers, Users, Home, Package, FileText, CreditCard, Scale, ShieldAlert, MessageSquare, BrainCircuit, Shield, Bell, ShieldCheck, BarChart3, GitBranch, HardDrive } from 'lucide-react';
 import { NotificationBell } from '../features/notifications/index.js';
 
 export function RootLayout() {
@@ -131,6 +131,19 @@ export function RootLayout() {
                 <span>Workflows</span>
               </NavLink>
               <NavLink
+                to="/files"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
+                    isActive
+                      ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  }`
+                }
+              >
+                <HardDrive className="w-3.5 h-3.5" />
+                <span>Files</span>
+              </NavLink>
+              <NavLink
                 to="/payments"
                 className={({ isActive }) =>
                   `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
@@ -240,7 +253,7 @@ export function RootLayout() {
           <div className="flex items-center gap-4 text-sm">
             <NotificationBell />
             <span className="text-xs bg-slate-800 px-3 py-1 rounded-md text-slate-300 border border-slate-700">
-              Module 20: Workflow Service
+              Module 21: File Storage Service
             </span>
           </div>
         </div>

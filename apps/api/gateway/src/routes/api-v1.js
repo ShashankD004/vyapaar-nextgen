@@ -115,3 +115,9 @@ if (SERVICE_REGISTRY.reporting.enabled) {
 if (SERVICE_REGISTRY.workflow.enabled) {
   apiV1Router.use('/workflows', createServiceProxy(SERVICE_REGISTRY.workflow));
 }
+
+// Forward /api/v1/files/* and /api/v1/storage/* requests to File Storage Microservice
+if (SERVICE_REGISTRY.fileStorage.enabled) {
+  apiV1Router.use('/files', createServiceProxy(SERVICE_REGISTRY.fileStorage));
+  apiV1Router.use('/storage', createServiceProxy(SERVICE_REGISTRY.fileStorage));
+}

@@ -131,5 +131,14 @@ export const PERMISSIONS = Object.freeze({
   WORKFLOWS_APPROVE: 'workflows.approve',
   WORKFLOWS_REASSIGN: 'workflows.reassign',
   WORKFLOWS_CANCEL: 'workflows.cancel',
-  WORKFLOWS_ADMIN_OVERRIDE: 'workflows.admin_override'
+  WORKFLOWS_ADMIN_OVERRIDE: 'workflows.admin_override',
+  FILES_UPLOAD: 'files.upload',
+  FILES_READ: 'files.read',
+  FILES_DOWNLOAD: 'files.download',
+  FILES_MANAGE: 'files.manage',
+  FILES_ARCHIVE: 'files.archive',
+  FILES_DELETE: 'files.delete',
+  FILES_SHARE: 'files.share',
+  FILES_VERIFY_INTEGRITY: 'files.verify_integrity',
+  FILES_MANAGE_RETENTION: 'files.manage_retention'
 });
