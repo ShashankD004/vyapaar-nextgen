@@ -107,5 +107,15 @@ export const PERMISSIONS = Object.freeze({
   PRODUCTS_TAX_READ: 'products.tax.read',
   PRODUCTS_TAX_MANAGE: 'products.tax.manage',
   PRODUCTS_DUPLICATES_CHECK: 'products.duplicates.check',
-  PRODUCTS_ACTIVITY_READ: 'products.activity.read'
+  PRODUCTS_ACTIVITY_READ: 'products.activity.read',
+  CREDIT_NOTES_READ: 'credit_notes.read',
+  CREDIT_NOTES_CREATE: 'credit_notes.create',
+  CREDIT_NOTES_UPDATE: 'credit_notes.update',
+  CREDIT_NOTES_SUBMIT: 'credit_notes.submit',
+  CREDIT_NOTES_APPROVE: 'credit_notes.approve',
+  CREDIT_NOTES_ISSUE: 'credit_notes.issue',
+  CREDIT_NOTES_APPLY: 'credit_notes.apply',
+  CREDIT_NOTES_VOID: 'credit_notes.void',
+  CREDIT_NOTES_EXPORT: 'credit_notes.export',
+  CREDIT_NOTES_MANAGE_CONFIG: 'credit_notes.manage_config'
 });

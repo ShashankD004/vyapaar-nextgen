@@ -79,6 +79,19 @@ export function RootLayout() {
                 <span>Invoices</span>
               </NavLink>
               <NavLink
+                to="/credit-notes"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
+                    isActive
+                      ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  }`
+                }
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Credit Notes</span>
+              </NavLink>
+              <NavLink
                 to="/payments"
                 className={({ isActive }) =>
                   `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
@@ -188,7 +201,7 @@ export function RootLayout() {
           <div className="flex items-center gap-4 text-sm">
             <NotificationBell />
             <span className="text-xs bg-slate-800 px-3 py-1 rounded-md text-slate-300 border border-slate-700">
-              Module 16: Products Hardened
+              Module 17: Credit Notes Service
             </span>
           </div>
         </div>
