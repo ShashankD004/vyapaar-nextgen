@@ -111,11 +111,11 @@ export const SERVICE_REGISTRY = Object.freeze({
   },
   imports: {
     name: 'import-service',
-    url: process.env.IMPORT_SERVICE_URL || 'http://localhost:4014',
+    url: process.env.IMPORT_SERVICE_URL || 'http://localhost:4018',
     timeoutMs: parseInt(process.env.IMPORT_TIMEOUT_MS || '30000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/imports',
-    enabled: false
+    enabled: true
   },
   exports: {
     name: 'export-service',
