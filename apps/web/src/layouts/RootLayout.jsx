@@ -144,6 +144,19 @@ export function RootLayout() {
                 <span>Files</span>
               </NavLink>
               <NavLink
+                to="/subscriptions"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
+                    isActive
+                      ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  }`
+                }
+              >
+                <CreditCard className="w-3.5 h-3.5" />
+                <span>Billing</span>
+              </NavLink>
+              <NavLink
                 to="/payments"
                 className={({ isActive }) =>
                   `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
@@ -253,7 +266,7 @@ export function RootLayout() {
           <div className="flex items-center gap-4 text-sm">
             <NotificationBell />
             <span className="text-xs bg-slate-800 px-3 py-1 rounded-md text-slate-300 border border-slate-700">
-              Module 21: File Storage Service
+              Module 22: Subscriptions Service
             </span>
           </div>
         </div>

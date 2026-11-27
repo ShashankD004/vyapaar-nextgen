@@ -121,3 +121,8 @@ if (SERVICE_REGISTRY.fileStorage.enabled) {
   apiV1Router.use('/files', createServiceProxy(SERVICE_REGISTRY.fileStorage));
   apiV1Router.use('/storage', createServiceProxy(SERVICE_REGISTRY.fileStorage));
 }
+
+// Forward /api/v1/subscriptions/* requests to Subscriptions Microservice
+if (SERVICE_REGISTRY.subscriptions.enabled) {
+  apiV1Router.use('/subscriptions', createServiceProxy(SERVICE_REGISTRY.subscriptions));
+}

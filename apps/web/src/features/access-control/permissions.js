@@ -140,5 +140,14 @@ export const PERMISSIONS = Object.freeze({
   FILES_DELETE: 'files.delete',
   FILES_SHARE: 'files.share',
   FILES_VERIFY_INTEGRITY: 'files.verify_integrity',
-  FILES_MANAGE_RETENTION: 'files.manage_retention'
+  FILES_MANAGE_RETENTION: 'files.manage_retention',
+  SUBSCRIPTIONS_READ: 'subscriptions.read',
+  SUBSCRIPTIONS_MANAGE: 'subscriptions.manage',
+  SUBSCRIPTIONS_UPGRADE: 'subscriptions.upgrade',
+  SUBSCRIPTIONS_DOWNGRADE: 'subscriptions.downgrade',
+  SUBSCRIPTIONS_CANCEL: 'subscriptions.cancel',
+  SUBSCRIPTIONS_MANAGE_BILLING: 'subscriptions.manage_billing',
+  SUBSCRIPTIONS_MANAGE_ENTITLEMENTS: 'subscriptions.manage_entitlements',
+  SUBSCRIPTIONS_MANAGE_PLANS: 'subscriptions.manage_plans',
+  SUBSCRIPTIONS_MANAGE_OVERRIDES: 'subscriptions.manage_overrides'
 });

@@ -1931,3 +1931,86 @@ export async function downloadStoredFile(fileId, token, organizationId) {
   return res.blob();
 }
 
+// ============================================================
+// Module 22 — Subscriptions Service APIs
+// ============================================================
+
+export async function fetchSubscriptionPlans(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/subscriptions/plans`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCurrentSubscription(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/subscriptions/current`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createSubscription(payload, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/subscriptions`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(payload)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function upgradeSubscription(subscriptionId, planCode, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/subscriptions/${subscriptionId}/upgrade`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ planCode })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function downgradeSubscription(subscriptionId, planCode, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/subscriptions/${subscriptionId}/downgrade`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ planCode })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function cancelSubscription(subscriptionId, immediate, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/subscriptions/${subscriptionId}/cancel`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify({ immediate })
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function reactivateSubscription(subscriptionId, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/subscriptions/${subscriptionId}/reactivate`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchSubscriptionEntitlements(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/subscriptions/entitlements`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchSubscriptionUsage(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/subscriptions/usage`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchSubscriptionBillingHistory(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/subscriptions/billing-history`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+

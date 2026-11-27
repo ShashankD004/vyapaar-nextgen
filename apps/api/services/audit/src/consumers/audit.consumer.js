@@ -20,6 +20,7 @@ function mapCategory(routingKey) {
   if (routingKey.startsWith('report.')) return 'reporting';
   if (routingKey.startsWith('workflow.')) return 'workflow';
   if (routingKey.startsWith('file.')) return 'file_storage';
+  if (routingKey.startsWith('subscription.')) return 'subscriptions';
   return 'general';
 }
 
@@ -96,6 +97,7 @@ export async function startAuditConsumer() {
     'report.#',
     'workflow.#',
     'file.#',
+    'subscription.#',
     'payment.#',
     'customer.#',
     'product.#',
