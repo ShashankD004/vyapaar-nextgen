@@ -1,4 +1,4 @@
-import { Sequelize } from 'sequelize';
+﻿import { Sequelize } from 'sequelize';
 import { config } from './env.js';
 
 const isSqlite = config.databaseUrl.startsWith('sqlite:');
@@ -10,7 +10,7 @@ export const sequelize = isSqlite
       logging: false
     })
   : new Sequelize(config.databaseUrl, {
-      dialect: 'postgres',
+      dialect: 'mysql',
       logging: false,
       pool: {
         max: 10,

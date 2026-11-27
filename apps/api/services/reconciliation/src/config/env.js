@@ -1,4 +1,4 @@
-import dotenv from 'dotenv';
+﻿import dotenv from 'dotenv';
 import { z } from 'zod';
 
 dotenv.config();
@@ -10,7 +10,7 @@ const envSchema = z.object({
   RECONCILIATION_SERVICE_PORT: z.coerce.number().int().min(1024).max(65535).default(4008),
   RECONCILIATION_DB_URL: z
     .string()
-    .default('postgresql://vyapaar:vyapaar_secure_dev_pass_2026@localhost:5432/vyapaar_nextgen'),
+    .default('mysql://root:CHANGE_ME@localhost:3306/vyapaar_nextgen'),
   REDIS_URL: z.string().default('redis://:vyapaar_redis_dev_secret_2026@localhost:6379'),
   RABBITMQ_URL: z.string().default('amqp://vyapaar_admin:vyapaar_rabbit_dev_pass_2026@localhost:5672'),
   JWT_ACCESS_SECRET: z
@@ -34,7 +34,7 @@ const parsed = envSchema.safeParse({
   RECONCILIATION_DB_URL:
     process.env.RECONCILIATION_DB_URL ||
     process.env.RECONCILIATION_DATABASE_URL ||
-    'postgresql://vyapaar:vyapaar_secure_dev_pass_2026@localhost:5432/vyapaar_nextgen',
+    'mysql://root:CHANGE_ME@localhost:3306/vyapaar_nextgen',
   NODE_ENV: isTestEnv ? 'test' : process.env.NODE_ENV
 });
 

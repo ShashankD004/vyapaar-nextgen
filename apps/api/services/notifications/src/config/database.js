@@ -5,24 +5,16 @@ import { logger } from '@vyapaar/shared';
 const isSqlite = config.db.url.startsWith('sqlite:');
 
 export const sequelize = new Sequelize(config.db.url, {
+  dialect: isSqlite ? 'sqlite' : 'mysql',
   logging: config.db.logging ? (msg) => logger.debug(msg) : false,
-  dialectOptions: isSqlite
-    ? {}
+  pool: isSqlite
+    ? undefined
     : {
-        ssl:
-          process.env.DB_SSL === 'true'
-            ? {
-                require: true,
-                rejectUnauthorized: false
-              }
-            : false
-      },
-  pool: {
-    max: 10,
-    min: 2,
-    acquire: 30000,
-    idle: 10000
-  }
+        max: 10,
+        min: 2,
+        acquire: 30000,
+        idle: 10000
+      }
 });
 
 let sqliteQueue = Promise.resolve();

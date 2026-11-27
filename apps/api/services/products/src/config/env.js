@@ -34,7 +34,7 @@ const effectiveDbUrl =
   parsed.DATABASE_URL ||
   (isTest
     ? 'sqlite::memory:'
-    : 'postgresql://vyapaar:your_secure_postgres_password_here@localhost:5432/vyapaar_nextgen');
+    : 'mysql://root:CHANGE_ME@localhost:3306/vyapaar_nextgen');
 
 export const config = Object.freeze({
   env: parsed.NODE_ENV,

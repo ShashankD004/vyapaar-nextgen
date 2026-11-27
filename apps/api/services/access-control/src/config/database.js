@@ -10,7 +10,7 @@ export const sequelize = isSqlite
       logging: false
     })
   : new Sequelize(config.databaseUrl, {
-      dialect: 'postgres',
+      dialect: 'mysql',
       logging: false,
       pool: {
         max: 10,
