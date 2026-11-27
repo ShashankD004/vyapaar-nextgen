@@ -581,7 +581,27 @@ export const PERMISSION_CATALOGUE = Object.freeze([
   { permission_key: 'subscriptions.manage_billing', module: 'subscriptions', action: 'manage_billing', description: 'Manage subscription billing and payment confirmations', resource_type: 'subscription_billing' },
   { permission_key: 'subscriptions.manage_entitlements', module: 'subscriptions', action: 'manage_entitlements', description: 'Record usage updates and inspect entitlements', resource_type: 'subscription_entitlement' },
   { permission_key: 'subscriptions.manage_plans', module: 'subscriptions', action: 'manage_plans', description: 'Platform administration of global SaaS plans', resource_type: 'subscription_plan' },
-  { permission_key: 'subscriptions.manage_overrides', module: 'subscriptions', action: 'manage_overrides', description: 'Grant authorized organization entitlement overrides', resource_type: 'subscription_entitlement' }
+  { permission_key: 'subscriptions.manage_overrides', module: 'subscriptions', action: 'manage_overrides', description: 'Grant authorized organization entitlement overrides', resource_type: 'subscription_entitlement' },
+
+  // --- Platform Admin Domain (Module 23) ---
+  { permission_key: 'platform.organizations.read', module: 'platform', action: 'organizations.read', description: 'View platform organization directory', resource_type: 'platform_organization' },
+  { permission_key: 'platform.organizations.suspend', module: 'platform', action: 'organizations.suspend', description: 'Suspend organizations with mandatory reason', resource_type: 'platform_organization' },
+  { permission_key: 'platform.organizations.reactivate', module: 'platform', action: 'organizations.reactivate', description: 'Reactivate suspended organizations', resource_type: 'platform_organization' },
+  { permission_key: 'platform.subscriptions.read', module: 'platform', action: 'subscriptions.read', description: 'View platform subscription plans and metrics', resource_type: 'platform_subscription' },
+  { permission_key: 'platform.subscriptions.manage', module: 'platform', action: 'subscriptions.manage', description: 'Manage platform subscription overrides', resource_type: 'platform_subscription' },
+  { permission_key: 'platform.features.read', module: 'platform', action: 'features.read', description: 'View platform feature flags and history', resource_type: 'platform_feature_flag' },
+  { permission_key: 'platform.features.manage', module: 'platform', action: 'features.manage', description: 'Create, enable, disable, and rollback feature flags', resource_type: 'platform_feature_flag' },
+  { permission_key: 'platform.configuration.read', module: 'platform', action: 'configuration.read', description: 'View non-secret platform configuration', resource_type: 'platform_configuration' },
+  { permission_key: 'platform.configuration.manage', module: 'platform', action: 'configuration.manage', description: 'Update and rollback platform configuration', resource_type: 'platform_configuration' },
+  { permission_key: 'platform.operations.read', module: 'platform', action: 'operations.read', description: 'View platform service health and operational telemetry', resource_type: 'platform_operations' },
+  { permission_key: 'platform.support.create', module: 'platform', action: 'support.create', description: 'Create and note platform support cases', resource_type: 'platform_support_case' },
+  { permission_key: 'platform.support.manage', module: 'platform', action: 'support.manage', description: 'Assign, escalate, and resolve support cases', resource_type: 'platform_support_case' },
+  { permission_key: 'platform.security.read', module: 'platform', action: 'security.read', description: 'View platform security signals and incidents', resource_type: 'platform_security' },
+  { permission_key: 'platform.security.manage', module: 'platform', action: 'security.manage', description: 'Investigate and update platform security incidents', resource_type: 'platform_security' },
+  { permission_key: 'platform.audit.read', module: 'platform', action: 'audit.read', description: 'View platform administrative audit logs', resource_type: 'platform_audit' },
+  { permission_key: 'platform.admins.manage', module: 'platform', action: 'admins.manage', description: 'Manage platform administrator profiles and roles', resource_type: 'platform_admin' },
+  { permission_key: 'platform.break_glass.request', module: 'platform', action: 'break_glass.request', description: 'Request scoped time-limited break-glass access', resource_type: 'platform_break_glass' },
+  { permission_key: 'platform.break_glass.approve', module: 'platform', action: 'break_glass.approve', description: 'Approve or revoke break-glass access requests', resource_type: 'platform_break_glass' }
 ]);
 
 export const VALID_PERMISSION_KEYS = new Set(

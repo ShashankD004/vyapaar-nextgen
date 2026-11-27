@@ -159,6 +159,26 @@ function formatEventNotification(routingKey, data) {
         resource_type: 'subscription',
         resource_id: data.subscriptionId
       };
+    case 'platform.organization.suspended.v1':
+      return {
+        category: 'platform_admin',
+        priority: 'urgent',
+        title: 'Organization Suspended by Platform Governance',
+        body: `Organization suspended: ${data.reason || 'Administrative review'}.`,
+        action_url: `/platform-admin/organizations`,
+        resource_type: 'organization',
+        resource_id: data.organizationId
+      };
+    case 'platform.break_glass.approved.v1':
+      return {
+        category: 'platform_admin',
+        priority: 'high',
+        title: 'Break-Glass Support Access Approved',
+        body: `Scoped emergency support access (${data.requestId || ''}) was approved.`,
+        action_url: `/platform-admin/security`,
+        resource_type: 'platform_break_glass',
+        resource_id: data.requestId
+      };
     case 'payment.allocated.v1':
       return {
         category: 'payments',

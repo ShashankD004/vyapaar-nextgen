@@ -11,6 +11,7 @@ import { ReportingPage } from '../features/reporting/index.js';
 import { WorkflowsPage } from '../features/workflow/index.js';
 import { FileStoragePage } from '../features/file-storage/index.js';
 import { SubscriptionsPage } from '../features/subscriptions/index.js';
+import { PlatformAdminPage } from '../features/platform-admin/index.js';
 import { PaymentsPage } from '../features/payments/index.js';
 import { ReconciliationPage } from '../features/reconciliation/index.js';
 import { CollectionsPage } from '../features/collections/index.js';
@@ -96,6 +97,10 @@ export const router = createBrowserRouter([
       {
         path: 'subscriptions',
         element: <SubscriptionsPage />
+      },
+      {
+        path: 'platform-admin/*',
+        element: <PlatformAdminPage />
       },
       {
         path: 'payments',
