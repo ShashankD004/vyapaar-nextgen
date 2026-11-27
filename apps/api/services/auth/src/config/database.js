@@ -4,7 +4,7 @@ import { config } from './env.js';
 const isSqlite = config.databaseUrl.startsWith('sqlite:');
 
 export const sequelize = new Sequelize(config.databaseUrl, {
-  dialect: isSqlite ? 'sqlite' : 'postgres',
+  dialect: isSqlite ? 'sqlite' : 'mysql',
   logging: config.isTest ? false : false, // Quiet logging during test runs
   timezone: '+00:00',
   define: {

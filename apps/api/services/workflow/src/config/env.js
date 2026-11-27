@@ -1,4 +1,4 @@
-import dotenv from 'dotenv';
+﻿import dotenv from 'dotenv';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -11,7 +11,7 @@ export const env = {
   dbUrl:
     process.env.WORKFLOW_DB_URL ||
     process.env.DATABASE_URL ||
-    'postgresql://vyapaar:vyapaar_secure_dev_pass_2026@localhost:5432/vyapaar_nextgen',
+    'mysql://root:CHANGE_ME@localhost:3306/vyapaar_nextgen',
   redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
   rabbitmqUrl: process.env.RABBITMQ_URL || 'amqp://vyapaar_admin:vyapaar_rabbit_dev_pass_2026@localhost:5672',
   jwtAccessSecret:

@@ -53,7 +53,7 @@ const resolvedDatabaseUrl =
   env.DATABASE_URL ||
   (env.NODE_ENV === 'test'
     ? 'sqlite::memory:'
-    : `postgresql://${process.env.POSTGRES_USER || 'vyapaar'}:${process.env.POSTGRES_PASSWORD || 'vyapaar_secure_dev_pass_2026'}@127.0.0.1:${process.env.POSTGRES_PORT || '5433'}/${process.env.POSTGRES_DB || 'vyapaar_nextgen'}`);
+    : 'mysql://root:CHANGE_ME@localhost:3306/vyapaar_nextgen');
 
 export const config = Object.freeze({
   env: env.NODE_ENV,

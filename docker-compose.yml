@@ -1,29 +1,41 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: vyapaar-postgres
+  # ---------------------------------------------------------------
+  # MySQL 8.x â€” Primary relational database (Module 24 migration)
+  # NOTE: If MySQL is already running locally on port 3306, comment
+  #       out this service and point DATABASE_URL to localhost:3306.
+  # ---------------------------------------------------------------
+  mysql:
+    image: mysql:8.4
+    container_name: vyapaar-mysql
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-vyapaar}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}
-      POSTGRES_DB: ${POSTGRES_DB:-vyapaar_nextgen}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-vyapaar_nextgen}
+      MYSQL_USER: ${MYSQL_USER:-vyapaar_app}
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:-vyapaar_app_dev_pass_2026}
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --default-authentication-plugin=mysql_native_password
+      --innodb-buffer-pool-size=256M
+      --max-allowed-packet=64M
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vyapaar} -d ${POSTGRES_DB:-vyapaar_nextgen}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "--password=${MYSQL_PASSWORD}"]
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 10s
+      start_period: 30s
     deploy:
       resources:
         limits:
           cpus: '1.0'
           memory: 512M
         reservations:
-          memory: 128M
+          memory: 256M
 
   redis:
     image: redis:7-alpine
@@ -87,16 +99,14 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       CUSTOMERS_SERVICE_PORT: ${CUSTOMERS_SERVICE_PORT:-4004}
-      CUSTOMERS_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      CUSTOMERS_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
       JWT_ISSUER: ${JWT_ISSUER:-vyapaar.auth}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -121,16 +131,14 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PRODUCTS_SERVICE_PORT: ${PRODUCTS_SERVICE_PORT:-4005}
-      PRODUCTS_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      PRODUCTS_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
       JWT_ISSUER: ${JWT_ISSUER:-vyapaar.auth}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -155,7 +163,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       INVOICE_SERVICE_PORT: ${INVOICE_SERVICE_PORT:-4006}
-      INVOICE_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      INVOICE_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
@@ -164,9 +172,7 @@ services:
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
       CUSTOMERS_SERVICE_URL: ${CUSTOMERS_SERVICE_URL:-http://vyapaar-customers:4004}
       PRODUCTS_SERVICE_URL: ${PRODUCTS_SERVICE_URL:-http://vyapaar-products:4005}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -191,7 +197,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PAYMENTS_SERVICE_PORT: ${PAYMENTS_SERVICE_PORT:-4007}
-      PAYMENTS_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      PAYMENTS_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
@@ -200,9 +206,7 @@ services:
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
       CUSTOMERS_SERVICE_URL: ${CUSTOMERS_SERVICE_URL:-http://vyapaar-customers:4004}
       INVOICE_SERVICE_URL: ${INVOICE_SERVICE_URL:-http://vyapaar-invoices:4006}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -227,7 +231,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       RECONCILIATION_SERVICE_PORT: ${RECONCILIATION_SERVICE_PORT:-4008}
-      RECONCILIATION_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      RECONCILIATION_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
@@ -235,9 +239,7 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
       PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://vyapaar-payments:4007}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -262,7 +264,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       COLLECTIONS_SERVICE_PORT: ${COLLECTIONS_SERVICE_PORT:-4009}
-      COLLECTIONS_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      COLLECTIONS_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
@@ -273,9 +275,7 @@ services:
       INVOICE_SERVICE_URL: ${INVOICE_SERVICE_URL:-http://vyapaar-invoices:4006}
       PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://vyapaar-payments:4007}
       RECONCILIATION_SERVICE_URL: ${RECONCILIATION_SERVICE_URL:-http://vyapaar-reconciliation:4008}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -300,7 +300,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       COMMUNICATIONS_SERVICE_PORT: ${COMMUNICATIONS_SERVICE_PORT:-4010}
-      COMMUNICATIONS_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      COMMUNICATIONS_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
@@ -310,9 +310,7 @@ services:
       CUSTOMERS_SERVICE_URL: ${CUSTOMERS_SERVICE_URL:-http://vyapaar-customers:4004}
       INVOICE_SERVICE_URL: ${INVOICE_SERVICE_URL:-http://vyapaar-invoices:4006}
       PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://vyapaar-payments:4007}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -337,7 +335,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       INTELLIGENCE_SERVICE_PORT: ${INTELLIGENCE_SERVICE_PORT:-4011}
-      INTELLIGENCE_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      INTELLIGENCE_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
@@ -348,9 +346,7 @@ services:
       INVOICE_SERVICE_URL: ${INVOICE_SERVICE_URL:-http://vyapaar-invoices:4006}
       PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://vyapaar-payments:4007}
       COLLECTIONS_SERVICE_URL: ${COLLECTIONS_SERVICE_URL:-http://vyapaar-collections:4009}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -375,16 +371,14 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       AUDIT_SERVICE_PORT: ${AUDIT_SERVICE_PORT:-4012}
-      AUDIT_DATABASE_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      AUDIT_DATABASE_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
       JWT_ISSUER: ${JWT_ISSUER:-vyapaar.auth}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -409,16 +403,14 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       NOTIFICATIONS_SERVICE_PORT: ${NOTIFICATIONS_SERVICE_PORT:-4013}
-      NOTIFICATIONS_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      NOTIFICATIONS_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
       JWT_ISSUER: ${JWT_ISSUER:-vyapaar.auth}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -443,7 +435,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       CREDIT_NOTE_SERVICE_PORT: ${CREDIT_NOTE_SERVICE_PORT:-4014}
-      CREDIT_NOTE_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      CREDIT_NOTE_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
@@ -451,9 +443,7 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ACCESS_CONTROL_SERVICE_URL: ${ACCESS_CONTROL_SERVICE_URL:-http://host.docker.internal:4003}
       INVOICES_SERVICE_URL: ${INVOICES_SERVICE_URL:-http://invoices-service:4006}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -478,7 +468,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       EXPORTS_SERVICE_PORT: ${EXPORTS_SERVICE_PORT:-4015}
-      EXPORTS_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      EXPORTS_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
@@ -490,9 +480,7 @@ services:
       INVOICES_SERVICE_URL: ${INVOICES_SERVICE_URL:-http://invoices-service:4006}
       PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://payments-service:4007}
       CREDIT_NOTES_SERVICE_URL: ${CREDIT_NOTES_SERVICE_URL:-http://credit-notes-service:4014}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -517,7 +505,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       REPORTING_SERVICE_PORT: ${REPORTING_SERVICE_PORT:-4017}
-      REPORTING_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      REPORTING_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
@@ -528,9 +516,7 @@ services:
       PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://payments-service:4007}
       CREDIT_NOTES_SERVICE_URL: ${CREDIT_NOTES_SERVICE_URL:-http://credit-notes-service:4014}
       EXPORTS_SERVICE_URL: ${EXPORTS_SERVICE_URL:-http://exports-service:4015}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -555,7 +541,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       WORKFLOW_SERVICE_PORT: ${WORKFLOW_SERVICE_PORT:-4020}
-      WORKFLOW_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      WORKFLOW_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
@@ -569,9 +555,7 @@ services:
       COLLECTIONS_SERVICE_URL: ${COLLECTIONS_SERVICE_URL:-http://collections-service:4009}
       EXPORTS_SERVICE_URL: ${EXPORTS_SERVICE_URL:-http://exports-service:4015}
       REPORTING_SERVICE_URL: ${REPORTING_SERVICE_URL:-http://reporting-service:4017}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -596,7 +580,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       STORAGE_SERVICE_PORT: ${STORAGE_SERVICE_PORT:-4021}
-      FILE_STORAGE_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      FILE_STORAGE_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
@@ -607,9 +591,7 @@ services:
       SUBSCRIPTION_SERVICE_URL: ${SUBSCRIPTION_SERVICE_URL:-http://subscriptions-service:4022}
     volumes:
       - file_storage_data:/var/lib/vyapaar/private_storage
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -634,16 +616,14 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       SUBSCRIPTION_SERVICE_PORT: ${SUBSCRIPTION_SERVICE_PORT:-4022}
-      SUBSCRIPTION_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      SUBSCRIPTION_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
       JWT_ISSUER: ${JWT_ISSUER:-vyapaar.auth}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       STORAGE_SERVICE_URL: ${STORAGE_SERVICE_URL:-http://file-storage-service:4021}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -668,7 +648,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PLATFORM_ADMIN_SERVICE_PORT: ${PLATFORM_ADMIN_SERVICE_PORT:-4023}
-      PLATFORM_ADMIN_DB_URL: postgresql://${POSTGRES_USER:-vyapaar}:${POSTGRES_PASSWORD:-vyapaar_secure_dev_pass_2026}@postgres:5432/${POSTGRES_DB:-vyapaar_nextgen}
+      PLATFORM_ADMIN_DB_URL: mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-vyapaar_nextgen}
       REDIS_URL: redis://:${REDIS_PASSWORD:-vyapaar_redis_dev_secret_2026}@redis:6379
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-vyapaar_admin}:${RABBITMQ_DEFAULT_PASS:-vyapaar_rabbit_dev_pass_2026}@rabbitmq:5672
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-your_jwt_secret_key_minimum_32_characters_here}
@@ -676,9 +656,7 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-vyapaar.client}
       ORGANIZATIONS_SERVICE_URL: ${ORGANIZATIONS_SERVICE_URL:-http://organizations-service:4002}
       SUBSCRIPTION_SERVICE_URL: ${SUBSCRIPTION_SERVICE_URL:-http://subscriptions-service:4022}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on:$([Environment]::NewLine)      mysql:$([Environment]::NewLine)        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -691,8 +669,7 @@ services:
       start_period: 15s
 
 volumes:
-  postgres_data:
-    name: vyapaar_postgres_data
+  mysql_data:$([Environment]::NewLine)    name: vyapaar_mysql_data
   redis_data:
     name: vyapaar_redis_data
   rabbitmq_data:

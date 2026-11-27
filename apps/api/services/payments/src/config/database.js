@@ -6,7 +6,7 @@ export const sequelize = config.isTest
       logging: false
     })
   : new Sequelize(config.db.url, {
-      dialect: 'postgres',
+      dialect: 'mysql',
       logging: config.env === 'development' ? (msg) => console.debug('[SQL]', msg) : false,
       pool: {
         max: 15,
