@@ -99,3 +99,8 @@ if (SERVICE_REGISTRY.notifications.enabled) {
 if (SERVICE_REGISTRY.creditNotes.enabled) {
   apiV1Router.use('/credit-notes', createServiceProxy(SERVICE_REGISTRY.creditNotes));
 }
+
+// Forward /api/v1/exports/* requests to Exports Microservice
+if (SERVICE_REGISTRY.exports.enabled) {
+  apiV1Router.use('/exports', createServiceProxy(SERVICE_REGISTRY.exports));
+}

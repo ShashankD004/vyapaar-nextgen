@@ -16,6 +16,7 @@ function mapCategory(routingKey) {
   if (routingKey.startsWith('auth.') || routingKey.includes('suspended')) return 'security';
   if (routingKey.startsWith('customer.')) return 'customers';
   if (routingKey.startsWith('product.')) return 'products';
+  if (routingKey.startsWith('export.')) return 'exports';
   return 'general';
 }
 
@@ -88,6 +89,7 @@ export async function startAuditConsumer() {
   const routingKeys = [
     'invoice.#',
     'credit_note.#',
+    'export.#',
     'payment.#',
     'customer.#',
     'product.#',

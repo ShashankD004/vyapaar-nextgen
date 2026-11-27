@@ -1590,3 +1590,67 @@ export async function downloadCreditNotePdf(id, token, organizationId) {
   return res.blob();
 }
 
+// ============================================================================
+// Exports Service APIs (Module 18)
+// ============================================================================
+
+export async function fetchExportTemplates(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/exports/templates`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchExportStats(token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/exports/stats`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchExportJobs(params = {}, token, organizationId) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') query.append(k, String(v));
+  });
+  const res = await fetch(`${API_BASE_URL}/api/v1/exports?${query.toString()}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchExportJobById(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/exports/${id}`, {
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createExportJob(data, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/exports`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId),
+    body: JSON.stringify(data)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function cancelExportJob(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/exports/${id}/cancel`, {
+    method: 'POST',
+    headers: getHeaders(token, organizationId)
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function downloadExportFile(id, token, organizationId) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/exports/${id}/download`, {
+    headers: getHeaders(token, organizationId)
+  });
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw new Error(errBody?.error?.message || 'Failed to download export file');
+  }
+  return res.blob();
+}
+
