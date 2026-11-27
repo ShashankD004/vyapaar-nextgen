@@ -79,6 +79,16 @@ function formatEventNotification(routingKey, data) {
         resource_type: 'export_job',
         resource_id: data.id
       };
+    case 'report.schedule_executed.v1':
+      return {
+        category: 'reporting',
+        priority: 'normal',
+        title: `Scheduled Report Ready: ${data.report_code || 'Report'}`,
+        body: `Scheduled report ${data.report_code || ''} completed and is ready for review.`,
+        action_url: `/reports`,
+        resource_type: 'report_execution',
+        resource_id: data.execution_id || data.id
+      };
     case 'payment.allocated.v1':
       return {
         category: 'payments',

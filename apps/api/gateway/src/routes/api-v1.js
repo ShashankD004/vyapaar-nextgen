@@ -104,3 +104,9 @@ if (SERVICE_REGISTRY.creditNotes.enabled) {
 if (SERVICE_REGISTRY.exports.enabled) {
   apiV1Router.use('/exports', createServiceProxy(SERVICE_REGISTRY.exports));
 }
+
+// Forward /api/v1/reports/* and /api/v1/reporting/* requests to Reporting Microservice
+if (SERVICE_REGISTRY.reporting.enabled) {
+  apiV1Router.use('/reports', createServiceProxy(SERVICE_REGISTRY.reporting));
+  apiV1Router.use('/reporting', createServiceProxy(SERVICE_REGISTRY.reporting));
+}
