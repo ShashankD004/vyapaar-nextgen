@@ -162,8 +162,8 @@ export const SERVICE_REGISTRY = Object.freeze({
     url: process.env.WORKFLOW_SERVICE_URL || 'http://localhost:4020',
     timeoutMs: parseInt(process.env.WORKFLOW_TIMEOUT_MS || '10000', 10),
     healthPath: '/health',
-    routePrefix: '/api/v1/workflow',
-    enabled: false
+    routePrefix: '/api/v1/workflows',
+    enabled: true
   },
   fileStorage: {
     name: 'storage-service',

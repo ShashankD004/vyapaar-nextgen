@@ -110,3 +110,8 @@ if (SERVICE_REGISTRY.reporting.enabled) {
   apiV1Router.use('/reports', createServiceProxy(SERVICE_REGISTRY.reporting));
   apiV1Router.use('/reporting', createServiceProxy(SERVICE_REGISTRY.reporting));
 }
+
+// Forward /api/v1/workflows/* requests to Workflow Microservice
+if (SERVICE_REGISTRY.workflow.enabled) {
+  apiV1Router.use('/workflows', createServiceProxy(SERVICE_REGISTRY.workflow));
+}
