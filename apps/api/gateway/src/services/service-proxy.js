@@ -46,6 +46,9 @@ export function createServiceProxy(serviceConfig) {
     const forwardPath = req.originalUrl || req.url;
     const targetUrl = new URL(forwardPath, serviceConfig.url).toString();
     const headers = sanitizeForwardHeaders(req);
+    if (headers.authorization && typeof req.headers['x-organization-id'] === 'string') {
+      headers['x-organization-id'] = req.headers['x-organization-id'];
+    }
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), serviceConfig.timeoutMs);
