@@ -2,6 +2,7 @@ import React from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { RootLayout } from '../layouts/RootLayout.jsx';
 import { WelcomeScreen } from '../components/WelcomeScreen.jsx';
+import { LoginPage } from '../pages/LoginPage.jsx';
 import { CustomersPage } from '../features/customers/index.js';
 import { ProductsPage } from '../features/products/index.js';
 import { InvoicesPage } from '../features/invoices/index.js';
@@ -29,6 +30,10 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <WelcomeScreen />
+      },
+      {
+        path: 'login',
+        element: <LoginPage />
       },
       {
         path: 'customers',
