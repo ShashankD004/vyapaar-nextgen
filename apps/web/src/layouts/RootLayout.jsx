@@ -14,22 +14,17 @@ export function RootLayout() {
       {/* Navigation bar */}
       <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link to="/" className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[var(--brand-primary)]/15 border border-[var(--accent-gold)]/40 flex items-center justify-center text-[var(--brand-primary)] font-bold">
+          <div className="flex items-center gap-6 min-w-0 flex-1">
+            <Link to="/" className="flex items-center gap-2.5 shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[var(--brand-primary)]/15 border border-[var(--accent-gold)]/40 flex items-center justify-center text-[var(--brand-primary)] font-bold shrink-0">
                 <Layers className="w-5 h-5" />
               </div>
-              <div>
-                <span className="font-heading font-bold text-lg text-[var(--text-primary)]">
-                  Vyapaar <span className="text-[var(--accent-gold)]">NextGEN</span>
-                </span>
-                <span className="hidden sm:inline-block ml-2 text-xs font-mono text-[var(--text-secondary)]">
-                  v0.1.0
-                </span>
-              </div>
+              <span className="font-heading font-bold text-base sm:text-lg text-[var(--text-primary)] whitespace-nowrap">
+                Vyapaar <span className="text-[var(--accent-gold)]">NextGEN</span>
+              </span>
             </Link>
 
-            <nav className="flex items-center gap-2 text-xs font-medium">
+            <nav className="flex items-center gap-1.5 text-xs font-medium overflow-x-auto py-1">
               <NavLink
                 to="/"
                 end

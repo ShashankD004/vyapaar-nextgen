@@ -7,17 +7,14 @@ const ThemeContext = createContext({
 });
 
 function getInitialTheme() {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
   try {
     const saved = localStorage.getItem('vyapaar_theme');
     if (saved === 'light' || saved === 'dark') return saved;
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
   } catch {
     // Ignore storage errors
   }
-  return 'light';
+  return 'dark';
 }
 
 export function ThemeProvider({ children }) {
