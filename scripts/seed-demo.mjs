@@ -91,8 +91,39 @@ try {
     );
   }
 
+  for (let i = 0; i < 20; i++) {
+    const payId = deterministicUuid(`demo-pay-${i + 1}`);
+    const custId = deterministicUuid(`demo-cust-${(i % 20) + 1}`);
+    const custName = COMPANIES[i % 20];
+    const payRef = `PAY-DEMO-${String(i + 1).padStart(4, '0')}`;
+    const payDate = new Date(Date.now() - (20 - i) * 86400000).toISOString().slice(0, 10);
+    const isAllocated = i < 18;
+    const invTotal = ((i + 1) * 2500).toFixed(2);
+    const invPaid = i < 10 ? invTotal : ((i + 1) * 1000).toFixed(2);
+    const amount = isAllocated ? invPaid : '5000.00';
+    const allocated = isAllocated ? invPaid : '0.00';
+    const pStatus = isAllocated ? 'allocated' : 'unallocated';
+
+    await conn.execute(
+      `INSERT IGNORE INTO payments (id, organization_id, customer_id, customer_name_snapshot, payment_reference, payment_date, amount, allocated_amount, currency, payment_method, payment_status, idempotency_key)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'INR', 'neft', ?, ?)`,
+      [payId, ORG_ID, custId, custName, payRef, payDate, amount, allocated, pStatus, `idem-demo-pay-${i + 1}`]
+    );
+
+    if (isAllocated) {
+      const allocId = deterministicUuid(`demo-alloc-${i + 1}`);
+      const invId = deterministicUuid(`demo-inv-${i + 1}`);
+      const invNum = `INV-DEMO-${String(i + 1).padStart(4, '0')}`;
+      await conn.execute(
+        `INSERT IGNORE INTO payment_allocations (id, organization_id, payment_id, invoice_id, invoice_number_snapshot, allocated_amount, currency, allocation_status, allocated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'INR', 'active', NOW())`,
+        [allocId, ORG_ID, payId, invId, invNum, invPaid]
+      );
+    }
+  }
+
   await conn.commit();
-  console.log('SEED_DEMO_OK: 2 organizations, 20 customers, 20 products, 30 invoices seeded idempotently.');
+  console.log('SEED_DEMO_OK: 2 organizations, 20 customers, 20 products, 30 invoices, 20 payments, 18 allocations seeded idempotently.');
 } catch (err) {
   await conn.rollback();
   console.error('SEED_DEMO_ERROR:', err.message);
