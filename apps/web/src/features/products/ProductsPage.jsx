@@ -80,11 +80,12 @@ export function ProductsPage() {
     setTimeout(() => setToast(null), 4500);
   }, []);
 
-  const canReadCost = auth.can(PERMISSIONS.PRODUCTS_COST_READ);
-  const canEditCost = auth.can(PERMISSIONS.PRODUCTS_COST_UPDATE);
-  const canEditPrice = auth.can(PERMISSIONS.PRODUCTS_PRICE_UPDATE);
-  const canReadPriceHistory = auth.can(PERMISSIONS.PRODUCTS_PRICE_READ);
-  const canReadActivity = auth.can(PERMISSIONS.PRODUCTS_ACTIVITY_READ);
+  const canFn = typeof auth.can === 'function' ? auth.can : auth.hasPermission;
+  const canReadCost = canFn(PERMISSIONS.PRODUCTS_COST_READ);
+  const canEditCost = canFn(PERMISSIONS.PRODUCTS_COST_UPDATE);
+  const canEditPrice = canFn(PERMISSIONS.PRODUCTS_PRICE_UPDATE);
+  const canReadPriceHistory = canFn(PERMISSIONS.PRODUCTS_PRICE_READ);
+  const canReadActivity = canFn(PERMISSIONS.PRODUCTS_ACTIVITY_READ);
 
   const loadCatalog = useCallback(async () => {
     if (!token || !organizationId) return;

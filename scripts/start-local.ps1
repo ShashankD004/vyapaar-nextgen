@@ -19,7 +19,23 @@ $procs = @(
   @{ Name = 'customers'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/customers/src/server.js') },
   @{ Name = 'products'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/products/src/server.js') },
   @{ Name = 'invoices'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/invoices/src/server.js') },
-  @{ Name = 'payments'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/payments/src/server.js') }
+  @{ Name = 'payments'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/payments/src/server.js') },
+  @{ Name = 'reconciliation'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/reconciliation/src/server.js') },
+  @{ Name = 'collections'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/collections/src/server.js') },
+  @{ Name = 'communications'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/communications/src/server.js') },
+  @{ Name = 'intelligence'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/intelligence/src/server.js') },
+  @{ Name = 'audit'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/audit/src/server.js') },
+  @{ Name = 'notifications'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/notifications/src/server.js') },
+  @{ Name = 'credit-notes'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/credit-notes/src/server.js') },
+  @{ Name = 'exports'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/exports/src/server.js') },
+  @{ Name = 'analytics'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/analytics/src/server.js') },
+  @{ Name = 'reporting'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/reporting/src/server.js') },
+  @{ Name = 'imports'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/imports/src/server.js') },
+  @{ Name = 'forecasting'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/forecasting/src/server.js') },
+  @{ Name = 'workflow'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/workflow/src/server.js') },
+  @{ Name = 'file-storage'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/file-storage/src/server.js') },
+  @{ Name = 'subscriptions'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/subscriptions/src/server.js') },
+  @{ Name = 'platform-admin'; Cmd = 'node'; Args = @('--env-file=.env', 'apps/api/services/platform-admin/src/server.js') }
 )
 
 $pids = @()
