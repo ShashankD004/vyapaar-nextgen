@@ -1,7 +1,7 @@
 import React from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { RootLayout } from '../layouts/RootLayout.jsx';
-import { WelcomeScreen } from '../components/WelcomeScreen.jsx';
+import { ExecutiveDashboard } from '../pages/ExecutiveDashboard.jsx';
 import { LoginPage } from '../pages/LoginPage.jsx';
 import { CustomersPage } from '../features/customers/index.js';
 import { ProductsPage } from '../features/products/index.js';
@@ -29,7 +29,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <WelcomeScreen />
+        element: <ExecutiveDashboard />
       },
       {
         path: 'login',

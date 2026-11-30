@@ -78,6 +78,7 @@
     "migrate:platform-admin": "npm run migrate --workspace=@vyapaar/platform-admin",
     "seed:access-control": "npm run seed --workspace=@vyapaar/access-control",
     "seed:products": "npm run seed --workspace=@vyapaar/products",
+    "seed:demo": "node --env-file=.env scripts/seed-demo.mjs",
     "lint": "eslint .",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
