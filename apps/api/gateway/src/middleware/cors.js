@@ -22,6 +22,7 @@ export function configureCors() {
     allowedHeaders: [
       'Content-Type',
       'Authorization',
+      'x-organization-id',
       'x-correlation-id',
       'Accept',
       'Origin'
