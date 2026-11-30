@@ -92,7 +92,7 @@ export function WelcomeScreen() {
           </div>
           <h3 className="font-bold text-white text-lg mb-1">Infrastructure</h3>
           <p className="text-sm text-slate-400 mb-3">
-            PostgreSQL 16 (Port 5432), Redis 7 (Port 6379), RabbitMQ 3.13 (AMQP 5672, UI 15672).
+            MySQL 8.x (Port 3306), Redis 7 (Port 6379), RabbitMQ 3.13 (AMQP 5672, UI 15672).
           </p>
           <span className="text-xs font-mono text-slate-500">docker-compose.yml</span>
         </div>
