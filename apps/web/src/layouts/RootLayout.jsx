@@ -3,9 +3,11 @@ import { Outlet, Link, NavLink } from 'react-router-dom';
 import { Layers, Users, Home, Package, FileText, CreditCard, Scale, ShieldAlert, MessageSquare, BrainCircuit, Shield, Bell, ShieldCheck, BarChart3, GitBranch, HardDrive, Sun, Moon } from 'lucide-react';
 import { NotificationBell } from '../features/notifications/index.js';
 import { useTheme } from '../context/ThemeContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 export function RootLayout() {
   const { theme, toggleTheme } = useTheme();
+  const { isAuthenticated, organizations, activeOrgId, setActiveOrgId, logout } = useAuth();
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-[var(--text-primary)] transition-colors duration-200">
@@ -279,11 +281,46 @@ export function RootLayout() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex items-center gap-3 text-sm">
+            {isAuthenticated && organizations.length > 0 && (
+              <select
+                aria-label="Select organization"
+                value={activeOrgId || ''}
+                onChange={(e) => setActiveOrgId(e.target.value)}
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
+              >
+                {organizations.map((org) => (
+                  <option key={org.id} value={org.id}>
+                    {org.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition-colors"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-[var(--accent-gold)]" /> : <Moon className="w-4 h-4 text-[var(--brand-primary)]" />}
+            </button>
             <NotificationBell />
-            <span className="text-xs bg-slate-800 px-3 py-1 rounded-md text-slate-300 border border-slate-700">
-              Module 23: Platform Admin Service
-            </span>
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={logout}
+                className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                Sign Out
+              </button>
+            ) : (
+              <Link
+                to="/login"
+                className="rounded-lg bg-[var(--brand-primary)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--brand-secondary)]"
+              >
+                Sign In
+              </Link>
+            )}
           </div>
         </div>
       </header>
