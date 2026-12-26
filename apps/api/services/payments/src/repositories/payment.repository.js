@@ -1,4 +1,5 @@
-import { Op } from 'sequelize';
+import { Op, QueryTypes } from 'sequelize';
+import { sequelize } from '../config/database.js';
 import { Payment } from '../models/Payment.js';
 import { PaymentAllocation } from '../models/PaymentAllocation.js';
 import { PaymentReversal } from '../models/PaymentReversal.js';
@@ -8,12 +9,78 @@ import { PAYMENT_STATUSES } from '../constants/payment.constants.js';
 import { addDecimal, subDecimal, compareDecimal, formatMoney } from '@vyapaar/shared';
 
 export class PaymentRepository {
+  async resolveCustomerNamesMap(organizationId, customerIds = []) {
+    const uniqueIds = [...new Set(customerIds.filter(Boolean))];
+    if (!organizationId || uniqueIds.length === 0) {
+      return new Map();
+    }
+
+    try {
+      const rows = await sequelize.query(
+        'SELECT id, customer_name, display_name FROM customers WHERE organization_id = :organizationId AND id IN (:customerIds)',
+        {
+          replacements: { organizationId, customerIds: uniqueIds },
+          type: QueryTypes.SELECT
+        }
+      );
+      const map = new Map();
+      for (const row of rows) {
+        const canonical = row.customer_name || row.display_name;
+        if (canonical) {
+          map.set(row.id, canonical);
+        }
+      }
+      return map;
+    } catch {
+      // Unit tests run against SQLite without the customers table
+      return new Map();
+    }
+  }
+
+  async searchCustomerIdsByName(organizationId, search) {
+    if (!organizationId || !search) {
+      return [];
+    }
+    try {
+      const rows = await sequelize.query(
+        'SELECT id FROM customers WHERE organization_id = :organizationId AND (customer_name LIKE :term OR display_name LIKE :term)',
+        {
+          replacements: { organizationId, term: `%${search}%` },
+          type: QueryTypes.SELECT
+        }
+      );
+      return rows.map((r) => r.id).filter(Boolean);
+    } catch {
+      return [];
+    }
+  }
+
+  async attachCanonicalCustomerNames(organizationId, payments) {
+    const list = Array.isArray(payments) ? payments : payments ? [payments] : [];
+    if (list.length === 0) return payments;
+
+    const customerNamesMap = await this.resolveCustomerNamesMap(
+      organizationId,
+      list.map((p) => p.customer_id)
+    );
+
+    for (const p of list) {
+      const canonical = customerNamesMap.get(p.customer_id) || p.customer_name_snapshot;
+      if (typeof p.setDataValue === 'function') {
+        p.setDataValue('customer_name', canonical);
+      }
+      p.customer_name = canonical;
+    }
+
+    return payments;
+  }
+
   async create(data, options = {}) {
     return Payment.create(data, options);
   }
 
   async findById(id, organizationId, options = {}) {
-    return Payment.findOne({
+    const payment = await Payment.findOne({
       where: { id, organization_id: organizationId },
       include: [
         { model: PaymentAllocation, as: 'allocations' },
@@ -23,10 +90,14 @@ export class PaymentRepository {
       ],
       ...options
     });
+    if (payment) {
+      await this.attachCanonicalCustomerNames(organizationId, payment);
+    }
+    return payment;
   }
 
   async findByReference(paymentReference, organizationId, options = {}) {
-    return Payment.findOne({
+    const payment = await Payment.findOne({
       where: { payment_reference: paymentReference, organization_id: organizationId },
       include: [
         { model: PaymentAllocation, as: 'allocations' },
@@ -35,6 +106,10 @@ export class PaymentRepository {
       ],
       ...options
     });
+    if (payment) {
+      await this.attachCanonicalCustomerNames(organizationId, payment);
+    }
+    return payment;
   }
 
   async findByIdempotencyKey(idempotencyKey, organizationId, options = {}) {
@@ -76,11 +151,13 @@ export class PaymentRepository {
     }
 
     if (search) {
+      const matchingCustomerIds = await this.searchCustomerIdsByName(organizationId, search);
       where[Op.or] = [
         { payment_reference: { [Op.like]: `%${search}%` } },
         { customer_name_snapshot: { [Op.like]: `%${search}%` } },
         { external_reference: { [Op.like]: `%${search}%` } },
-        { bank_reference: { [Op.like]: `%${search}%` } }
+        { bank_reference: { [Op.like]: `%${search}%` } },
+        ...(matchingCustomerIds.length > 0 ? [{ customer_id: { [Op.in]: matchingCustomerIds } }] : [])
       ];
     }
 
@@ -95,6 +172,8 @@ export class PaymentRepository {
       order: [['created_at', 'DESC']],
       include: [{ model: PaymentAllocation, as: 'allocations' }]
     });
+
+    await this.attachCanonicalCustomerNames(organizationId, rows);
 
     return {
       payments: rows,
@@ -118,9 +197,11 @@ export class PaymentRepository {
       where.customer_id = customerId;
     }
     if (search) {
+      const matchingCustomerIds = await this.searchCustomerIdsByName(organizationId, search);
       where[Op.or] = [
         { payment_reference: { [Op.like]: `%${search}%` } },
-        { customer_name_snapshot: { [Op.like]: `%${search}%` } }
+        { customer_name_snapshot: { [Op.like]: `%${search}%` } },
+        ...(matchingCustomerIds.length > 0 ? [{ customer_id: { [Op.in]: matchingCustomerIds } }] : [])
       ];
     }
 
@@ -135,11 +216,14 @@ export class PaymentRepository {
       order: [['payment_date', 'ASC']]
     });
 
+    await this.attachCanonicalCustomerNames(organizationId, rows);
+
     const unallocatedPayments = rows
       .map((p) => {
         const remaining = subDecimal(p.amount, p.allocated_amount);
         return {
           ...p.toJSON(),
+          customer_name: p.customer_name || p.customer_name_snapshot,
           unallocated_amount: remaining
         };
       })

@@ -113,8 +113,9 @@ export class CustomerRepository {
         { customer_code: { [Op.like]: term } },
         { email: { [Op.like]: term } },
         { phone: { [Op.like]: term } },
-        { gstin: { [Op.like]: term } },
-        { pan: { [Op.like]: term } }
+        { alternate_phone: { [Op.like]: term } },
+        { area: { [Op.like]: term } },
+        { city: { [Op.like]: term } }
       ];
     }
 

@@ -16,11 +16,11 @@ import {
 import { CASE_STATUSES, CASE_TYPES, PRIORITIES, COLLECTION_EVENTS } from '../constants/collections.constants.js';
 
 export class CaseService {
-  static async createCase(organizationId, caseData, user = {}, correlationId = null) {
+  static async createCase(organizationId, caseData, user = {}, correlationId = null, token = null) {
     const { customerId, invoiceId, caseType = CASE_TYPES.CUSTOMER_LEVEL, notes } = caseData;
 
     // Verify Customer ownership
-    const customer = await upstreamClient.getCustomer(customerId, organizationId);
+    const customer = await upstreamClient.getCustomer(customerId, organizationId, token);
     if (!customer) {
       const err = new Error('Customer does not exist or does not belong to this organization');
       err.statusCode = 404;
@@ -44,7 +44,7 @@ export class CaseService {
     let daysOverdue = 0;
 
     if (invoiceId) {
-      invoice = await upstreamClient.getInvoice(invoiceId, organizationId);
+      invoice = await upstreamClient.getInvoice(invoiceId, organizationId, token);
       if (!invoice) {
         const err = new Error('Invoice does not exist or does not belong to this organization');
         err.statusCode = 404;

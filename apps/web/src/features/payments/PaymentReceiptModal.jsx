@@ -75,7 +75,7 @@ export function PaymentReceiptModal({
 
           {/* Allocation Breakdown */}
           {receipt.allocations && receipt.allocations.length > 0 && (
-            <div>
+            <div className="overflow-x-auto">
               <p className="font-semibold text-white mb-2">Invoice Settlement Breakdown</p>
               <table className="w-full text-left border-collapse">
                 <thead>

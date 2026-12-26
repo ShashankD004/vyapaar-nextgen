@@ -14,8 +14,8 @@ module.exports = {
       is_active: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: true },
       trigger_event: { type: Sequelize.STRING(120), allowNull: true },
       allow_self_approval: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false },
-      steps: { type: Sequelize.JSONB || Sequelize.JSON, allowNull: false, defaultValue: [] },
-      condition_schema: { type: Sequelize.JSONB || Sequelize.JSON, allowNull: false, defaultValue: {} },
+      steps: { type: Sequelize.JSON, allowNull: false },
+      condition_schema: { type: Sequelize.JSON, allowNull: false },
       created_by: { type: Sequelize.UUID, allowNull: true },
       created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.NOW },
       updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.NOW }
@@ -28,13 +28,13 @@ module.exports = {
       definition_id: { type: Sequelize.UUID, allowNull: false },
       definition_code: { type: Sequelize.STRING(100), allowNull: false },
       definition_version: { type: Sequelize.INTEGER, allowNull: false },
-      definition_snapshot: { type: Sequelize.JSONB || Sequelize.JSON, allowNull: false, defaultValue: {} },
+      definition_snapshot: { type: Sequelize.JSON, allowNull: false },
       entity_type: { type: Sequelize.STRING(80), allowNull: false },
       entity_id: { type: Sequelize.STRING(120), allowNull: false },
       trigger_event: { type: Sequelize.STRING(120), allowNull: true },
       status: { type: Sequelize.STRING(32), allowNull: false, defaultValue: 'running' },
       current_step_index: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
-      context_payload: { type: Sequelize.JSONB || Sequelize.JSON, allowNull: false, defaultValue: {} },
+      context_payload: { type: Sequelize.JSON, allowNull: false },
       initiated_by: { type: Sequelize.UUID, allowNull: true },
       error_message: { type: Sequelize.TEXT, allowNull: true },
       started_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.NOW },
@@ -74,7 +74,7 @@ module.exports = {
       actor_user_id: { type: Sequelize.UUID, allowNull: false },
       decision: { type: Sequelize.STRING(32), allowNull: false },
       comment: { type: Sequelize.TEXT, allowNull: true },
-      metadata: { type: Sequelize.JSONB || Sequelize.JSON, allowNull: false, defaultValue: {} },
+      metadata: { type: Sequelize.JSON, allowNull: false },
       created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.NOW }
     });
 
@@ -85,7 +85,7 @@ module.exports = {
       event_type: { type: Sequelize.STRING(100), allowNull: false },
       actor_user_id: { type: Sequelize.UUID, allowNull: true },
       summary: { type: Sequelize.STRING(500), allowNull: false },
-      details: { type: Sequelize.JSONB || Sequelize.JSON, allowNull: false, defaultValue: {} },
+      details: { type: Sequelize.JSON, allowNull: false },
       created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.NOW }
     });
 
@@ -96,7 +96,7 @@ module.exports = {
       aggregate_id: { type: Sequelize.UUID, allowNull: false },
       event_type: { type: Sequelize.STRING(120), allowNull: false },
       routing_key: { type: Sequelize.STRING(120), allowNull: false },
-      payload: { type: Sequelize.JSONB || Sequelize.JSON, allowNull: false },
+      payload: { type: Sequelize.JSON, allowNull: false },
       status: { type: Sequelize.STRING(24), allowNull: false, defaultValue: 'pending' },
       attempts: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
       published_at: { type: Sequelize.DATE, allowNull: true },

@@ -149,6 +149,14 @@ export class CustomerService {
           credit_notes: validated.creditNotes || null,
           status: CUSTOMER_STATUS.ACTIVE,
           notes: validated.notes || null,
+          address_line_1: validated.addressLine1 || validated.billingAddress?.addressLine1 || null,
+          address_line_2: validated.addressLine2 || validated.billingAddress?.addressLine2 || null,
+          area: validated.area || null,
+          city: validated.city || validated.billingAddress?.city || null,
+          state: validated.state || validated.billingAddress?.state || null,
+          postal_code: validated.postalCode || validated.billingAddress?.postalCode || null,
+          country: validated.country || validated.billingAddress?.country || 'IN',
+          date_of_birth: validated.dateOfBirth || null,
           created_by: actorUser?.id || null,
           updated_by: actorUser?.id || null
         },
@@ -349,6 +357,14 @@ export class CustomerService {
       if (validated.creditNotes !== undefined) updateData.credit_notes = validated.creditNotes;
       if (validated.status !== undefined) updateData.status = validated.status;
       if (validated.notes !== undefined) updateData.notes = validated.notes;
+      if (validated.addressLine1 !== undefined) updateData.address_line_1 = validated.addressLine1;
+      if (validated.addressLine2 !== undefined) updateData.address_line_2 = validated.addressLine2;
+      if (validated.area !== undefined) updateData.area = validated.area;
+      if (validated.city !== undefined) updateData.city = validated.city;
+      if (validated.state !== undefined) updateData.state = validated.state;
+      if (validated.postalCode !== undefined) updateData.postal_code = validated.postalCode;
+      if (validated.country !== undefined) updateData.country = validated.country;
+      if (validated.dateOfBirth !== undefined) updateData.date_of_birth = validated.dateOfBirth;
 
       await customerRepository.update(customer, updateData, { transaction: t });
 

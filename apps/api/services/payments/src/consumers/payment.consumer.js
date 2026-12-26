@@ -35,9 +35,12 @@ export async function handleInboundPaymentEvent(eventPayload) {
   }
 }
 
+let activeConsumerChannel = null;
+
 export async function startPaymentConsumer() {
   const channel = getRabbitMQChannel();
-  if (!channel) return;
+  if (!channel || activeConsumerChannel === channel) return;
+  activeConsumerChannel = channel;
 
   try {
     const queue = 'payments.events.queue';

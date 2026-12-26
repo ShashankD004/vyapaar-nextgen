@@ -601,7 +601,14 @@ export const PERMISSION_CATALOGUE = Object.freeze([
   { permission_key: 'platform.audit.read', module: 'platform', action: 'audit.read', description: 'View platform administrative audit logs', resource_type: 'platform_audit' },
   { permission_key: 'platform.admins.manage', module: 'platform', action: 'admins.manage', description: 'Manage platform administrator profiles and roles', resource_type: 'platform_admin' },
   { permission_key: 'platform.break_glass.request', module: 'platform', action: 'break_glass.request', description: 'Request scoped time-limited break-glass access', resource_type: 'platform_break_glass' },
-  { permission_key: 'platform.break_glass.approve', module: 'platform', action: 'break_glass.approve', description: 'Approve or revoke break-glass access requests', resource_type: 'platform_break_glass' }
+  { permission_key: 'platform.break_glass.approve', module: 'platform', action: 'break_glass.approve', description: 'Approve or revoke break-glass access requests', resource_type: 'platform_break_glass' },
+  { permission_key: 'analytics.read', module: 'analytics', action: 'read', description: 'View organization analytics KPIs and trends', resource_type: 'analytics' },
+  { permission_key: 'forecasting.read', module: 'forecasting', action: 'read', description: 'View cash-flow and receivables forecasts', resource_type: 'forecast' },
+  { permission_key: 'forecasting.create', module: 'forecasting', action: 'create', description: 'Run cash-flow forecast simulations', resource_type: 'forecast' },
+  { permission_key: 'imports.read', module: 'imports', action: 'read', description: 'View bulk import jobs and validation results', resource_type: 'import' },
+  { permission_key: 'imports.create', module: 'imports', action: 'create', description: 'Upload and commit bulk data imports', resource_type: 'import' },
+  { permission_key: 'exports.read', module: 'exports', action: 'read', description: 'View and download organization exports', resource_type: 'export' },
+  { permission_key: 'exports.create', module: 'exports', action: 'create', description: 'Create CSV, Excel, and PDF export jobs', resource_type: 'export' }
 ]);
 
 export const VALID_PERMISSION_KEYS = new Set(

@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { createLogger } from '@vyapaar/shared';
+import { createLogger, publishWithConfirm } from '@vyapaar/shared';
 import { OutboxEvent } from '../models/index.js';
 import { EXCHANGE_NAME, getChannel } from '../config/messaging.js';
 
@@ -49,7 +49,7 @@ export async function flushOutboxBatch() {
   if (!channel) return 0;
 
   const pending = await OutboxEvent.findAll({
-    where: { status: 'pending' },
+    where: { status: 'pending', aggregateType: ['workflow_instance', 'workflow', 'workflow_task'] },
     limit: 50,
     order: [['createdAt', 'ASC']]
   });
@@ -57,7 +57,7 @@ export async function flushOutboxBatch() {
   let published = 0;
   for (const evt of pending) {
     try {
-      channel.publish(EXCHANGE_NAME, evt.routingKey, Buffer.from(JSON.stringify(evt.payload)), {
+      await publishWithConfirm(channel, EXCHANGE_NAME, evt.routingKey, Buffer.from(JSON.stringify(evt.payload)), {
         persistent: true,
         contentType: 'application/json'
       });

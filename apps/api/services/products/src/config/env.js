@@ -30,11 +30,11 @@ const parsed = envSchema.parse(process.env);
 const isTest = parsed.NODE_ENV === 'test';
 
 const effectiveDbUrl =
-  parsed.PRODUCTS_DB_URL ||
-  parsed.DATABASE_URL ||
-  (isTest
+  isTest
     ? 'sqlite::memory:'
-    : 'mysql://root:CHANGE_ME@localhost:3306/vyapaar_nextgen');
+    : parsed.PRODUCTS_DB_URL ||
+      parsed.DATABASE_URL ||
+      'mysql://root:CHANGE_ME@localhost:3306/vyapaar_nextgen';
 
 export const config = Object.freeze({
   env: parsed.NODE_ENV,

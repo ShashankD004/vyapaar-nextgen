@@ -1,4 +1,4 @@
-﻿import dotenv from 'dotenv';
+import dotenv from 'dotenv';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -25,6 +25,7 @@ export const env = {
   s3Region: process.env.FILE_STORAGE_S3_REGION || 'ap-south-1',
   s3Endpoint: process.env.FILE_STORAGE_S3_ENDPOINT || '',
   subscriptionsServiceUrl: process.env.SUBSCRIPTION_SERVICE_URL || 'http://localhost:4022',
+  accessControlServiceUrl: process.env.ACCESS_CONTROL_SERVICE_URL || 'http://localhost:4003',
   defaultQuotaBytes: Number(process.env.FILE_STORAGE_DEFAULT_QUOTA_BYTES || 100 * 1024 * 1024),
   defaultMaxFileBytes: Number(process.env.FILE_STORAGE_MAX_FILE_BYTES || 10 * 1024 * 1024)
 };

@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto';
+import { publishWithConfirm } from '@vyapaar/shared';
 import { OutboxEvent } from '../models/index.js';
 import { EXCHANGE_NAME, getChannel } from '../config/messaging.js';
 
@@ -40,7 +41,7 @@ export async function flushOutboxBatch() {
   if (!channel) return 0;
 
   const pending = await OutboxEvent.findAll({
-    where: { status: 'pending' },
+    where: { status: 'pending', aggregateType: ['subscription', 'plan'] },
     limit: 50,
     order: [['createdAt', 'ASC']]
   });
@@ -48,7 +49,7 @@ export async function flushOutboxBatch() {
   let count = 0;
   for (const evt of pending) {
     try {
-      channel.publish(EXCHANGE_NAME, evt.routingKey, Buffer.from(JSON.stringify(evt.payload)), {
+      await publishWithConfirm(channel, EXCHANGE_NAME, evt.routingKey, Buffer.from(JSON.stringify(evt.payload)), {
         persistent: true,
         contentType: 'application/json'
       });

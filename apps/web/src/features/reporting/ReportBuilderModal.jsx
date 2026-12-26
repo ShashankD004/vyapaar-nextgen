@@ -3,7 +3,7 @@ import { X, Play } from 'lucide-react';
 
 export function ReportBuilderModal({ report, isOpen, onClose, onSubmit, isSubmitting }) {
   const [format, setFormat] = useState('json');
-  const [executionMode, setExecutionMode] = useState('sync');
+  const [executionMode, setExecutionMode] = useState('live');
   const [timezone, setTimezone] = useState('Asia/Kolkata');
   const [currency, setCurrency] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -12,11 +12,12 @@ export function ReportBuilderModal({ report, isOpen, onClose, onSubmit, isSubmit
   useEffect(() => {
     if (report) {
       setFormat('json');
-      setExecutionMode('sync');
+      setExecutionMode('live');
       setTimezone('Asia/Kolkata');
       setCurrency('');
       setStatusFilter('');
-      setSelectedColumns((report.defaultColumns || []).map((c) => c.key));
+      const cols = report.defaultColumns || report.allowed_columns || [];
+      setSelectedColumns(cols.map((c) => (typeof c === 'string' ? c : c.key)));
     }
   }, [report]);
 
@@ -34,7 +35,7 @@ export function ReportBuilderModal({ report, isOpen, onClose, onSubmit, isSubmit
     if (currency) filters.currency = currency;
     if (statusFilter) filters.status = statusFilter;
 
-    onSubmit?.(report.code, {
+    onSubmit?.(report.code || report.report_code, {
       format,
       executionMode,
       timezone,
@@ -48,7 +49,7 @@ export function ReportBuilderModal({ report, isOpen, onClose, onSubmit, isSubmit
       <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <span className="text-[11px] font-mono text-sky-400">{report.code}</span>
+            <span className="text-[11px] font-mono text-sky-400">{report.code || report.report_code}</span>
             <h3 className="text-lg font-bold text-white">{report.name}</h3>
             <p className="text-xs text-slate-400 mt-1">{report.description}</p>
           </div>
@@ -92,8 +93,8 @@ export function ReportBuilderModal({ report, isOpen, onClose, onSubmit, isSubmit
                 onChange={(e) => setExecutionMode(e.target.value)}
                 className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white"
               >
-                <option value="sync">Synchronous (Immediate)</option>
-                <option value="async">Asynchronous (Background)</option>
+                <option value="live">Live (Immediate)</option>
+                <option value="snapshot">Snapshot (Background)</option>
               </select>
             </div>
           </div>

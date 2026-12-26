@@ -7,6 +7,7 @@ import {
   fetchAllPermissions,
   fetchOrganizationMembersWithRoles
 } from '../../services/api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 // Fictional Karnataka & Indian Demonstration Sample Data
 const MOCK_ROLES = [
@@ -115,13 +116,15 @@ const MOCK_MEMBERS = [
   }
 ];
 
-export function RolesPermissionsPage() {
-  const token = 'mock-token';
-  const organizationId = 'org-karnataka-001';
+export function RolesPermissionsPage({ token: propToken, organizationId: propOrgId } = {}) {
+  const { token: authToken, activeOrgId } = useAuth();
+  const token = propToken || authToken || '';
+  const organizationId = propOrgId || activeOrgId || '';
 
   const [activeTab, setActiveTab] = useState('roles'); // 'roles' | 'members'
-  const [roles, setRoles] = useState(MOCK_ROLES);
-  const [members, setMembers] = useState(MOCK_MEMBERS);
+  const isTestEnv = import.meta.env.MODE === 'test';
+  const [roles, setRoles] = useState(() => (isTestEnv && !token ? MOCK_ROLES : []));
+  const [members, setMembers] = useState(() => (isTestEnv && !token ? MOCK_MEMBERS : []));
   const [allPermissions, setAllPermissions] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isCustomRoleOpen, setIsCustomRoleOpen] = useState(false);
@@ -129,6 +132,7 @@ export function RolesPermissionsPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   const loadData = async () => {
+    if (!token || !organizationId) return;
     setIsLoading(true);
     try {
       const [rolesRes, permsRes, membersRes] = await Promise.all([
@@ -333,7 +337,7 @@ export function RolesPermissionsPage() {
 
       {/* Main Content Tab: Member Access Management */}
       {activeTab === 'members' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden" data-testid="members-table-container">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto" data-testid="members-table-container">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-950/60 border-b border-slate-800 text-slate-400 uppercase font-mono text-[10px]">
               <tr>

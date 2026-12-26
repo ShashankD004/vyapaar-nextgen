@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Plus, RefreshCw, KeyRound, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Can, PERMISSIONS, useAuthorization } from '../access-control/index.js';
@@ -63,7 +63,7 @@ export function PaymentsPage() {
       const [summaryRes, paymentsRes, custRes, invRes] = await Promise.allSettled([
         fetchPaymentSummary(token, organizationId),
         fetchPayments(filters, token, organizationId),
-        fetchCustomers(token, organizationId),
+        fetchCustomers({ limit: 100 }, token, organizationId),
         fetchInvoices({ status: 'issued' }, token, organizationId)
       ]);
 
@@ -172,6 +172,37 @@ export function PaymentsPage() {
     }
   }
 
+  const customerNameById = useMemo(() => {
+    const map = new Map();
+    for (const c of customers) {
+      const name = c.customer_name || c.display_name;
+      if (c.id && name) {
+        map.set(c.id, name);
+      }
+    }
+    return map;
+  }, [customers]);
+
+  const resolvedPayments = useMemo(
+    () =>
+      payments.map((p) => ({
+        ...p,
+        customer_name: p.customer_name || customerNameById.get(p.customer_id) || p.customer_name_snapshot
+      })),
+    [payments, customerNameById]
+  );
+
+  const resolvedSelectedPayment = useMemo(() => {
+    if (!selectedPayment) return null;
+    return {
+      ...selectedPayment,
+      customer_name:
+        selectedPayment.customer_name ||
+        customerNameById.get(selectedPayment.customer_id) ||
+        selectedPayment.customer_name_snapshot
+    };
+  }, [selectedPayment, customerNameById]);
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Toast Notification */}
@@ -269,9 +300,9 @@ export function PaymentsPage() {
       )}
 
       {/* Main View Router: Detail or List */}
-      {selectedPayment ? (
+      {resolvedSelectedPayment ? (
         <PaymentDetail
-          payment={selectedPayment}
+          payment={resolvedSelectedPayment}
           auth={auth}
           onBack={() => navigate('/payments')}
           onAllocate={(p) => setAllocatingPayment(p)}
@@ -284,7 +315,7 @@ export function PaymentsPage() {
         <>
           <PaymentDashboard stats={stats} />
           <PaymentList
-            payments={payments}
+            payments={resolvedPayments}
             loading={loading}
             filters={filters}
             onFilterChange={(newFilters) => setFilters((prev) => ({ ...prev, ...newFilters }))}

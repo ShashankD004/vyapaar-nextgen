@@ -1,4 +1,4 @@
-﻿import dotenv from 'dotenv';
+import dotenv from 'dotenv';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -19,5 +19,6 @@ export const env = {
   jwtIssuer: process.env.JWT_ISSUER || 'vyapaar.auth',
   jwtAudience: process.env.JWT_AUDIENCE || 'vyapaar.client',
   defaultTimezone: process.env.SUBSCRIPTION_DEFAULT_TIMEZONE || 'Asia/Kolkata',
-  defaultTaxRatePercent: process.env.SUBSCRIPTION_DEFAULT_TAX_RATE || '18.00'
+  defaultTaxRatePercent: process.env.SUBSCRIPTION_DEFAULT_TAX_RATE || '18.00',
+  accessControlServiceUrl: process.env.ACCESS_CONTROL_SERVICE_URL || 'http://localhost:4003'
 };

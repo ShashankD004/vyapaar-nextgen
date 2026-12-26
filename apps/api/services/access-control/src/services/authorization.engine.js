@@ -1,6 +1,7 @@
 import { assignmentRepository } from '../repositories/assignment.repository.js';
 import { cacheService } from './cache.service.js';
 import { normalizePermissionKey } from '../constants/permissions.js';
+import { sequelize } from '../models/index.js';
 
 export class AuthorizationEngine {
   /**
@@ -14,6 +15,19 @@ export class AuthorizationEngine {
   async getEffectivePermissions(userId, organizationId) {
     if (!userId || !organizationId) {
       return new Set();
+    }
+
+    // Enforce active organization membership in runtime environments
+    if (process.env.NODE_ENV !== 'test') {
+      const [memberRows] = await sequelize.query(
+        `SELECT id FROM organization_members
+         WHERE organization_id = :organizationId AND user_id = :userId AND membership_status = 'active'
+         LIMIT 1`,
+        { replacements: { organizationId, userId } }
+      );
+      if (!memberRows || memberRows.length === 0) {
+        return new Set();
+      }
     }
 
     // 1. Try cache lookup

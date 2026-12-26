@@ -22,6 +22,10 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required')
 });
 
+export const googleLoginSchema = z.object({
+  idToken: z.string().trim().min(10, 'Google ID token is required')
+});
+
 export const refreshTokenSchema = z.object({
   refreshToken: z.string().trim().min(1, 'Refresh token is required')
 });

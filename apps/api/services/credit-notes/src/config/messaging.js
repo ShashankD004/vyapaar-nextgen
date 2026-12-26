@@ -21,20 +21,22 @@ export async function getRabbitMQChannel() {
 
   try {
     connection = await amqp.connect(config.rabbitmq.url);
-    channel = await connection.createChannel();
+    channel = await connection.createConfirmChannel();
+    connection.on('error', () => {
+      channel = null;
+      connection = null;
+    });
+    connection.on('close', () => {
+      channel = null;
+      connection = null;
+    });
     await channel.assertExchange(config.rabbitmq.exchange, 'topic', { durable: true });
     return channel;
   } catch (err) {
-    console.warn('[CreditNotes][RabbitMQ] Warning: connection unavailable, using fallback', err.message);
-    return {
-      assertExchange: async () => {},
-      assertQueue: async () => ({ queue: 'fallback-queue' }),
-      bindQueue: async () => {},
-      publish: () => false,
-      consume: async () => {},
-      ack: () => {},
-      nack: () => {}
-    };
+    console.warn('[CreditNotes][RabbitMQ] Warning: connection unavailable, queuing in outbox:', err.message);
+    channel = null;
+    connection = null;
+    return null;
   }
 }
 

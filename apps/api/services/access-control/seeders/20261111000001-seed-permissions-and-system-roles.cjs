@@ -134,7 +134,16 @@ const PERMISSIONS = [
   { key: 'notifications.read', module: 'notifications', action: 'read', desc: 'View in-app notifications and user alert feeds', resource: 'notification' },
   { key: 'notifications.manage', module: 'notifications', action: 'manage', desc: 'Mark read, archive, and manage notification states', resource: 'notification' },
   { key: 'notifications.preferences.read', module: 'notifications', action: 'preferences.read', desc: 'View user alert delivery preferences and categories', resource: 'notification_preference' },
-  { key: 'notifications.preferences.manage', module: 'notifications', action: 'preferences.manage', desc: 'Configure notification channels, quiet hours, and alerts', resource: 'notification_preference' }
+  { key: 'notifications.preferences.manage', module: 'notifications', action: 'preferences.manage', desc: 'Configure notification channels, quiet hours, and alerts', resource: 'notification_preference' },
+
+  // Analytics, Forecasting, Imports & Exports
+  { key: 'analytics.read', module: 'analytics', action: 'read', desc: 'View organization analytics KPIs and trends', resource: 'analytics' },
+  { key: 'forecasting.read', module: 'forecasting', action: 'read', desc: 'View cash-flow and receivables forecasts', resource: 'forecast' },
+  { key: 'forecasting.create', module: 'forecasting', action: 'create', desc: 'Run cash-flow forecast simulations', resource: 'forecast' },
+  { key: 'imports.read', module: 'imports', action: 'read', desc: 'View bulk import jobs and validation results', resource: 'import' },
+  { key: 'imports.create', module: 'imports', action: 'create', desc: 'Upload and commit bulk data imports', resource: 'import' },
+  { key: 'exports.read', module: 'exports', action: 'read', desc: 'View and download organization exports', resource: 'export' },
+  { key: 'exports.create', module: 'exports', action: 'create', desc: 'Create CSV, Excel, and PDF export jobs', resource: 'export' }
 ];
 
 const SYSTEM_ROLES = [
@@ -160,7 +169,7 @@ const SYSTEM_ROLES = [
     desc: 'Complete operational and governance authority within the organization tenant',
     is_protected: true,
     is_default: false,
-    permissions: PERMISSIONS.map((p) => p.key)
+    permissions: PERMISSIONS.filter((p) => p.key !== 'platform.manage').map((p) => p.key)
   },
   {
     key: 'admin',
@@ -247,6 +256,51 @@ const SYSTEM_ROLES = [
       'collections.disputes.create', 'collections.reports.view',
       'products.read', 'products.price.read', 'products.categories.read',
       'products.units.read', 'products.tax.read'
+    ]
+  },
+  {
+    key: 'shop_owner',
+    name: 'Shop Owner',
+    desc: 'Branch/shop-scoped owner managing customers, products, invoices, and payments for their authorized shop',
+    is_protected: true,
+    is_default: false,
+    permissions: [
+      'dashboard.read',
+      'customers.read', 'customers.create', 'customers.update',
+      'products.read', 'products.create', 'products.update', 'products.price.read', 'products.categories.read', 'products.units.read', 'products.tax.read',
+      'invoices.read', 'invoices.create', 'invoices.update', 'invoices.update_draft', 'invoices.issue',
+      'payments.read', 'payments.create', 'payments.record', 'payments.allocate',
+      'analytics.read', 'reports.read',
+      'notifications.read', 'notifications.manage'
+    ]
+  },
+  {
+    key: 'sales_manager',
+    name: 'Sales Manager',
+    desc: 'Manages customers, products, sales invoicing, and analytics',
+    is_protected: true,
+    is_default: false,
+    permissions: [
+      'dashboard.read',
+      'customers.read', 'customers.create', 'customers.update', 'customers.export',
+      'products.read', 'products.create', 'products.update', 'products.price.read', 'products.categories.read', 'products.units.read', 'products.tax.read',
+      'invoices.read', 'invoices.create', 'invoices.update', 'invoices.update_draft', 'invoices.issue', 'invoices.export',
+      'analytics.read', 'reports.read',
+      'notifications.read', 'notifications.manage'
+    ]
+  },
+  {
+    key: 'employee',
+    name: 'Employee',
+    desc: 'Standard operational employee with assigned read and basic operational permissions',
+    is_protected: true,
+    is_default: false,
+    permissions: [
+      'dashboard.read',
+      'customers.read',
+      'products.read', 'products.price.read',
+      'invoices.read',
+      'notifications.read', 'notifications.manage'
     ]
   },
   {

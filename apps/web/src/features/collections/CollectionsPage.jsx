@@ -43,6 +43,7 @@ import {
   fetchCustomers,
   fetchInvoices
 } from '../../services/api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export function CollectionsPage() {
   const [activeTab, setActiveTab] = useState('cases');
@@ -68,11 +69,15 @@ export function CollectionsPage() {
   const [isDisputeModalOpen, setIsDisputeModalOpen] = useState(false);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
 
-  // Authentication Context (localStorage or mock for dev)
-  const token = localStorage.getItem('token') || '';
-  const organizationId = localStorage.getItem('organizationId') || '11111111-1111-4111-8111-111111111111';
+  const { token: authToken, activeOrgId } = useAuth();
+  const token = authToken || '';
+  const organizationId = activeOrgId || '';
 
   const loadData = async () => {
+    if (!token || !organizationId) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       setError(null);
@@ -111,7 +116,16 @@ export function CollectionsPage() {
 
   useEffect(() => {
     loadData();
-  }, [search, statusFilter, priorityFilter]);
+  }, [search, statusFilter, priorityFilter, token, organizationId]);
+
+  const customerNameById = React.useMemo(() => {
+    const map = new Map();
+    for (const c of customers) {
+      const name = c.customer_name || c.display_name;
+      if (c.id && name) map.set(c.id, name);
+    }
+    return map;
+  }, [customers]);
 
   const handleCreateCase = async (formData) => {
     await createCollectionCase(formData, token, organizationId);
@@ -291,12 +305,12 @@ export function CollectionsPage() {
           </div>
 
           {/* Cases Table */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto shadow-sm">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-800 bg-slate-800/40 text-slate-400 uppercase tracking-wider font-semibold">
                   <th className="py-3 px-4">Case Reference</th>
-                  <th className="py-3 px-4">Customer ID</th>
+                  <th className="py-3 px-4">Customer</th>
                   <th className="py-3 px-4">Outstanding</th>
                   <th className="py-3 px-4">Priority & Score</th>
                   <th className="py-3 px-4">Status</th>
@@ -319,7 +333,9 @@ export function CollectionsPage() {
                       className="hover:bg-slate-800/40 cursor-pointer transition-colors"
                     >
                       <td className="py-3 px-4 font-bold text-white">{c.case_reference}</td>
-                      <td className="py-3 px-4 text-slate-300 font-mono text-[11px]">{c.customer_id.slice(0, 8)}...</td>
+                      <td className="py-3 px-4 text-slate-200 font-medium">
+                        {customerNameById.get(c.customer_id) || c.customer_name || `${c.customer_id.slice(0, 8)}...`}
+                      </td>
                       <td className="py-3 px-4 font-semibold text-white">₹{c.outstanding_amount_snapshot}</td>
                       <td className="py-3 px-4">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
@@ -358,7 +374,7 @@ export function CollectionsPage() {
 
       {/* Tab 2: Receivables Aging */}
       {activeTab === 'aging' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto shadow-sm">
           <div className="p-4 border-b border-slate-800 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-white">Detailed Receivables Aging Ledger</h3>
             <span className="text-xs text-slate-400">As of {new Date().toLocaleDateString()}</span>
@@ -404,7 +420,7 @@ export function CollectionsPage() {
 
       {/* Tab 3: Promises */}
       {activeTab === 'promises' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto shadow-sm">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-800 bg-slate-800/40 text-slate-400 uppercase tracking-wider font-semibold">
@@ -448,7 +464,7 @@ export function CollectionsPage() {
 
       {/* Tab 4: Tasks */}
       {activeTab === 'tasks' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto shadow-sm">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-800 bg-slate-800/40 text-slate-400 uppercase tracking-wider font-semibold">
@@ -484,7 +500,7 @@ export function CollectionsPage() {
 
       {/* Tab 5: Disputes */}
       {activeTab === 'disputes' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto shadow-sm">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-800 bg-slate-800/40 text-slate-400 uppercase tracking-wider font-semibold">

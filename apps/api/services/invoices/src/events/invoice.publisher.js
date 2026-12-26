@@ -3,6 +3,37 @@ import { getRabbitMQChannel } from '../config/messaging.js';
 import { OutboxEvent } from '../models/OutboxEvent.js';
 import { INVOICE_ROUTING_KEYS } from './invoice.events.js';
 
+async function publishWithConfirm(channel, exchange, routingKey, content, options) {
+  if (typeof channel.waitForConfirms === 'function' || channel.publish.length >= 5) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          reject(new Error('RabbitMQ publisher confirmation timeout'));
+        }
+      }, 5000);
+      const ok = channel.publish(exchange, routingKey, content, options, (err) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (err) return reject(err);
+        resolve(true);
+      });
+      if (ok === false && !settled) {
+        settled = true;
+        clearTimeout(timer);
+        reject(new Error('RabbitMQ channel write buffer is full'));
+      }
+    });
+  }
+  const ok = channel.publish(exchange, routingKey, content, options);
+  if (ok === false) {
+    throw new Error('RabbitMQ channel write buffer is full');
+  }
+  return true;
+}
+
 export class InvoicePublisher {
   async publish({
     type,
@@ -66,7 +97,8 @@ export class InvoicePublisher {
       if (!channel) return;
       const routingKey = INVOICE_ROUTING_KEYS[type] || 'invoice.event.v1';
       try {
-        channel.publish(
+        await publishWithConfirm(
+          channel,
           'vyapaar.events.topic',
           routingKey,
           Buffer.from(JSON.stringify(eventPayload)),
@@ -109,7 +141,7 @@ export class InvoicePublisher {
     if (!channel) return { published: 0, failed: 0 };
 
     const pending = await OutboxEvent.findAll({
-      where: { status: 'pending' },
+      where: { status: 'pending', aggregate_type: ['invoice', 'invoice_line'] },
       order: [['created_at', 'ASC']],
       limit
     });
@@ -120,7 +152,8 @@ export class InvoicePublisher {
     for (const record of pending) {
       const routingKey = INVOICE_ROUTING_KEYS[record.event_type] || 'invoice.event.v1';
       try {
-        channel.publish(
+        await publishWithConfirm(
+          channel,
           'vyapaar.events.topic',
           routingKey,
           Buffer.from(JSON.stringify(record.payload)),

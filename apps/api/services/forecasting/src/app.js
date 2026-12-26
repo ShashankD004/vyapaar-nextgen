@@ -2,7 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import jwt from 'jsonwebtoken';
-import { AppError } from '@vyapaar/shared';
+import { AppError, createRequirePermission } from '@vyapaar/shared';
 import { CashflowForecastRun } from './models/index.js';
 
 const JWT_SECRET = process.env.JWT_ACCESS_SECRET || 'your_jwt_secret_key_minimum_32_characters_here';
@@ -80,14 +80,14 @@ export function createApp() {
 
   app.use('/api/v1/forecasting', authenticate, orgContext);
 
-  app.post('/api/v1/forecasting/simulate', async (req, res, next) => {
+  app.post('/api/v1/forecasting/simulate', createRequirePermission('forecasting.create'), async (req, res, next) => {
     try {
       const scenarios = computeForecastScenarios(req.body || {});
       res.json({ success: true, data: { organizationId: req.organizationId, isolatedSimulation: true, scenarios } });
     } catch (e) { next(e); }
   });
 
-  app.get('/api/v1/forecasting/history', async (req, res, next) => {
+  app.get('/api/v1/forecasting/history', createRequirePermission('forecasting.read'), async (req, res, next) => {
     try {
       const rows = await CashflowForecastRun.findAll({ where: { organizationId: req.organizationId } });
       res.json({ success: true, data: rows });

@@ -24,16 +24,16 @@ import { RolesPermissionsPage, AccessDeniedPage } from '../features/access-contr
 
 export const router = createBrowserRouter([
   {
+    path: '/login',
+    element: <LoginPage />
+  },
+  {
     path: '/',
     element: <RootLayout />,
     children: [
       {
         index: true,
         element: <ExecutiveDashboard />
-      },
-      {
-        path: 'login',
-        element: <LoginPage />
       },
       {
         path: 'customers',

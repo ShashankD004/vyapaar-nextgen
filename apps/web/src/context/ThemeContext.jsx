@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 
 const ThemeContext = createContext({
   theme: 'light',
@@ -6,41 +6,26 @@ const ThemeContext = createContext({
   toggleTheme: () => {}
 });
 
-function getInitialTheme() {
-  if (typeof window === 'undefined') return 'dark';
-  try {
-    const saved = localStorage.getItem('vyapaar_theme');
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    // Ignore storage errors
-  }
-  return 'dark';
-}
-
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(getInitialTheme);
-
   useEffect(() => {
     const root = document.documentElement;
-    root.setAttribute('data-theme', theme);
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    root.setAttribute('data-theme', 'light');
+    root.classList.remove('dark');
     try {
-      localStorage.setItem('vyapaar_theme', theme);
+      localStorage.setItem('vyapaar_theme', 'light');
     } catch {
       // Ignore storage errors
     }
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
+  }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{
+        theme: 'light',
+        setTheme: () => {},
+        toggleTheme: () => {}
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

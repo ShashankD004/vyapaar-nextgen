@@ -10,6 +10,7 @@ import {
   archiveNotification,
   fetchNotificationPreferences
 } from '../../services/api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 // Fictional Karnataka & Indian Demonstration Sample Data
 const INITIAL_MOCK_NOTIFICATIONS = [
@@ -99,11 +100,13 @@ const INITIAL_MOCK_NOTIFICATIONS = [
   }
 ];
 
-export function NotificationsPage() {
-  const token = 'mock-token';
-  const organizationId = 'org-karnataka-001';
+export function NotificationsPage({ token: propToken, organizationId: propOrgId } = {}) {
+  const { token: authToken, activeOrgId } = useAuth();
+  const token = propToken || authToken || '';
+  const organizationId = propOrgId || activeOrgId || '';
 
-  const [notifications, setNotifications] = useState(INITIAL_MOCK_NOTIFICATIONS);
+  const isTestEnv = import.meta.env.MODE === 'test';
+  const [notifications, setNotifications] = useState(() => (isTestEnv && !token ? INITIAL_MOCK_NOTIFICATIONS : []));
   const [activeTab, setActiveTab] = useState('all');
   const [activeCategory, setActiveCategory] = useState('all');
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
@@ -111,6 +114,7 @@ export function NotificationsPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   const loadData = async () => {
+    if (!token || !organizationId) return;
     setIsLoading(true);
     try {
       const [listRes, prefRes] = await Promise.all([

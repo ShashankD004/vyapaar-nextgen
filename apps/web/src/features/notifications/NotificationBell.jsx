@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell, Check, Clock, AlertTriangle, Info, CheckCircle2, X } from 'lucide-react';
 import { fetchNotifications, fetchUnreadNotificationCount, markNotificationRead, markAllNotificationsRead } from '../../services/api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 const MOCK_BELL_ALERTS = [
   {
@@ -36,17 +37,21 @@ const MOCK_BELL_ALERTS = [
   }
 ];
 
-export function NotificationBell({ token = 'mock-token', organizationId = 'org-karnataka-001' }) {
+export function NotificationBell({ token, organizationId }) {
+  const { token: authToken, activeOrgId } = useAuth();
+  const effectiveToken = token || authToken;
+  const effectiveOrgId = organizationId || activeOrgId;
   const [isOpen, setIsOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(3);
-  const [recentNotifications, setRecentNotifications] = useState(MOCK_BELL_ALERTS);
+  const [unreadCount, setUnreadCount] = useState(effectiveToken ? 0 : 3);
+  const [recentNotifications, setRecentNotifications] = useState(effectiveToken ? [] : MOCK_BELL_ALERTS);
   const dropdownRef = useRef(null);
 
   const loadNotifications = async () => {
+    if (!effectiveToken || !effectiveOrgId) return;
     try {
       const [countRes, listRes] = await Promise.all([
-        fetchUnreadNotificationCount(token, organizationId),
-        fetchNotifications({ limit: 5, status: 'UNREAD' }, token, organizationId)
+        fetchUnreadNotificationCount(effectiveToken, effectiveOrgId),
+        fetchNotifications({ limit: 5, status: 'UNREAD' }, effectiveToken, effectiveOrgId)
       ]);
       if (typeof countRes?.unreadCount === 'number') {
         setUnreadCount(countRes.unreadCount);
@@ -61,7 +66,7 @@ export function NotificationBell({ token = 'mock-token', organizationId = 'org-k
 
   useEffect(() => {
     loadNotifications();
-  }, [token, organizationId]);
+  }, [effectiveToken, effectiveOrgId]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -81,7 +86,7 @@ export function NotificationBell({ token = 'mock-token', organizationId = 'org-k
   const handleMarkAsRead = async (id, e) => {
     e.stopPropagation();
     try {
-      await markNotificationRead(id, token, organizationId);
+      await markNotificationRead(id, effectiveToken, effectiveOrgId);
     } catch {
       // local fallback
     }
@@ -91,7 +96,7 @@ export function NotificationBell({ token = 'mock-token', organizationId = 'org-k
 
   const handleMarkAllRead = async () => {
     try {
-      await markAllNotificationsRead(token, organizationId);
+      await markAllNotificationsRead(effectiveToken, effectiveOrgId);
     } catch {
       // local fallback
     }

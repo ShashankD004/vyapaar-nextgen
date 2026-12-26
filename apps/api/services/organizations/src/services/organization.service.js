@@ -14,6 +14,24 @@ export class OrganizationService {
   async createOrganization(userId, payload, correlationId) {
     const validated = validateCreateOrganization(payload);
 
+    // Enforce one private shop per ordinary shopkeeper owner account
+    if (process.env.ALLOW_MULTI_ORG_CREATE !== 'true') {
+      const existingOwned = await membershipRepository.findOwnedByUser(userId);
+      if (existingOwned) {
+        const existingOrg = await organizationRepository.findById(existingOwned.organization_id, {
+          includeSettings: true
+        });
+        if (existingOrg && existingOrg.organization_code === validated.organization_code) {
+          return {
+            ...existingOrg.toJSON(),
+            current_user_role: 'owner',
+            current_user_status: existingOwned.membership_status
+          };
+        }
+        throw new ConflictError('A shopkeeper account may own only one private shop');
+      }
+    }
+
     // Enforce uniqueness of organization_code
     const codeExists = await organizationRepository.existsByCode(validated.organization_code);
     if (codeExists) {
@@ -103,6 +121,20 @@ export class OrganizationService {
         current_user_status: 'active'
       };
     });
+
+    if (process.env.NODE_ENV !== 'test' && result?.id) {
+      const acUrl = process.env.ACCESS_CONTROL_SERVICE_URL || 'http://localhost:4003';
+      try {
+        await fetch(`${acUrl}/api/v1/access-control/internal/provision-owner`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ organizationId: result.id, userId }),
+          signal: AbortSignal.timeout(3000)
+        });
+      } catch {
+        // Non-fatal if access-control is offline during isolated runs
+      }
+    }
 
     return result;
   }

@@ -12,7 +12,7 @@ export async function connectMessaging() {
   if (process.env.NODE_ENV === 'test') return null;
   try {
     connection = await amqplib.connect(env.rabbitmqUrl);
-    channel = await connection.createChannel();
+    channel = await connection.createConfirmChannel();
     await channel.assertExchange(EXCHANGE_NAME, 'topic', { durable: true });
     return channel;
   } catch (err) {

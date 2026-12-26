@@ -11,13 +11,17 @@ import {
   cancelExportJob,
   downloadExportFile
 } from '../../services/api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export function ExportsPage() {
-  const [token, setToken] = useState(() => window.localStorage.getItem('vyapaar_token') || '');
-  const [organizationId, setOrganizationId] = useState(
-    () => window.localStorage.getItem('vyapaar_org_id') || ''
-  );
-  const [showContextForm, setShowContextForm] = useState(() => !token || !organizationId);
+  const { token: authToken, activeOrgId } = useAuth();
+  const [manualToken, setManualToken] = useState('');
+  const [manualOrgId, setManualOrgId] = useState('');
+  const token = authToken || manualToken;
+  const organizationId = activeOrgId || manualOrgId;
+  const setToken = setManualToken;
+  const setOrganizationId = setManualOrgId;
+  const [showContextForm, setShowContextForm] = useState(false);
 
   const [templates, setTemplates] = useState([]);
   const [stats, setStats] = useState(null);

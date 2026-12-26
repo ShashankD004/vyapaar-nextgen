@@ -1,5 +1,6 @@
 import { authService } from '../services/auth.service.js';
 import { formatSuccessResponse } from '../utils/response.js';
+import { config } from '../config/env.js';
 
 export class AuthController {
   async register(req, res, next) {
@@ -113,6 +114,31 @@ export class AuthController {
         correlationId: req.correlationId
       });
       res.status(200).json(formatSuccessResponse(result, result.message));
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async googleConfig(_req, res) {
+    res.status(200).json(
+      formatSuccessResponse(
+        {
+          enabled: Boolean(config.google.clientId),
+          clientId: config.google.clientId || null,
+          callbackUrl: config.google.callbackUrl
+        },
+        'Google OAuth configuration retrieved.'
+      )
+    );
+  }
+
+  async googleLogin(req, res, next) {
+    try {
+      const { idToken } = req.body;
+      const deviceInfo = req.headers['user-agent'] || 'unknown';
+      const createdIp = req.ip || req.socket?.remoteAddress;
+      const result = await authService.googleLogin({ idToken, deviceInfo, createdIp });
+      res.status(200).json(formatSuccessResponse(result, 'Google Sign-In successful.'));
     } catch (err) {
       next(err);
     }

@@ -16,7 +16,7 @@ export const SERVICE_REGISTRY = Object.freeze({
   organizations: {
     name: 'organization-service',
     url: process.env.ORG_SERVICE_URL || 'http://localhost:4002',
-    timeoutMs: parseInt(process.env.ORG_TIMEOUT_MS || '5000', 10),
+    timeoutMs: parseInt(process.env.ORG_TIMEOUT_MS || '15000', 10),
     healthPath: '/health',
     routePrefix: '/api/v1/organizations',
     enabled: true

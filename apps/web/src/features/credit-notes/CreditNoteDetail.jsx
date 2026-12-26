@@ -260,7 +260,7 @@ export function CreditNoteDetail({ creditNoteId, token, organizationId, onBack, 
       </div>
 
       {/* Line Items */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 overflow-hidden">
+      <div className="rounded-xl border border-slate-800 bg-slate-900/60 overflow-x-auto">
         <div className="px-5 py-3 border-b border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-400">
           Credit Note Line Snapshots
         </div>

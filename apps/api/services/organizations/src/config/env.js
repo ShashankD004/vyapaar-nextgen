@@ -41,11 +41,11 @@ if (!parsedEnv.success) {
 const env = parsedEnv.data;
 
 const resolvedDatabaseUrl =
-  env.ORGANIZATIONS_DATABASE_URL ||
-  env.DATABASE_URL ||
-  (env.NODE_ENV === 'test'
+  env.NODE_ENV === 'test'
     ? 'sqlite::memory:'
-    : 'mysql://root:CHANGE_ME@localhost:3306/vyapaar_nextgen');
+    : env.ORGANIZATIONS_DATABASE_URL ||
+      env.DATABASE_URL ||
+      'mysql://root:CHANGE_ME@localhost:3306/vyapaar_nextgen';
 
 export const config = Object.freeze({
   env: env.NODE_ENV,

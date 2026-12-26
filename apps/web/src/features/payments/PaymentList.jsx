@@ -118,7 +118,7 @@ export function PaymentList({
                       {p.payment_date}
                     </td>
                     <td className="py-3 px-4 font-medium text-white max-w-[200px] truncate">
-                      {p.customer_name_snapshot}
+                      {p.customer_name || p.customer_name_snapshot}
                     </td>
                     <td className="py-3 px-4 text-xs">
                       <span className="font-medium text-slate-200">

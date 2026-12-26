@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle2, AlertCircle, KeyRound, RefreshCw, Plus, Hash } from 'lucide-react';
 import { Can, PERMISSIONS, useAuthorization } from '../access-control/index.js';
@@ -93,6 +93,26 @@ export function InvoicesPage() {
       loadWorkspace();
     }
   }, [token, organizationId, selectedInvoiceId, loadWorkspace]);
+
+  const customerNameById = useMemo(() => {
+    const map = new Map();
+    for (const c of customers) {
+      const name = c.customer_name || c.display_name;
+      if (c.id && name) {
+        map.set(c.id, name);
+      }
+    }
+    return map;
+  }, [customers]);
+
+  const resolvedInvoices = useMemo(
+    () =>
+      invoices.map((inv) => ({
+        ...inv,
+        customer_name: customerNameById.get(inv.customer_id) || inv.customer_name
+      })),
+    [invoices, customerNameById]
+  );
 
   function handleSaveContext(e) {
     e.preventDefault();
@@ -219,9 +239,9 @@ export function InvoicesPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-white">B2B Invoices &amp; Billing</h1>
+          <h1 className="text-2xl font-bold text-white">Invoices &amp; Billing</h1>
           <p className="text-sm text-slate-400 mt-1">
-            Create GST-compliant drafts, issue sequential tax invoices with immutable snapshots, and track balances.
+            Create GST-compliant customer invoices, issue sequential tax invoices with immutable snapshots, and track outstanding balances.
           </p>
         </div>
 
@@ -332,7 +352,7 @@ export function InvoicesPage() {
         <>
           <InvoiceDashboard stats={stats} />
           <InvoiceList
-            invoices={invoices}
+            invoices={resolvedInvoices}
             customers={customers}
             filters={filters}
             onFilterChange={setFilters}

@@ -17,7 +17,10 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
   CORS_ORIGIN: z.string().default('http://localhost:5173,http://127.0.0.1:5173'),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60000), // 1 minute
-  RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(100), // 100 requests / minute
+  RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(600), // 600 requests / minute
+  RATE_LIMIT_WRITE_MAX_REQUESTS: z.coerce.number().int().positive().default(180), // 180 writes / minute
+  RATE_LIMIT_AUTH_MAX_REQUESTS: z.coerce.number().int().positive().default(30), // 30 auth attempts / minute
+  JWT_ACCESS_SECRET: z.string().optional().default('your_jwt_secret_key_minimum_32_characters_here'),
   BODY_LIMIT: z.string().default('1mb'),
   REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(30000)
 });
@@ -46,8 +49,11 @@ export const config = Object.freeze({
   corsOrigins: corsAllowedOrigins,
   rateLimit: {
     windowMs: env.RATE_LIMIT_WINDOW_MS,
-    max: env.RATE_LIMIT_MAX_REQUESTS
+    max: env.RATE_LIMIT_MAX_REQUESTS,
+    writeMax: env.RATE_LIMIT_WRITE_MAX_REQUESTS,
+    authMax: env.RATE_LIMIT_AUTH_MAX_REQUESTS
   },
+  jwtAccessSecret: env.JWT_ACCESS_SECRET,
   bodyLimit: env.BODY_LIMIT,
   requestTimeoutMs: env.REQUEST_TIMEOUT_MS,
   serviceName: 'api-gateway',

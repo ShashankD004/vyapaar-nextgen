@@ -10,7 +10,9 @@ export function ScheduledReportsPanel({
   onDeleteSchedule
 }) {
   const [name, setName] = useState('');
-  const [reportCode, setReportCode] = useState(initialReportCode || reports[0]?.code || 'ar_summary');
+  const [reportCode, setReportCode] = useState(
+    initialReportCode || reports[0]?.code || reports[0]?.report_code || 'ar_summary'
+  );
   const [frequency, setFrequency] = useState('daily');
   const [format, setFormat] = useState('xlsx');
   const [timezone, setTimezone] = useState('Asia/Kolkata');
@@ -59,7 +61,7 @@ export function ScheduledReportsPanel({
             className="w-full px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white"
           >
             {reports.map((r) => (
-              <option key={r.code} value={r.code}>
+              <option key={r.code || r.report_code} value={r.code || r.report_code}>
                 {r.name}
               </option>
             ))}

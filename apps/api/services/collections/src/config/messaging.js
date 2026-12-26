@@ -18,7 +18,7 @@ export async function connectMessaging() {
 
   try {
     connection = await amqplib.connect(config.rabbitmq.url);
-    channel = await connection.createChannel();
+    channel = await connection.createConfirmChannel();
 
     await channel.assertExchange(TOPIC_EXCHANGE, 'topic', { durable: true });
     await channel.assertExchange(DLX_EXCHANGE, 'topic', { durable: true });

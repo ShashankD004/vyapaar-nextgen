@@ -16,9 +16,12 @@ import {
   Trash2,
   Edit3,
   Archive,
-  RotateCcw
+  RotateCcw,
+  FileText,
+  IndianRupee
 } from 'lucide-react';
 import { Can, PERMISSIONS } from '../access-control/index.js';
+import { buildCustomerLedger, formatPaiseINR } from './customerLedger.js';
 import {
   fetchCustomer,
   fetchCustomerActivity,
@@ -52,6 +55,14 @@ export function CustomerDetail({
   const [activities, setActivities] = useState([]);
   const [notes, setNotes] = useState([]);
   const [orgTags, setOrgTags] = useState([]);
+  const [ledgerData, setLedgerData] = useState({
+    entries: [],
+    totalBilledPaise: 0n,
+    totalPaidPaise: 0n,
+    balancePaise: 0n,
+    loading: false,
+    error: null
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -112,6 +123,46 @@ export function CustomerDetail({
       setActivities(actRes.data || []);
       setNotes(notesRes.data || []);
       setOrgTags(tagsRes.data || []);
+
+      // Load Individual Customer Ledger (Invoices, Payments, Credit Notes)
+      setLedgerData((prev) => ({ ...prev, loading: true, error: null }));
+      try {
+        const apiBase = import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:4000';
+        const headers = {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+          'x-organization-id': organizationId
+        };
+        const [invRes, payRes, cnRes] = await Promise.all([
+          fetch(`${apiBase}/api/v1/invoices?customerId=${encodeURIComponent(customerId)}&limit=100`, { headers }).then((r) => (r.ok ? r.json() : { data: [] })).catch(() => ({ data: [] })),
+          fetch(`${apiBase}/api/v1/payments?customer_id=${encodeURIComponent(customerId)}&limit=100`, { headers }).then((r) => (r.ok ? r.json() : { data: [] })).catch(() => ({ data: [] })),
+          fetch(`${apiBase}/api/v1/credit-notes?customerId=${encodeURIComponent(customerId)}&limit=100`, { headers }).then((r) => (r.ok ? r.json() : { data: [] })).catch(() => ({ data: [] }))
+        ]);
+
+        const rawInvoices = Array.isArray(invRes?.data) ? invRes.data : invRes?.data?.items || [];
+        const rawPayments = Array.isArray(payRes?.data) ? payRes.data : payRes?.data?.items || [];
+        const rawCreditNotes = Array.isArray(cnRes?.data) ? cnRes.data : cnRes?.data?.items || [];
+
+        const computed = buildCustomerLedger({
+          customerId,
+          organizationId,
+          invoices: rawInvoices,
+          payments: rawPayments,
+          creditNotes: rawCreditNotes
+        });
+
+        setLedgerData({
+          ...computed,
+          loading: false,
+          error: null
+        });
+      } catch (ledgerErr) {
+        setLedgerData((prev) => ({
+          ...prev,
+          loading: false,
+          error: ledgerErr.message || 'Failed to load customer ledger'
+        }));
+      }
     } catch (err) {
       setError(err.message || 'Failed to load customer profile');
     } finally {
@@ -294,46 +345,40 @@ export function CustomerDetail({
   return (
     <div className="space-y-6">
       {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-2xl p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-[#E4E2DC] rounded-2xl p-6 shadow-xs">
         <div className="flex items-start gap-4">
           <button
             type="button"
             onClick={onBack}
-            className="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 hover:text-white"
+            className="p-2 rounded-xl bg-[#FAF9F6] border border-[#E4E2DC] text-[#374151] hover:text-[#111827] hover:bg-[#F3F2EE]"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-mono text-xs px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30">
+              <span className="font-mono text-xs px-2 py-0.5 rounded bg-[#E8F3EF] text-[#0D5C46] border border-[#A7F3D0] font-semibold">
                 {customer.customer_code}
               </span>
               <span
-                className={`text-xs px-2.5 py-0.5 rounded-full font-semibold border ${
+                className={`text-xs px-2.5 py-0.5 rounded-full font-semibold border capitalize ${
                   customer.status === 'active'
-                    ? 'bg-emerald-950/60 text-emerald-400 border-emerald-500/40'
+                    ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]'
                     : customer.status === 'inactive'
-                      ? 'bg-amber-950/60 text-amber-400 border-amber-500/40'
-                      : 'bg-rose-950/60 text-rose-400 border-rose-500/40'
+                      ? 'bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]'
+                      : 'bg-[#FFF1F2] text-[#9F1239] border-[#FECDD3]'
                 }`}
               >
                 {customer.status}
               </span>
-              <span className="text-xs text-slate-400 inline-flex items-center gap-1">
-                {customer.customer_type === 'business' ? (
-                  <>
-                    <Building2 className="w-3.5 h-3.5 text-indigo-400" /> B2B Business
-                  </>
-                ) : (
-                  <>
-                    <User className="w-3.5 h-3.5 text-purple-400" /> Individual
-                  </>
-                )}
+              <span className="text-xs text-[#4B5563] inline-flex items-center gap-1">
+                <User className="w-3.5 h-3.5 text-[#0D5C46]" /> Individual Customer
               </span>
             </div>
-            <h1 className="text-2xl font-bold text-white mt-1">{customer.customer_name}</h1>
-            {customer.display_name && (
-              <p className="text-xs text-slate-400">Trade Name: {customer.display_name}</p>
+            <h1 className="text-2xl font-bold text-[#111827] mt-1">{customer.customer_name}</h1>
+            {[customer.area, customer.city, customer.state].filter(Boolean).length > 0 && (
+              <p className="text-xs text-[#6B7280] mt-0.5">
+                {[customer.area, customer.city, customer.state].filter(Boolean).join(', ')}
+              </p>
             )}
           </div>
         </div>
@@ -344,7 +389,7 @@ export function CustomerDetail({
               <button
                 type="button"
                 onClick={() => onEditCustomer?.(customer)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-medium"
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-[#D1D0CA] hover:bg-[#FAF9F6] text-[#111827] rounded-xl text-xs font-semibold"
               >
                 <Edit3 className="w-3.5 h-3.5" /> Edit
               </button>
@@ -355,7 +400,7 @@ export function CustomerDetail({
               <button
                 type="button"
                 onClick={() => onArchiveCustomer?.(customer)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/30 text-rose-300 rounded-xl text-xs font-medium"
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#FFF1F2] hover:bg-[#FFE4E6] border border-[#FECDD3] text-[#9F1239] rounded-xl text-xs font-semibold"
               >
                 <Archive className="w-3.5 h-3.5" /> Archive
               </button>
@@ -365,7 +410,7 @@ export function CustomerDetail({
               <button
                 type="button"
                 onClick={() => onRestoreCustomer?.(customer)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-500/30 text-emerald-300 rounded-xl text-xs font-medium"
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#A7F3D0] text-[#065F46] rounded-xl text-xs font-semibold"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Restore
               </button>
@@ -374,41 +419,146 @@ export function CustomerDetail({
         </div>
       </div>
 
+      {/* Individual Customer Ledger */}
+      <div className="rounded-2xl border border-[#E5E4DF] bg-white p-5 sm:p-6 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 className="text-base font-bold text-[#111827] flex items-center gap-2">
+              <FileText className="w-4 h-4 text-[#0D5C46]" /> Individual Customer Ledger
+            </h2>
+            <p className="text-xs text-[#6B7280] mt-0.5">
+              Chronological statement of invoices, payments, and credit notes for {customer.customer_name}.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 text-right">
+            <div className="rounded-xl border border-[#E5E4DF] bg-[#FAF9F6] px-3 py-2">
+              <div className="text-[10px] font-semibold uppercase text-[#6B7280]">Total Billed</div>
+              <div className="text-xs sm:text-sm font-bold text-[#111827] tabular-nums">
+                {formatPaiseINR(ledgerData.totalBilledPaise)}
+              </div>
+            </div>
+            <div className="rounded-xl border border-[#E5E4DF] bg-[#ECFDF5] px-3 py-2">
+              <div className="text-[10px] font-semibold uppercase text-[#065F46]">Total Paid</div>
+              <div className="text-xs sm:text-sm font-bold text-[#065F46] tabular-nums">
+                {formatPaiseINR(ledgerData.totalPaidPaise)}
+              </div>
+            </div>
+            <div className="rounded-xl border border-[#E5E4DF] bg-[#FAF9F6] px-3 py-2">
+              <div className="text-[10px] font-semibold uppercase text-[#6B7280]">Net Balance</div>
+              <div className={`text-xs sm:text-sm font-bold tabular-nums ${ledgerData.balancePaise > 0n ? 'text-[#B45309]' : 'text-[#065F46]'}`}>
+                {formatPaiseINR(ledgerData.balancePaise)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {ledgerData.loading ? (
+          <p className="text-xs text-[#6B7280] py-4">Loading ledger transactions...</p>
+        ) : ledgerData.error ? (
+          <p className="text-xs text-[#9F1239] py-2">{ledgerData.error}</p>
+        ) : ledgerData.entries.length === 0 ? (
+          <p className="text-xs text-[#6B7280] py-4">No posted invoices, payments, or credit notes recorded for this customer yet.</p>
+        ) : (
+          <div className="overflow-x-auto border border-[#E5E4DF] rounded-xl">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#F3F2EE] text-[#4B5563] font-semibold border-b border-[#E5E4DF]">
+                <tr>
+                  <th className="px-3 py-2.5">Date</th>
+                  <th className="px-3 py-2.5">Type</th>
+                  <th className="px-3 py-2.5">Reference</th>
+                  <th className="px-3 py-2.5">Details</th>
+                  <th className="px-3 py-2.5 text-right">Debit (+)</th>
+                  <th className="px-3 py-2.5 text-right">Credit (-)</th>
+                  <th className="px-3 py-2.5 text-right">Running Balance</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5E4DF]">
+                {ledgerData.entries.map((entry) => {
+                  const fmt = (p) => {
+                    const neg = p < 0n;
+                    const abs = neg ? -p : p;
+                    return `${neg ? '-' : ''}₹${Number(abs / 100n).toLocaleString('en-IN')}.${(abs % 100n).toString().padStart(2, '0')}`;
+                  };
+                  return (
+                    <tr key={entry.id} className="hover:bg-[#FAF9F6]">
+                      <td className="px-3 py-2 text-[#4B5563] whitespace-nowrap">
+                        {entry.date ? new Date(entry.date).toLocaleDateString('en-IN') : '-'}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                            entry.type === 'Invoice'
+                              ? 'bg-[#FEF3C7] text-[#92400E]'
+                              : 'bg-[#ECFDF5] text-[#065F46]'
+                          }`}
+                        >
+                          {entry.type}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 font-mono text-[#111827] whitespace-nowrap">{entry.reference}</td>
+                      <td className="px-3 py-2 text-[#4B5563]">{entry.description}</td>
+                      <td className="px-3 py-2 text-right font-mono text-[#111827] tabular-nums">
+                        {entry.debitPaise > 0n ? fmt(entry.debitPaise) : '-'}
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono text-[#065F46] tabular-nums">
+                        {entry.creditPaise > 0n ? fmt(entry.creditPaise) : '-'}
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono font-semibold text-[#111827] tabular-nums">
+                        {fmt(entry.balancePaise)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Overview, Contacts, Addresses */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Overview & GST */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-            <h2 className="text-sm font-bold text-white mb-4">Business &amp; Statutory Details</h2>
+          {/* Customer Contact & Address */}
+          <div className="bg-white border border-[#E4E2DC] rounded-2xl p-6 shadow-xs">
+            <h2 className="text-sm font-bold text-[#111827] mb-4">Customer Contact &amp; Address</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="flex items-center gap-2 text-slate-300">
-                <Mail className="w-4 h-4 text-slate-500" />
-                <span>{customer.email || 'No primary email'}</span>
+              <div className="flex items-center gap-2 text-[#374151]">
+                <Phone className="w-4 h-4 text-[#0D5C46]" />
+                <span>{customer.phone || 'No primary mobile'}</span>
+                {customer.alternate_phone && (
+                  <span className="text-[#6B7280]">({customer.alternate_phone})</span>
+                )}
               </div>
-              <div className="flex items-center gap-2 text-slate-300">
-                <Phone className="w-4 h-4 text-slate-500" />
-                <span>{customer.phone || 'No primary phone'}</span>
+              <div className="flex items-center gap-2 text-[#374151]">
+                <Mail className="w-4 h-4 text-[#0D5C46]" />
+                <span>{customer.email || 'No email provided'}</span>
               </div>
-              <div className="flex items-center gap-2 text-slate-300">
-                <Globe className="w-4 h-4 text-slate-500" />
-                <span>{customer.website || 'No website'}</span>
+              <div className="flex items-start gap-2 text-[#374151] sm:col-span-2">
+                <MapPin className="w-4 h-4 text-[#0D5C46] shrink-0 mt-0.5" />
+                <span>
+                  {[
+                    customer.address_line_1,
+                    customer.address_line_2,
+                    customer.area,
+                    customer.city,
+                    customer.state,
+                    customer.postal_code
+                  ]
+                    .filter(Boolean)
+                    .join(', ') || 'No address saved'}
+                </span>
               </div>
-              <div className="text-slate-300">
-                <span className="text-slate-500">Industry / Category:</span>{' '}
-                {customer.industry || '-'} / {customer.category || '-'}
-              </div>
-              <div className="text-slate-300 font-mono">
-                <span className="text-slate-500 font-sans">GSTIN:</span>{' '}
-                {customer.gstin || 'Unregistered / N/A'}
-              </div>
-              <div className="text-slate-300 font-mono">
-                <span className="text-slate-500 font-sans">PAN:</span> {customer.pan || 'N/A'}
-              </div>
+              {customer.date_of_birth && (
+                <div className="text-[#374151]">
+                  <span className="text-[#6B7280]">Date of Birth:</span>{' '}
+                  {new Date(customer.date_of_birth).toLocaleDateString('en-IN')}
+                </div>
+              )}
             </div>
             {customer.notes && (
-              <div className="mt-4 pt-4 border-t border-slate-800 text-xs text-slate-300">
-                <span className="text-slate-500 block mb-1">Onboarding Notes:</span>
+              <div className="mt-4 pt-4 border-t border-[#E4E2DC] text-xs text-[#4B5563]">
+                <span className="font-semibold text-[#374151] block mb-1">Notes:</span>
                 {customer.notes}
               </div>
             )}

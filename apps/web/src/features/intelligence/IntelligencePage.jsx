@@ -23,7 +23,10 @@ import {
   askCopilot
 } from '../../services/api.js';
 
+import { useAuth } from '../../context/AuthContext.jsx';
+
 export function IntelligencePage() {
+  const { token: authToken, activeOrgId } = useAuth();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [dashboardData, setDashboardData] = useState(null);
   const [assessments, setAssessments] = useState([]);
@@ -32,10 +35,14 @@ export function IntelligencePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const token = localStorage.getItem('token') || '';
-  const organizationId = localStorage.getItem('organizationId') || '11111111-1111-4111-8111-111111111111';
+  const token = authToken || '';
+  const organizationId = activeOrgId || '';
 
   const loadData = async () => {
+    if (!token || !organizationId) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       setError(null);

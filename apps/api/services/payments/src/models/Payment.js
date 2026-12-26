@@ -25,6 +25,9 @@ Payment.init(
       type: DataTypes.STRING(255),
       allowNull: false
     },
+    customer_name: {
+      type: DataTypes.VIRTUAL
+    },
     payment_reference: {
       type: DataTypes.STRING(64),
       allowNull: false

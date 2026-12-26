@@ -35,7 +35,10 @@ const envSchema = z.object({
     .default('true'),
   CORS_ORIGIN: z.string().default('http://localhost:5173,http://localhost:4000,http://127.0.0.1:5173,http://127.0.0.1:4000'),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60000),
-  RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(30)
+  RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(30),
+  GOOGLE_CLIENT_ID: z.string().optional().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
+  GOOGLE_CALLBACK_URL: z.string().optional().default('http://localhost:4000/api/v1/auth/google/callback')
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -49,11 +52,11 @@ if (!parsedEnv.success) {
 const env = parsedEnv.data;
 
 const resolvedDatabaseUrl =
-  env.AUTH_DATABASE_URL ||
-  env.DATABASE_URL ||
-  (env.NODE_ENV === 'test'
+  env.NODE_ENV === 'test'
     ? 'sqlite::memory:'
-    : 'mysql://root:CHANGE_ME@localhost:3306/vyapaar_nextgen');
+    : env.AUTH_DATABASE_URL ||
+      env.DATABASE_URL ||
+      'mysql://root:CHANGE_ME@localhost:3306/vyapaar_nextgen';
 
 export const config = Object.freeze({
   env: env.NODE_ENV,
@@ -79,6 +82,11 @@ export const config = Object.freeze({
   rateLimit: {
     windowMs: env.RATE_LIMIT_WINDOW_MS,
     max: env.RATE_LIMIT_MAX_REQUESTS
+  },
+  google: {
+    clientId: env.GOOGLE_CLIENT_ID.trim(),
+    clientSecret: env.GOOGLE_CLIENT_SECRET.trim(),
+    callbackUrl: env.GOOGLE_CALLBACK_URL.trim()
   },
   serviceName: 'auth-service',
   version: '0.1.0'

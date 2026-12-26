@@ -1,4 +1,5 @@
-import { Op, fn, col, where as seqWhere } from 'sequelize';
+import { Op, QueryTypes, fn, col, where as seqWhere } from 'sequelize';
+import { sequelize } from '../config/database.js';
 import {
   CreditNote,
   CreditNoteLine,
@@ -22,21 +23,96 @@ const FULL_INCLUDES = [
 ];
 
 export class CreditNoteRepository {
+  async resolveCustomerNamesMap(organizationId, customerIds = []) {
+    const uniqueIds = [...new Set(customerIds.filter(Boolean))];
+    if (!organizationId || uniqueIds.length === 0) {
+      return new Map();
+    }
+    try {
+      const rows = await sequelize.query(
+        'SELECT id, customer_name, display_name FROM customers WHERE organization_id = :organizationId AND id IN (:customerIds)',
+        {
+          replacements: { organizationId, customerIds: uniqueIds },
+          type: QueryTypes.SELECT
+        }
+      );
+      const map = new Map();
+      for (const row of rows) {
+        const canonical = row.customer_name || row.display_name;
+        if (canonical) {
+          map.set(row.id, canonical);
+        }
+      }
+      return map;
+    } catch {
+      // Unit tests run against SQLite without the customers table
+      return new Map();
+    }
+  }
+
+  async searchCustomerIdsByQuery(organizationId, term) {
+    if (!organizationId || !term) {
+      return [];
+    }
+    try {
+      const rows = await sequelize.query(
+        'SELECT id FROM customers WHERE organization_id = :organizationId AND (LOWER(customer_name) LIKE :term OR LOWER(display_name) LIKE :term OR LOWER(phone) LIKE :term OR LOWER(email) LIKE :term OR LOWER(customer_code) LIKE :term)',
+        {
+          replacements: { organizationId, term: `%${term}%` },
+          type: QueryTypes.SELECT
+        }
+      );
+      return rows.map((r) => r.id).filter(Boolean);
+    } catch {
+      return [];
+    }
+  }
+
+  async attachCanonicalCustomerNames(organizationId, creditNotes) {
+    const list = Array.isArray(creditNotes) ? creditNotes : creditNotes ? [creditNotes] : [];
+    if (list.length === 0) return creditNotes;
+
+    const customerNamesMap = await this.resolveCustomerNamesMap(
+      organizationId,
+      list.map((cn) => cn.customer_id)
+    );
+
+    for (const cn of list) {
+      const canonical = customerNamesMap.get(cn.customer_id);
+      if (canonical) {
+        if (typeof cn.setDataValue === 'function') {
+          cn.setDataValue('customer_name', canonical);
+        }
+        cn.customer_name = canonical;
+      }
+    }
+
+    return creditNotes;
+  }
+
   async findByIdAndOrg(id, organizationId, { includeRelations = false, transaction, lock } = {}) {
-    return CreditNote.findOne({
+    const cn = await CreditNote.findOne({
       where: { id, organization_id: organizationId },
       include: includeRelations ? FULL_INCLUDES : undefined,
       order: includeRelations ? [[{ model: CreditNoteLine, as: 'lines' }, 'line_number', 'ASC']] : undefined,
       transaction,
       lock
     });
+    if (cn && !transaction) {
+      await this.attachCanonicalCustomerNames(organizationId, cn);
+    }
+    return cn;
   }
 
   async findByNumberAndOrg(creditNoteNumber, organizationId) {
-    return CreditNote.findOne({
+    const cn = await CreditNote.findOne({
       where: { credit_note_number: creditNoteNumber, organization_id: organizationId },
       include: FULL_INCLUDES
     });
+    if (cn) {
+      await this.attachCanonicalCustomerNames(organizationId, cn);
+    }
+    return cn;
   }
 
   async findByIdempotencyKey(idempotencyKey, organizationId, { transaction } = {}) {
@@ -81,11 +157,13 @@ export class CreditNoteRepository {
 
     if (q && String(q).trim().length > 0) {
       const term = String(q).trim().toLowerCase();
+      const matchingCustomerIds = await this.searchCustomerIdsByQuery(organizationId, term);
       where[Op.or] = [
         seqWhere(fn('LOWER', col('CreditNote.credit_note_number')), { [Op.like]: `%${term}%` }),
         seqWhere(fn('LOWER', col('CreditNote.draft_reference')), { [Op.like]: `%${term}%` }),
         seqWhere(fn('LOWER', col('CreditNote.customer_name')), { [Op.like]: `%${term}%` }),
-        seqWhere(fn('LOWER', col('CreditNote.invoice_number_snapshot')), { [Op.like]: `%${term}%` })
+        seqWhere(fn('LOWER', col('CreditNote.invoice_number_snapshot')), { [Op.like]: `%${term}%` }),
+        ...(matchingCustomerIds.length > 0 ? [{ customer_id: { [Op.in]: matchingCustomerIds } }] : [])
       ];
     }
 
@@ -101,6 +179,8 @@ export class CreditNoteRepository {
       offset,
       order: [[safeSortBy, safeSortOrder]]
     });
+
+    await this.attachCanonicalCustomerNames(organizationId, rows);
 
     return {
       items: rows,

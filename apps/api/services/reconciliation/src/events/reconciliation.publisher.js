@@ -1,6 +1,6 @@
 import { OutboxEvent } from '../models/index.js';
 import { getChannel, TOPIC_EXCHANGE } from '../config/messaging.js';
-import { logger } from '@vyapaar/shared';
+import { logger, publishWithConfirm } from '@vyapaar/shared';
 
 export class ReconciliationPublisher {
   static async publishOutboxEvents(limit = 20) {
@@ -8,7 +8,10 @@ export class ReconciliationPublisher {
     if (!channel) return 0;
 
     const pending = await OutboxEvent.findAll({
-      where: { status: 'pending' },
+      where: {
+        status: 'pending',
+        aggregate_type: ['reconciliation', 'bank_statement', 'bank_transaction', 'bank_account']
+      },
       limit,
       order: [['created_at', 'ASC']]
     });
@@ -21,7 +24,7 @@ export class ReconciliationPublisher {
         const routingKey = event.event_type;
         const buffer = Buffer.from(JSON.stringify(payload));
 
-        const published = channel.publish(TOPIC_EXCHANGE, routingKey, buffer, {
+        await publishWithConfirm(channel, TOPIC_EXCHANGE, routingKey, buffer, {
           persistent: true,
           contentType: 'application/json',
           headers: {
@@ -29,12 +32,10 @@ export class ReconciliationPublisher {
           }
         });
 
-        if (published) {
-          event.status = 'published';
-          event.published_at = new Date();
-          await event.save();
-          publishedCount++;
-        }
+        event.status = 'published';
+        event.published_at = new Date();
+        await event.save();
+        publishedCount++;
       } catch (err) {
         event.retry_count += 1;
         event.error = err.message;

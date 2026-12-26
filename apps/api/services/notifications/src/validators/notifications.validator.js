@@ -2,9 +2,15 @@ import { z } from 'zod';
 import { NOTIFICATION_PRIORITIES, NOTIFICATION_STATUSES } from '../constants/notifications.constants.js';
 
 export const queryNotificationsSchema = z.object({
-  status: z.nativeEnum(NOTIFICATION_STATUSES).optional(),
+  status: z.preprocess(
+    (v) => (typeof v === 'string' ? v.toLowerCase() : v),
+    z.nativeEnum(NOTIFICATION_STATUSES).optional()
+  ),
   category: z.string().optional(),
-  priority: z.nativeEnum(NOTIFICATION_PRIORITIES).optional(),
+  priority: z.preprocess(
+    (v) => (typeof v === 'string' ? v.toLowerCase() : v),
+    z.nativeEnum(NOTIFICATION_PRIORITIES).optional()
+  ),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20)
 });

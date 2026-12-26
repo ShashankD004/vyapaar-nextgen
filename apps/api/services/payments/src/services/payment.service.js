@@ -68,7 +68,12 @@ export class PaymentService {
     // Validate customer upstream
     const customer = await upstreamClientService.getCustomer(customerId, organizationId, token);
     const customerNameSnapshot =
-      customer.name || customer.legal_name || customer.trade_name || 'Customer';
+      customer.customer_name ||
+      customer.display_name ||
+      customer.name ||
+      customer.legal_name ||
+      customer.trade_name ||
+      'Customer';
 
     return sequelize.transaction(async (transaction) => {
       // Concurrency-safe payment reference: PAY-XXXXXX
@@ -849,7 +854,7 @@ export class PaymentService {
       date: payment.payment_date,
       customer: {
         id: payment.customer_id,
-        name: payment.customer_name_snapshot
+        name: payment.customer_name || payment.getDataValue?.('customer_name') || payment.customer_name_snapshot
       },
       paymentDetails: {
         amount: payment.amount,

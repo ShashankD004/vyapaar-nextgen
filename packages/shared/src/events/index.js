@@ -99,3 +99,41 @@ export function validateEventEnvelope(envelope) {
   };
 }
 
+/**
+ * Publishes an AMQP message on a ConfirmChannel and waits for broker ack/nack.
+ * Falls back to checking return value for 4-arg test mocks.
+ */
+export async function publishWithConfirm(channel, exchange, routingKey, content, options = {}) {
+  if (!channel || typeof channel.publish !== 'function') {
+    throw new Error('RabbitMQ channel unavailable');
+  }
+  if (typeof channel.waitForConfirms === 'function' || channel.publish.length >= 5) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          reject(new Error('RabbitMQ publisher confirmation timeout'));
+        }
+      }, 5000);
+      const ok = channel.publish(exchange, routingKey, content, options, (err) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (err) return reject(err);
+        resolve(true);
+      });
+      if (ok === false && !settled) {
+        settled = true;
+        clearTimeout(timer);
+        reject(new Error('RabbitMQ channel write buffer is full'));
+      }
+    });
+  }
+  const ok = channel.publish(exchange, routingKey, content, options);
+  if (ok === false) {
+    throw new Error('RabbitMQ channel write buffer is full');
+  }
+  return true;
+}
+

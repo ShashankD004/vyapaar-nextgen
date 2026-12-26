@@ -23,6 +23,7 @@ import {
   createCommunicationTemplate,
   updateCustomerPreferences
 } from '../../services/api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export function CommunicationsPage() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -40,9 +41,9 @@ export function CommunicationsPage() {
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [isPreferencesModalOpen, setIsPreferencesModalOpen] = useState(false);
 
-  // Authentication Context (localStorage or mock for dev)
-  const token = localStorage.getItem('token') || '';
-  const organizationId = localStorage.getItem('organizationId') || '11111111-1111-4111-8111-111111111111';
+  const { token: authToken, activeOrgId } = useAuth();
+  const token = authToken || '';
+  const organizationId = activeOrgId || '';
 
   const loadData = async () => {
     try {

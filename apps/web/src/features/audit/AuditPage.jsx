@@ -6,6 +6,7 @@ import { AuditDetailModal } from './AuditDetailModal.jsx';
 import { IntegrityVerificationModal } from './IntegrityVerificationModal.jsx';
 import { AuditExportModal } from './AuditExportModal.jsx';
 import { fetchAuditDashboard, fetchAuditEvents } from '../../services/api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 // Fictional Karnataka & Indian Demonstration Sample Data
 const MOCK_EVENTS = [
@@ -147,6 +148,10 @@ const MOCK_SUMMARY = {
 };
 
 export function AuditPage() {
+  const { token: authToken, activeOrgId } = useAuth();
+  const token = authToken || '';
+  const organizationId = activeOrgId || '';
+
   const [events, setEvents] = useState([]);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -154,10 +159,11 @@ export function AuditPage() {
   const [showVerifyModal, setShowVerifyModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
 
-  const token = localStorage.getItem('token') || '';
-  const organizationId = localStorage.getItem('organizationId') || '11111111-1111-4111-8111-111111111111';
-
   const loadAuditData = async () => {
+    if (!token || !organizationId) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const [sumRes, evRes] = await Promise.all([
@@ -165,11 +171,11 @@ export function AuditPage() {
         fetchAuditEvents({ limit: 50 }, token, organizationId).catch(() => ({ data: [] }))
       ]);
 
-      setSummary(sumRes?.data || MOCK_SUMMARY);
-      setEvents(evRes?.data?.length > 0 ? evRes.data : MOCK_EVENTS);
+      setSummary(sumRes?.data || null);
+      setEvents(Array.isArray(evRes?.data) ? evRes.data : []);
     } catch {
-      setSummary(MOCK_SUMMARY);
-      setEvents(MOCK_EVENTS);
+      setSummary(null);
+      setEvents([]);
     } finally {
       setLoading(false);
     }
@@ -177,7 +183,7 @@ export function AuditPage() {
 
   useEffect(() => {
     loadAuditData();
-  }, []);
+  }, [token, organizationId]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">

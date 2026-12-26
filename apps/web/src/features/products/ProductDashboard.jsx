@@ -49,15 +49,15 @@ export function ProductDashboard({ stats }) {
         return (
           <div
             key={card.label}
-            className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 flex items-start justify-between"
+            className="rounded-2xl border border-[#E4E2DC] bg-white p-4 shadow-xs flex items-start justify-between gap-3"
           >
-            <div>
-              <p className="text-xs font-medium text-slate-400">{card.label}</p>
-              <p className="text-2xl font-bold text-white mt-1 tabular-nums">{card.value}</p>
-              <p className="text-xs text-slate-500 mt-1">{card.sub}</p>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">{card.label}</p>
+              <p className="text-2xl font-heading font-extrabold text-[#111827] mt-1.5 tabular-nums">{card.value}</p>
+              <p className="text-xs text-[#6B7280] mt-1">{card.sub}</p>
             </div>
-            <div className={`p-2.5 rounded-lg border ${card.accent}`}>
-              <Icon className="w-5 h-5" />
+            <div className={`p-2 rounded-xl border shrink-0 ${card.accent}`}>
+              <Icon className="w-4 h-4" />
             </div>
           </div>
         );

@@ -5,6 +5,7 @@ import {
   registerSchema,
   verifyEmailSchema,
   loginSchema,
+  googleLoginSchema,
   refreshTokenSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
@@ -18,6 +19,8 @@ export const authRouter = Router();
 authRouter.post('/register', validateBody(registerSchema), authController.register);
 authRouter.post('/verify-email', validateBody(verifyEmailSchema), authController.verifyEmail);
 authRouter.post('/login', strictAuthRateLimiter, validateBody(loginSchema), authController.login);
+authRouter.get('/google/config', authController.googleConfig);
+authRouter.post('/google', strictAuthRateLimiter, validateBody(googleLoginSchema), authController.googleLogin);
 authRouter.post('/refresh', validateBody(refreshTokenSchema), authController.refresh);
 authRouter.post('/logout', authController.logout);
 authRouter.post('/forgot-password', strictAuthRateLimiter, validateBody(forgotPasswordSchema), authController.forgotPassword);

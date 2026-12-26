@@ -2,7 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import jwt from 'jsonwebtoken';
-import { AppError } from '@vyapaar/shared';
+import { AppError, createRequirePermission } from '@vyapaar/shared';
 import { env } from './config/env.js';
 import { ImportJob, ImportRow } from './models/index.js';
 import { createAndPreviewImport, executeImportJob } from './services/import.service.js';
@@ -37,35 +37,35 @@ export function createApp() {
 
   app.use('/api/v1/imports', authenticate, orgContext);
 
-  app.get('/api/v1/imports', async (req, res, next) => {
+  app.get('/api/v1/imports', createRequirePermission('imports.read'), async (req, res, next) => {
     try {
       const jobs = await ImportJob.findAll({ where: { organizationId: req.organizationId }, order: [['createdAt', 'DESC']] });
       res.json({ success: true, data: jobs });
     } catch (e) { next(e); }
   });
 
-  app.post('/api/v1/imports/preview', async (req, res, next) => {
+  app.post('/api/v1/imports/preview', createRequirePermission('imports.create'), async (req, res, next) => {
     try {
       const job = await createAndPreviewImport({ organizationId: req.organizationId, userId: req.user.id, ...req.body });
       res.status(201).json({ success: true, data: job });
     } catch (e) { next(e); }
   });
 
-  app.post('/api/v1/imports/:id/execute', async (req, res, next) => {
+  app.post('/api/v1/imports/:id/execute', createRequirePermission('imports.create'), async (req, res, next) => {
     try {
       const job = await executeImportJob({ organizationId: req.organizationId, jobId: req.params.id, retryFailedOnly: false });
       res.json({ success: true, data: job });
     } catch (e) { next(e); }
   });
 
-  app.post('/api/v1/imports/:id/retry', async (req, res, next) => {
+  app.post('/api/v1/imports/:id/retry', createRequirePermission('imports.create'), async (req, res, next) => {
     try {
       const job = await executeImportJob({ organizationId: req.organizationId, jobId: req.params.id, retryFailedOnly: true });
       res.json({ success: true, data: job });
     } catch (e) { next(e); }
   });
 
-  app.get('/api/v1/imports/:id/errors', async (req, res, next) => {
+  app.get('/api/v1/imports/:id/errors', createRequirePermission('imports.read'), async (req, res, next) => {
     try {
       const rows = await ImportRow.findAll({ where: { jobId: req.params.id, organizationId: req.organizationId, status: ['INVALID', 'FAILED', 'SKIPPED_DUPLICATE'] } });
       const csv = ['rowNumber,status,errorMessage', ...rows.map((r) => `${r.rowNumber},${r.status},"${String(r.errorMessage || '').replace(/"/g, '""')}"`)].join('\n');

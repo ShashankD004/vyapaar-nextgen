@@ -117,6 +117,23 @@ export class SourceAdapterService {
   }
 
   #normalizeRow(exportType, row) {
+    if (exportType === 'customers') {
+      return {
+        ...row,
+        name: row.customer_name || row.display_name || row.name || '',
+        customer_name: row.customer_name || row.display_name || row.name || '',
+        business_type: row.customer_type || row.business_type || 'individual',
+        primary_email: row.email || row.primary_email || '',
+        primary_phone: row.phone || row.primary_phone || '',
+        created_at: row.created_at || row.createdAt || ''
+      };
+    }
+    if (exportType === 'payments') {
+      return {
+        ...row,
+        customer_name: row.customer_name || row.customer_name_snapshot || ''
+      };
+    }
     if (exportType === 'products') {
       return {
         ...row,

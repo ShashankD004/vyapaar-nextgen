@@ -129,6 +129,10 @@ export class ReportGeneratorService {
       if (reportCode === 'unallocated_payments') {
         payments = payments.filter((p) => compareDecimal(String(p.unallocated_amount || '0'), '0') > 0);
       }
+      payments = payments.map((p) => ({
+        ...p,
+        customer_name: p.customer_name || p.customer_name_snapshot || 'Customer'
+      }));
       return { rows: payments, summaryMetrics: { count: payments.length }, sourceDataAsOf };
     }
 
@@ -169,7 +173,7 @@ export class ReportGeneratorService {
         }
         return {
           customer_code: cust.customer_code,
-          customer_name: cust.name || cust.legal_name,
+          customer_name: cust.customer_name || cust.display_name || cust.name || cust.legal_name || 'Customer',
           city: cust.city || '',
           state: cust.state || '',
           currency: custInvoices[0]?.currency || 'INR',

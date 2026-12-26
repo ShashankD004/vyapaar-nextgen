@@ -201,12 +201,12 @@ describe('Organizations Microservice — Multi-Tenant & Membership Test Suite', 
         .send({ name: 'Owner Org 1', organization_code: 'owner-org-1' });
       expect(res1.status).toBe(201);
 
-      // Create Org 2 for Owner
+      // Attempting to create a 2nd private shop for the same Owner must be rejected (409)
       const res2 = await request(app)
         .post('/api/v1/organizations')
         .set('Authorization', `Bearer ${ownerToken}`)
         .send({ name: 'Owner Org 2', organization_code: 'owner-org-2' });
-      expect(res2.status).toBe(201);
+      expect(res2.status).toBe(409);
 
       // Create Org 3 for Stranger
       const res3 = await request(app)
@@ -215,15 +215,14 @@ describe('Organizations Microservice — Multi-Tenant & Membership Test Suite', 
         .send({ name: 'Stranger Org', organization_code: 'stranger-org' });
       expect(res3.status).toBe(201);
 
-      // Query as Owner: should see 2 organizations
+      // Query as Owner: should see only their 1 private shop
       const ownerList = await request(app)
         .get('/api/v1/organizations')
         .set('Authorization', `Bearer ${ownerToken}`);
       expect(ownerList.status).toBe(200);
-      expect(ownerList.body.data.length).toBe(2);
+      expect(ownerList.body.data.length).toBe(1);
       const codes = ownerList.body.data.map((o) => o.organization_code);
       expect(codes).toContain('owner-org-1');
-      expect(codes).toContain('owner-org-2');
       expect(codes).not.toContain('stranger-org');
 
       // Query as Stranger: should only see 1 organization

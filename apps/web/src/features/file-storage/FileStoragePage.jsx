@@ -12,8 +12,12 @@ import { FileDashboard } from './FileDashboard.jsx';
 import { FileUploadPanel } from './FileUploadPanel.jsx';
 import { FileManagerTable } from './FileManagerTable.jsx';
 import { FileDetailModal } from './FileDetailModal.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 
-export function FileStoragePage({ token = '', organizationId = '' }) {
+export function FileStoragePage({ token: propToken = '', organizationId: propOrgId = '' } = {}) {
+  const { token: authToken, activeOrgId } = useAuth();
+  const token = propToken || authToken || '';
+  const organizationId = propOrgId || activeOrgId || '';
   const [summary, setSummary] = useState({});
   const [files, setFiles] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');

@@ -1,4 +1,4 @@
-import { createEventEnvelope, logger } from '@vyapaar/shared';
+import { createEventEnvelope, logger, publishWithConfirm } from '@vyapaar/shared';
 import { getRabbitMQChannel } from '../config/messaging.js';
 import { OutboxEvent } from '../models/OutboxEvent.js';
 import { CUSTOMER_ROUTING_KEYS } from './customer.events.js';
@@ -114,7 +114,7 @@ export class CustomerPublisher {
     if (!channel) return { published: 0, failed: 0 };
 
     const pending = await OutboxEvent.findAll({
-      where: { status: 'pending' },
+      where: { status: 'pending', aggregate_type: ['customer'] },
       order: [['created_at', 'ASC']],
       limit
     });
@@ -125,7 +125,8 @@ export class CustomerPublisher {
     for (const record of pending) {
       const routingKey = CUSTOMER_ROUTING_KEYS[record.event_type] || 'customer.event.v1';
       try {
-        channel.publish(
+        await publishWithConfirm(
+          channel,
           'vyapaar.events.topic',
           routingKey,
           Buffer.from(JSON.stringify(record.payload)),

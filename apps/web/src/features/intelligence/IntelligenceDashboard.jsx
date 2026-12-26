@@ -7,7 +7,8 @@ import {
   MessageSquare,
   Sparkles,
   ArrowRight,
-  Sliders
+  Sliders,
+  ShieldCheck
 } from 'lucide-react';
 
 export function IntelligenceDashboard({ dashboardData, onOpenCopilot, onOpenSimulator }) {
@@ -96,22 +97,58 @@ export function IntelligenceDashboard({ dashboardData, onOpenCopilot, onOpenSimu
       </div>
 
       {/* Copilot & Simulator Quick Action Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-indigo-500/20 rounded-xl p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-indigo-400 font-semibold text-sm">
-              <MessageSquare className="w-4 h-4" />
-              <span>Cash Recovery Copilot</span>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        {/* Card A — Cash Recovery Copilot (Deep Violet / Royal Purple) */}
+        <div className="relative overflow-hidden rounded-2xl border border-[#8B5CF6]/35 bg-gradient-to-r from-[#231147] via-[#341A6D] to-[#4C249C] p-6 shadow-[0_16px_36px_-12px_rgba(91,33,182,0.55)] flex flex-col justify-between">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 400 200"
+            preserveAspectRatio="none"
+            className="pointer-events-none select-none absolute inset-0 h-full w-full opacity-25"
+          >
+            <path
+              d="M-20,160 C80,90 190,190 310,110 C360,75 400,40 430,55 L430,220 L-20,220 Z"
+              fill="url(#copilotWaveA)"
+            />
+            <path
+              d="M120,0 C200,70 280,10 420,95 L420,0 Z"
+              fill="url(#copilotWaveB)"
+            />
+            <defs>
+              <linearGradient id="copilotWaveA" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#A78BFA" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#6D28D9" stopOpacity="0.05" />
+              </linearGradient>
+              <linearGradient id="copilotWaveB" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.25" />
+                <stop offset="100%" stopColor="#4C1D95" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <div className="relative z-10 flex items-start gap-4">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] text-white shadow-md flex items-center justify-center shrink-0 ring-1 ring-white/20">
+              <MessageSquare className="w-5 h-5" />
             </div>
-            <p className="mt-2 text-xs text-slate-300">
-              Ask questions grounded directly in your authorized database facts. Inquire about overdue accounts, expected cash flow, debtor promises, or follow-up strategies.
-            </p>
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                Cash Recovery Copilot
+              </h3>
+              <p className="mt-2 text-xs sm:text-[13px] text-[#EDE9FE]/90 leading-relaxed">
+                Ask questions grounded directly in your authorized database facts. Inquire about overdue accounts, expected cash flow, debtor promises, or follow-up strategies.
+              </p>
+            </div>
           </div>
-          <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between">
-            <span className="text-[11px] text-slate-400 font-mono">RBAC-enforced • Read-only financial operations</span>
+
+          <div className="relative z-10 mt-6 pt-4 border-t border-white/15 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-[#DDD6FE]/90 font-medium">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#C4B5FD] shrink-0" />
+              <span>RBAC-enforced • Read-only financial operations</span>
+            </span>
             <button
+              type="button"
               onClick={onOpenCopilot}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-500 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] hover:from-[#9F7AEA] hover:to-[#7C3AED] text-white shadow-[0_6px_18px_rgba(139,92,246,0.45)] hover:shadow-[0_8px_22px_rgba(139,92,246,0.65)] transition-all shrink-0 cursor-pointer"
             >
               <span>Launch Copilot</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -119,21 +156,57 @@ export function IntelligenceDashboard({ dashboardData, onOpenCopilot, onOpenSimu
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-slate-900 to-sky-950/40 border border-sky-500/20 rounded-xl p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-sky-400 font-semibold text-sm">
-              <Sliders className="w-4 h-4" />
-              <span>What-If Cash Flow Simulator</span>
+        {/* Card B — What-If Cash Flow Simulator (Deep Forest / Emerald Teal) */}
+        <div className="relative overflow-hidden rounded-2xl border border-[#10B981]/35 bg-gradient-to-r from-[#072C24] via-[#0B4639] to-[#0E6450] p-6 shadow-[0_16px_36px_-12px_rgba(5,150,105,0.5)] flex flex-col justify-between">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 400 200"
+            preserveAspectRatio="none"
+            className="pointer-events-none select-none absolute inset-0 h-full w-full opacity-25"
+          >
+            <path
+              d="M-20,165 C90,95 200,190 320,105 C370,70 405,38 430,52 L430,220 L-20,220 Z"
+              fill="url(#simWaveA)"
+            />
+            <path
+              d="M110,0 C195,72 285,12 420,92 L420,0 Z"
+              fill="url(#simWaveB)"
+            />
+            <defs>
+              <linearGradient id="simWaveA" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#34D399" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#059669" stopOpacity="0.05" />
+              </linearGradient>
+              <linearGradient id="simWaveB" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#6EE7B7" stopOpacity="0.25" />
+                <stop offset="100%" stopColor="#064E3B" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <div className="relative z-10 flex items-start gap-4">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#34D399] to-[#059669] text-white shadow-md flex items-center justify-center shrink-0 ring-1 ring-white/20">
+              <Sliders className="w-5 h-5" />
             </div>
-            <p className="mt-2 text-xs text-slate-300">
-              Simulate collection adjustments (+10% recovery rate, 15-day delay shifts, promise fulfillment) in real time without mutating any actual invoices or ledger entries.
-            </p>
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                What-If Cash Flow Simulator
+              </h3>
+              <p className="mt-2 text-xs sm:text-[13px] text-[#D1FAE5]/90 leading-relaxed">
+                Simulate collection adjustments (+10% recovery rate, 15-day delay shifts, promise fulfillment) in real time without mutating any actual invoices or ledger entries.
+              </p>
+            </div>
           </div>
-          <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between">
-            <span className="text-[11px] text-slate-400 font-mono">Pure memory simulation • Zero ledger impact</span>
+
+          <div className="relative z-10 mt-6 pt-4 border-t border-white/15 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-[#A7F3D0]/90 font-medium">
+              <Sparkles className="w-3.5 h-3.5 text-[#6EE7B7] shrink-0" />
+              <span>Pure memory simulation • Zero ledger impact</span>
+            </span>
             <button
+              type="button"
               onClick={onOpenSimulator}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 text-white hover:bg-sky-500 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-[#10B981] to-[#059669] hover:from-[#34D399] hover:to-[#10B981] text-white shadow-[0_6px_18px_rgba(16,185,129,0.4)] hover:shadow-[0_8px_22px_rgba(16,185,129,0.6)] transition-all shrink-0 cursor-pointer"
             >
               <span>Open Simulator</span>
               <ArrowRight className="w-3.5 h-3.5" />

@@ -17,8 +17,8 @@ export function authenticate(req, _res, next) {
     req.user = {
       id: decoded.sub || decoded.userId || decoded.id,
       email: decoded.email,
-      roles: decoded.roles || [],
-      permissions: decoded.permissions || []
+      roles: Array.isArray(decoded.roles) ? decoded.roles : undefined,
+      permissions: Array.isArray(decoded.permissions) ? decoded.permissions : undefined
     };
     req.authHeader = authHeader;
     return next();

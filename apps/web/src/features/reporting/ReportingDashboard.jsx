@@ -3,7 +3,7 @@ import { BarChart3, Clock, CheckCircle2, CalendarClock } from 'lucide-react';
 
 export function ReportingDashboard({ catalogue = [], executions = [], schedules = [], onQuickRun }) {
   const completedCount = executions.filter((e) => e.status === 'completed').length;
-  const activeSchedulesCount = schedules.filter((s) => s.isActive).length;
+  const activeSchedulesCount = schedules.filter((s) => s.isActive ?? s.is_enabled).length;
 
   return (
     <div className="space-y-6">
@@ -51,7 +51,7 @@ export function ReportingDashboard({ catalogue = [], executions = [], schedules 
           <div className="flex flex-wrap gap-2">
             {catalogue.slice(0, 5).map((report) => (
               <button
-                key={report.code}
+                key={report.code || report.report_code}
                 type="button"
                 onClick={() => onQuickRun?.(report)}
                 className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-500/40 text-xs text-slate-200 transition-colors"

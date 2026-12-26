@@ -20,6 +20,17 @@ export class MembershipRepository {
     });
   }
 
+  async findOwnedByUser(userId, options = {}) {
+    return OrganizationMember.findOne({
+      where: {
+        user_id: userId,
+        membership_role: 'owner',
+        membership_status: { [Op.ne]: 'removed' }
+      },
+      transaction: options.transaction
+    });
+  }
+
   async listMembers(organizationId, { status, role, limit = 20, offset = 0 } = {}, options = {}) {
     const where = { organization_id: organizationId };
     if (status) {

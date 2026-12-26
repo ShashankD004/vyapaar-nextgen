@@ -1,4 +1,4 @@
-import { createEventEnvelope, logger } from '@vyapaar/shared';
+import { createEventEnvelope, logger, publishWithConfirm } from '@vyapaar/shared';
 import { getRabbitMQChannel } from '../config/messaging.js';
 import { OutboxEvent } from '../models/OutboxEvent.js';
 import { CREDIT_NOTE_ROUTING_KEYS } from './credit-note.events.js';
@@ -109,7 +109,7 @@ export class CreditNotePublisher {
     if (!channel) return { published: 0, failed: 0 };
 
     const pending = await OutboxEvent.findAll({
-      where: { status: 'pending' },
+      where: { status: 'pending', aggregate_type: ['credit_note', 'credit_note_application'] },
       order: [['created_at', 'ASC']],
       limit
     });
@@ -120,7 +120,8 @@ export class CreditNotePublisher {
     for (const record of pending) {
       const routingKey = CREDIT_NOTE_ROUTING_KEYS[record.event_type] || 'credit_note.event.v1';
       try {
-        channel.publish(
+        await publishWithConfirm(
+          channel,
           'vyapaar.events.topic',
           routingKey,
           Buffer.from(JSON.stringify(record.payload)),

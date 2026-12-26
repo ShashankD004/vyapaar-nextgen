@@ -1,5 +1,6 @@
 import React from 'react';
-import { Users, UserCheck, UserX, Archive, Building2, User, CreditCard } from 'lucide-react';
+import { Users, UserCheck, UserX, IndianRupee, AlertTriangle, UserPlus } from 'lucide-react';
+import { formatPaiseINR } from './customerLedger.js';
 
 export function CustomerDashboard({ stats, onFilterChange }) {
   if (!stats) return null;
@@ -9,53 +10,54 @@ export function CustomerDashboard({ stats, onFilterChange }) {
       title: 'Total Customers',
       value: stats.total || 0,
       icon: Users,
-      color: 'sky',
-      filter: null
+      color: 'emerald',
+      onClick: () => onFilterChange?.({ status: undefined, balanceFilter: undefined, page: 1 })
     },
     {
-      title: 'Active Accounts',
+      title: 'Active Customers',
       value: stats.active || 0,
       icon: UserCheck,
-      color: 'emerald',
-      filter: 'active'
+      color: 'teal',
+      onClick: () => onFilterChange?.({ status: 'active', balanceFilter: undefined, page: 1 })
     },
     {
-      title: 'Inactive Accounts',
+      title: 'Inactive Customers',
       value: stats.inactive || 0,
       icon: UserX,
       color: 'amber',
-      filter: 'inactive'
+      onClick: () => onFilterChange?.({ status: 'inactive', balanceFilter: undefined, page: 1 })
     },
     {
-      title: 'Archived Accounts',
-      value: stats.archived || 0,
-      icon: Archive,
+      title: 'With Outstanding',
+      value: stats.withOutstandingCount || 0,
+      sub: formatPaiseINR(stats.totalOutstandingPaise ?? 0n),
+      icon: IndianRupee,
+      color: 'sky',
+      onClick: () => onFilterChange?.({ status: undefined, balanceFilter: 'outstanding', page: 1 })
+    },
+    {
+      title: 'With Overdue',
+      value: stats.withOverdueCount || 0,
+      sub: formatPaiseINR(stats.totalOverduePaise ?? 0n),
+      icon: AlertTriangle,
       color: 'rose',
-      filter: 'archived'
+      onClick: () => onFilterChange?.({ status: undefined, balanceFilter: 'overdue', page: 1 })
     },
     {
-      title: 'B2B Business',
-      value: stats.business || 0,
-      icon: Building2,
-      color: 'indigo',
-      typeFilter: 'business'
-    },
-    {
-      title: 'Individual Clients',
-      value: stats.individual || 0,
-      icon: User,
-      color: 'purple',
-      typeFilter: 'individual'
+      title: 'Recently Added',
+      value: stats.recent || 0,
+      icon: UserPlus,
+      color: 'emerald',
+      onClick: () => onFilterChange?.({ status: undefined, balanceFilter: 'recent', page: 1 })
     }
   ];
 
-  const colorStyles = {
-    sky: 'border-sky-500/30 bg-sky-950/20 text-sky-400',
-    emerald: 'border-emerald-500/30 bg-emerald-950/20 text-emerald-400',
-    amber: 'border-amber-500/30 bg-amber-950/20 text-amber-400',
-    rose: 'border-rose-500/30 bg-rose-950/20 text-rose-400',
-    indigo: 'border-indigo-500/30 bg-indigo-950/20 text-indigo-400',
-    purple: 'border-purple-500/30 bg-purple-950/20 text-purple-400'
+  const iconStyles = {
+    sky: 'bg-[#EFF6FF] text-[#0369A1] border-[#BFDBFE]',
+    emerald: 'bg-[#ECFDF5] text-[#0D5C46] border-[#A7F3D0]',
+    teal: 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]',
+    amber: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
+    rose: 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]'
   };
 
   return (
@@ -65,21 +67,26 @@ export function CustomerDashboard({ stats, onFilterChange }) {
         return (
           <button
             key={idx}
-            onClick={() => {
-              if (onFilterChange) {
-                if (card.filter !== undefined) onFilterChange({ status: card.filter });
-                if (card.typeFilter) onFilterChange({ customer_type: card.typeFilter });
-              }
-            }}
-            className={`p-4 rounded-xl border text-left transition-all hover:scale-[1.02] cursor-pointer ${
-              colorStyles[card.color]
-            }`}
+            type="button"
+            onClick={card.onClick}
+            className="p-4 rounded-2xl border border-[#E4E2DC] bg-white shadow-xs text-left transition-all hover:border-[#0D5C46]/40 hover:shadow-sm cursor-pointer"
           >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-slate-400 truncate">{card.title}</span>
-              <Icon className="w-4 h-4 opacity-80" />
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4B5563] truncate">
+                {card.title}
+              </span>
+              <span className={`p-1.5 rounded-lg border shrink-0 ${iconStyles[card.color]}`}>
+                <Icon className="w-3.5 h-3.5" />
+              </span>
             </div>
-            <div className="text-2xl font-bold tracking-tight text-white">{card.value}</div>
+            <div className="text-xl sm:text-2xl font-heading font-extrabold tracking-tight tabular-nums text-[#111827] truncate">
+              {card.value}
+            </div>
+            {card.sub && (
+              <div className="mt-1 text-[11px] font-semibold text-[#4B5563] tabular-nums truncate">
+                {card.sub}
+              </div>
+            )}
           </button>
         );
       })}

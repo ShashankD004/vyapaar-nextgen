@@ -2,53 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================================
+   VYAPAAR NEXTGEN — PORCELAIN & EMERALD UNIFIED DESIGN SYSTEM
+   Single high-contrast editorial FinTech visual language across desktop & mobile
+   ============================================================================ */
 :root,
+[data-theme='light'],
 [data-theme='dark'] {
-  --app-bg: #111820;
-  --sidebar-bg: #151F28;
-  --surface: #1D2933;
-  --surface-elevated: #25333E;
-  --surface-muted: #151F28;
-  --text-primary: #F2F0EA;
-  --text-secondary: #AAB5BF;
-  --text-muted: #7E8C98;
-  --border: #33414C;
-  --accent: #C6A66B;
-  --accent-hover: #D5AE69;
-  --success: #79A88D;
-  --warning: #D5AE69;
-  --danger: #C97878;
-
-  --bg-main: var(--app-bg);
-  --bg-surface: var(--surface);
-  --bg-elevated: var(--surface-elevated);
-  --bg-sidebar: var(--sidebar-bg);
-  --brand-primary: #719C8A;
-  --brand-secondary: #5B8272;
-  --accent-gold: var(--accent);
-  --border-subtle: var(--border);
-  --status-success: var(--success);
-  --status-warning: var(--warning);
-  --status-danger: var(--danger);
-  --status-info: #83AFC5;
-  color-scheme: dark;
-}
-
-[data-theme='light'] {
-  --app-bg: #F4F2EC;
-  --sidebar-bg: #FFFFFF;
+  --app-bg: #F7F6F2;
+  --sidebar-bg: #F1EFEA;
   --surface: #FFFFFF;
   --surface-elevated: #FAF9F6;
-  --surface-muted: #EBE8DF;
-  --text-primary: #202C27;
-  --text-secondary: #66736C;
-  --text-muted: #89928B;
-  --border: #E2DED3;
-  --accent: #174B3A;
-  --accent-hover: #1E5F4A;
-  --success: #34765B;
-  --warning: #A77B36;
-  --danger: #B65353;
+  --surface-muted: #F2F0EA;
+
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #4B5563;
+
+  --border: #E4E2DC;
+  --border-strong: #CFCBC2;
+
+  --accent: #0D5C46;
+  --accent-hover: #094534;
+  --accent-soft: #E8F3EF;
+  --accent-gold: #B45309;
+
+  --success: #047857;
+  --warning: #B45309;
+  --danger: #BE123C;
+  --info: #0369A1;
 
   --bg-main: var(--app-bg);
   --bg-surface: var(--surface);
@@ -56,28 +38,41 @@
   --bg-sidebar: var(--sidebar-bg);
   --brand-primary: var(--accent);
   --brand-secondary: var(--accent-hover);
-  --accent-gold: #A78650;
   --border-subtle: var(--border);
   --status-success: var(--success);
   --status-warning: var(--warning);
   --status-danger: var(--danger);
-  --status-info: #477B91;
+  --status-info: var(--info);
+
   color-scheme: light;
 }
 
 :root {
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+html,
 body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--app-bg);
   color: var(--text-primary);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-.font-heading {
-  font-family: Manrope, Inter, system-ui, -apple-system, sans-serif;
+.font-heading,
+h1,
+h2,
+h3 {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-mono,
+code,
+pre {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .tabular-nums {
@@ -89,10 +84,168 @@ body {
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+/* ============================================================================
+   UNIFIED MODULE TRANSFORMATION LAYER (Covers all 18 feature modules & 37 modals)
+   Replaces every dark charcoal-grey / slate-9xx / slate-8xx surface with crisp
+   Pearl White cards, Champagne Ivory table headers, and high-contrast ink.
+   ============================================================================ */
+main [class*="bg-slate-9"],
+main [class*="bg-gray-9"],
+main [class*="bg-zinc-9"],
+main [class*="bg-[#111820]"],
+main [class*="bg-[#1D2933]"] {
+  background-color: var(--surface) !important;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04), 0 1px 2px rgba(17, 24, 39, 0.02);
+}
+
+main [class*="bg-slate-8"],
+main [class*="bg-gray-8"] {
+  background-color: var(--surface-elevated) !important;
+}
+
+main [class*="hover:bg-slate-8"]:hover,
+main [class*="hover:bg-slate-9"]:hover {
+  background-color: var(--surface-muted) !important;
+}
+
+/* Text contrast hierarchy */
+main .text-white,
+main .text-slate-100,
+main .text-slate-200 {
+  color: var(--text-primary) !important;
+}
+
+main .text-slate-300,
+main .text-slate-400 {
+  color: var(--text-secondary) !important;
+}
+
+main .text-slate-500 {
+  color: var(--text-muted) !important;
+}
+
+/* Crisp borders */
+main [class*="border-slate-7"],
+main [class*="border-slate-8"],
+main [class*="border-slate-9"] {
+  border-color: var(--border) !important;
+}
+
+/* Semantic KPI & Badge Soft Porcelain Tints (replaces dark *-950/* backgrounds) */
+main [class*="bg-sky-950"] {
+  background-color: #EFF6FF !important;
+  border-color: #BFDBFE !important;
+}
+main [class*="bg-emerald-950"] {
+  background-color: #ECFDF5 !important;
+  border-color: #A7F3D0 !important;
+}
+main [class*="bg-amber-950"] {
+  background-color: #FFFBEB !important;
+  border-color: #FDE68A !important;
+}
+main [class*="bg-rose-950"] {
+  background-color: #FFF1F2 !important;
+  border-color: #FECDD3 !important;
+}
+main [class*="bg-indigo-950"] {
+  background-color: #EEF2FF !important;
+  border-color: #C7D2FE !important;
+}
+main [class*="bg-purple-950"] {
+  background-color: #F5F3FF !important;
+  border-color: #DDD6FE !important;
+}
+
+/* High-contrast accent text on light surfaces */
+main .text-sky-400,
+main .text-sky-300 {
+  color: #0369A1 !important;
+}
+main .text-emerald-400,
+main .text-emerald-300,
+main .text-emerald-200 {
+  color: #047857 !important;
+}
+main .text-amber-400,
+main .text-amber-300 {
+  color: #B45309 !important;
+}
+main .text-rose-400,
+main .text-rose-300,
+main .text-rose-200 {
+  color: #BE123C !important;
+}
+main .text-indigo-400,
+main .text-indigo-300 {
+  color: #4338CA !important;
+}
+main .text-purple-400,
+main .text-purple-300 {
+  color: #6D28D9 !important;
+}
+
+/* Primary action buttons */
+main button.bg-sky-500,
+main button.bg-sky-600,
+main button.bg-emerald-600,
+main a.bg-sky-500,
+main a.bg-sky-600,
+main a.bg-emerald-600 {
+  background-color: var(--accent) !important;
+  color: #FFFFFF !important;
+}
+
+main button.bg-sky-500:hover,
+main button.bg-sky-600:hover,
+main button.bg-emerald-600:hover {
+  background-color: var(--accent-hover) !important;
+}
+
+main button.bg-indigo-600,
+main button.bg-rose-600,
+main button.bg-amber-600 {
+  color: #FFFFFF !important;
+}
+
+/* Form controls */
+main input:not([type='checkbox']):not([type='radio']),
+main select,
+main textarea {
+  background-color: #FFFFFF !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-strong) !important;
+}
+
+main input::placeholder,
+main textarea::placeholder {
+  color: #6B7280 !important;
+}
+
+/* Enterprise Table Headers — Champagne Ivory background + crisp dark ink */
+main table thead,
+main table thead tr {
+  background-color: #F2F0EA !important;
+  border-bottom: 1px solid #DFDDD6 !important;
+}
+
+main table th {
+  color: #1F2937 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+}
+
+main table tbody tr {
+  background-color: #FFFFFF;
+  border-color: #EDEBE5 !important;
+}
+
+main table tbody tr:hover {
+  background-color: #FAF9F6 !important;
+}
+
+/* Mobile-safe modal height */
+main .fixed.inset-0 > div {
+  max-height: 90vh;
+  overflow-y: auto;
 }

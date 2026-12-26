@@ -7,7 +7,8 @@ export class CaseController {
         req.organizationId,
         req.body,
         req.user,
-        req.headers['x-correlation-id']
+        req.headers['x-correlation-id'],
+        req.headers.authorization
       );
       return res.status(201).json({
         success: true,

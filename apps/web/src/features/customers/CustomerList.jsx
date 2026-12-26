@@ -6,15 +6,16 @@ import {
   Edit3,
   Archive,
   RotateCcw,
-  Building2,
   User,
   Phone,
   Mail,
+  MapPin,
   ChevronLeft,
   ChevronRight,
   ArrowUpDown
 } from 'lucide-react';
 import { Can, PERMISSIONS } from '../access-control/index.js';
+import { formatPaiseINR } from './customerLedger.js';
 
 export function CustomerList({
   customers = [],
@@ -37,12 +38,8 @@ export function CustomerList({
     onFilterChange({ status: e.target.value || undefined, page: 1 });
   };
 
-  const handleTypeFilter = (e) => {
-    onFilterChange({ customer_type: e.target.value || undefined, page: 1 });
-  };
-
-  const handleCategoryChange = (e) => {
-    onFilterChange({ category: e.target.value || undefined, page: 1 });
+  const handleBalanceFilter = (e) => {
+    onFilterChange({ balanceFilter: e.target.value || undefined, page: 1 });
   };
 
   const handleSortToggle = (field) => {
@@ -58,59 +55,55 @@ export function CustomerList({
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+    <div className="bg-white border border-[#E4E2DC] rounded-2xl overflow-hidden shadow-xs">
       {/* Top Search & Filter Toolbar */}
-      <div className="p-4 sm:p-6 border-b border-slate-800 flex flex-col lg:flex-row gap-4 items-center justify-between">
-        <div className="flex flex-1 flex-wrap w-full lg:w-auto items-center gap-3">
+      <div className="p-4 sm:p-5 border-b border-[#E4E2DC] flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between bg-[#FAF9F6]">
+        <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[220px] max-w-md">
-            <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+            <Search className="absolute left-3 top-2.5 w-4 h-4 text-[#6B7280]" />
             <input
               type="text"
-              placeholder="Search code, name, email, phone, GSTIN..."
+              placeholder="Search name, mobile, email, area, or code..."
               value={filters.search || ''}
               onChange={handleSearchChange}
-              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+              className="w-full pl-9 pr-4 py-2 bg-white border border-[#D1D0CA] rounded-xl text-xs sm:text-sm text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#0D5C46]"
             />
           </div>
 
           <select
+            aria-label="Filter customer status"
             value={filters.status || ''}
             onChange={handleStatusFilter}
-            className="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-sky-500"
+            className="px-3 py-2 bg-white border border-[#D1D0CA] rounded-xl text-xs font-medium text-[#374151] focus:outline-none focus:border-[#0D5C46]"
           >
-            <option value="">All Statuses</option>
+            <option value="">All Customers</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
             <option value="archived">Archived</option>
           </select>
 
           <select
-            value={filters.customer_type || ''}
-            onChange={handleTypeFilter}
-            className="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-sky-500"
+            aria-label="Filter customer balance"
+            value={filters.balanceFilter || ''}
+            onChange={handleBalanceFilter}
+            className="px-3 py-2 bg-white border border-[#D1D0CA] rounded-xl text-xs font-medium text-[#374151] focus:outline-none focus:border-[#0D5C46]"
           >
-            <option value="">All Types</option>
-            <option value="business">Business (B2B)</option>
-            <option value="individual">Individual</option>
+            <option value="">All Balances</option>
+            <option value="outstanding">With Outstanding</option>
+            <option value="overdue">Overdue</option>
+            <option value="settled">Fully Settled</option>
+            <option value="recent">Recently Added</option>
           </select>
-
-          <input
-            type="text"
-            placeholder="Filter category..."
-            value={filters.category || ''}
-            onChange={handleCategoryChange}
-            className="w-36 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 placeholder-slate-500 focus:outline-none focus:border-sky-500"
-          />
         </div>
 
         <Can permission={PERMISSIONS.CUSTOMERS_CREATE} auth={auth}>
           <button
             type="button"
             onClick={onOpenCreate}
-            className="w-full lg:w-auto flex items-center justify-center gap-2 px-4 py-2 bg-sky-500 hover:bg-sky-400 text-white rounded-xl text-xs font-semibold shadow-md transition-colors"
+            className="w-full lg:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0D5C46] hover:bg-[#094534] text-white rounded-xl text-xs font-semibold shadow-xs transition-colors"
           >
             <Plus className="w-4 h-4" />
-            <span>New Customer</span>
+            <span>Add Customer</span>
           </button>
         </Can>
       </div>
@@ -119,168 +112,140 @@ export function CustomerList({
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="border-b border-slate-800 bg-slate-950/50 text-slate-400 uppercase font-semibold tracking-wider">
+            <tr className="border-b border-[#E4E2DC] bg-[#F3F2EE] text-[#4B5563] uppercase font-semibold tracking-wider text-[11px]">
               <th className="py-3 px-4">
                 <button
                   type="button"
                   onClick={() => handleSortToggle('customerName')}
-                  className="inline-flex items-center gap-1 hover:text-white"
+                  className="inline-flex items-center gap-1 hover:text-[#111827]"
                 >
                   Customer <ArrowUpDown className="w-3 h-3" />
                 </button>
               </th>
-              <th className="py-3 px-4">Type / Category</th>
-              <th className="py-3 px-4">Primary Contact</th>
-              <th className="py-3 px-4">Email / Phone</th>
-              <th className="py-3 px-4">GSTIN</th>
-              <th className="py-3 px-4">
-                <button
-                  type="button"
-                  onClick={() => handleSortToggle('creditLimit')}
-                  className="inline-flex items-center gap-1 hover:text-white"
-                >
-                  Credit Terms <ArrowUpDown className="w-3 h-3" />
-                </button>
-              </th>
+              <th className="py-3 px-4">Mobile Number</th>
+              <th className="py-3 px-4">Email</th>
+              <th className="py-3 px-4">Location</th>
+              <th className="py-3 px-4">Outstanding</th>
               <th className="py-3 px-4">Status</th>
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody className="divide-y divide-[#E4E2DC]">
             {loading ? (
               <tr>
-                <td colSpan={8} className="py-12 text-center text-slate-500">
-                  Loading customer master records...
+                <td colSpan={7} className="py-12 text-center text-[#6B7280]">
+                  Loading customers...
                 </td>
               </tr>
             ) : customers.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-12 text-center text-slate-500">
-                  No customers found matching the search criteria.
+                <td colSpan={7} className="py-12 text-center text-[#6B7280]">
+                  No customers found matching your search.
                 </td>
               </tr>
             ) : (
               customers.map((c) => {
-                const primaryContact = c.primaryContact || c.contacts?.find((x) => x.is_primary);
                 const statusStyles = {
-                  active: 'bg-emerald-950/60 text-emerald-400 border-emerald-500/40',
-                  inactive: 'bg-amber-950/60 text-amber-400 border-amber-500/40',
-                  archived: 'bg-rose-950/60 text-rose-400 border-rose-500/40'
+                  active: 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]',
+                  inactive: 'bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]',
+                  archived: 'bg-[#FFF1F2] text-[#9F1239] border-[#FECDD3]'
                 };
+                const locationText = [c.area, c.city].filter(Boolean).join(', ');
 
                 return (
-                  <tr key={c.id} className="hover:bg-slate-800/40 transition-colors group">
+                  <tr key={c.id} className="hover:bg-[#FAF9F6] transition-colors">
                     <td className="py-3 px-4">
-                      <div className="flex flex-col">
-                        <span className="font-mono text-[11px] text-sky-400 font-semibold">
-                          {c.customer_code}
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full bg-[#E8F3EF] text-[#0D5C46] flex items-center justify-center shrink-0">
+                          <User className="w-4 h-4" />
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => onSelectCustomer && onSelectCustomer(c.id)}
+                            className="font-semibold text-[#111827] text-sm text-left hover:text-[#0D5C46] transition-colors truncate"
+                          >
+                            {c.customer_name}
+                          </button>
+                          <span className="font-mono text-[11px] text-[#0D5C46]">
+                            {c.customer_code}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <div className="flex flex-col gap-0.5 text-[#111827]">
+                        {c.phone ? (
+                          <span className="inline-flex items-center gap-1 font-medium">
+                            <Phone className="w-3 h-3 text-[#0D5C46]" /> {c.phone}
+                          </span>
+                        ) : (
+                          <span className="text-[#9CA3AF]">—</span>
+                        )}
+                        {c.alternate_phone && (
+                          <span className="text-[11px] text-[#6B7280] pl-4">{c.alternate_phone}</span>
+                        )}
+                      </div>
+                    </td>
+
+                    <td className="py-3 px-4">
+                      {c.email ? (
+                        <span className="inline-flex items-center gap-1 text-[#4B5563]">
+                          <Mail className="w-3 h-3 text-[#6B7280]" /> {c.email}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => onSelectCustomer && onSelectCustomer(c.id)}
-                          className="font-medium text-white text-sm text-left hover:text-sky-400 transition-colors"
+                      ) : (
+                        <span className="text-[#9CA3AF]">—</span>
+                      )}
+                    </td>
+
+                    <td className="py-3 px-4">
+                      {locationText ? (
+                        <span className="inline-flex items-center gap-1 text-[#4B5563]">
+                          <MapPin className="w-3 h-3 text-[#6B7280] shrink-0" />
+                          <span>{locationText}</span>
+                        </span>
+                      ) : (
+                        <span className="text-[#9CA3AF]">—</span>
+                      )}
+                    </td>
+
+                    <td className="py-3 px-4 whitespace-nowrap tabular-nums">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`font-semibold ${
+                            (c.outstandingPaise ?? 0n) > 0n ? 'text-[#B45309]' : 'text-[#065F46]'
+                          }`}
                         >
-                          {c.customer_name}
-                        </button>
-                        {c.display_name && (
-                          <span className="text-[11px] text-slate-400">{c.display_name}</span>
-                        )}
-                      </div>
-                    </td>
-
-                    <td className="py-3 px-4">
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-1.5 text-slate-300">
-                          {c.customer_type === 'business' ? (
-                            <>
-                              <Building2 className="w-3.5 h-3.5 text-indigo-400" />
-                              <span>B2B</span>
-                            </>
-                          ) : (
-                            <>
-                              <User className="w-3.5 h-3.5 text-purple-400" />
-                              <span>Individual</span>
-                            </>
-                          )}
-                        </div>
-                        {c.category && (
-                          <span className="text-[10px] text-slate-400">{c.category}</span>
-                        )}
-                      </div>
-                    </td>
-
-                    <td className="py-3 px-4">
-                      {primaryContact ? (
-                        <div className="flex flex-col">
-                          <span className="font-medium text-slate-200">
-                            {primaryContact.contact_name}
-                          </span>
-                          {primaryContact.designation && (
-                            <span className="text-[11px] text-slate-400">
-                              {primaryContact.designation}
-                            </span>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="text-slate-500 italic">None designated</span>
-                      )}
-                    </td>
-
-                    <td className="py-3 px-4">
-                      <div className="flex flex-col gap-0.5 text-[11px] text-slate-300">
-                        {c.email && (
-                          <span className="flex items-center gap-1">
-                            <Mail className="w-3 h-3 text-slate-400" /> {c.email}
-                          </span>
-                        )}
-                        {c.phone && (
-                          <span className="flex items-center gap-1 text-slate-400">
-                            <Phone className="w-3 h-3" /> {c.phone}
-                          </span>
-                        )}
-                        {!c.email && !c.phone && <span className="text-slate-500">-</span>}
-                      </div>
-                    </td>
-
-                    <td className="py-3 px-4 font-mono text-[11px]">
-                      {c.gstin ? (
-                        <div className="text-slate-300 font-semibold">{c.gstin}</div>
-                      ) : (
-                        <span className="text-slate-500">Unregistered</span>
-                      )}
-                      {c.pan && <div className="text-slate-400 text-[10px]">PAN: {c.pan}</div>}
-                    </td>
-
-                    <td className="py-3 px-4">
-                      <div className="flex flex-col">
-                        <span className="font-medium text-slate-200">
-                          {c.currency} {parseFloat(c.credit_limit || 0).toLocaleString()}
+                          {formatPaiseINR(c.outstandingPaise ?? 0n)}
                         </span>
-                        <span className="text-[11px] text-slate-400">
-                          Net {c.payment_terms_days} days
-                        </span>
+                        {c.hasOverdue && (
+                          <span className="px-1.5 py-0.5 rounded bg-[#FFF1F2] text-[#9F1239] border border-[#FECDD3] text-[10px] font-semibold">
+                            Overdue
+                          </span>
+                        )}
                       </div>
                     </td>
 
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-4 whitespace-nowrap">
                       <span
-                        className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                          statusStyles[c.status] || 'bg-slate-800 text-slate-400'
+                        className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border capitalize ${
+                          statusStyles[c.status] || statusStyles.active
                         }`}
                       >
                         {c.status}
                       </span>
                     </td>
 
-                    <td className="py-3 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => onSelectCustomer && onSelectCustomer(c.id)}
-                          title="View Customer Details"
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                          title="View Profile & Ledger"
+                          className="p-1.5 rounded-lg border border-[#E4E2DC] bg-white hover:bg-[#E8F3EF] text-[#0D5C46] transition-colors"
                         >
-                          <Eye className="w-4 h-4" />
+                          <Eye className="w-3.5 h-3.5" />
                         </button>
 
                         {c.status !== 'archived' && (
@@ -289,9 +254,9 @@ export function CustomerList({
                               type="button"
                               onClick={() => onEditCustomer && onEditCustomer(c)}
                               title="Edit Customer"
-                              className="p-1.5 rounded-lg text-sky-400 hover:text-sky-300 hover:bg-sky-950/50 transition-colors"
+                              className="p-1.5 rounded-lg border border-[#E4E2DC] bg-white hover:bg-[#FAF9F6] text-[#374151] transition-colors"
                             >
-                              <Edit3 className="w-4 h-4" />
+                              <Edit3 className="w-3.5 h-3.5" />
                             </button>
                           </Can>
                         )}
@@ -302,9 +267,9 @@ export function CustomerList({
                               type="button"
                               onClick={() => onArchiveCustomer && onArchiveCustomer(c)}
                               title="Archive Customer"
-                              className="p-1.5 rounded-lg text-rose-400 hover:text-rose-300 hover:bg-rose-950/50 transition-colors"
+                              className="p-1.5 rounded-lg border border-[#FECDD3] bg-white hover:bg-[#FFF1F2] text-[#BE123C] transition-colors"
                             >
-                              <Archive className="w-4 h-4" />
+                              <Archive className="w-3.5 h-3.5" />
                             </button>
                           </Can>
                         ) : (
@@ -313,9 +278,9 @@ export function CustomerList({
                               type="button"
                               onClick={() => onRestoreCustomer && onRestoreCustomer(c)}
                               title="Restore Customer"
-                              className="p-1.5 rounded-lg text-emerald-400 hover:text-emerald-300 hover:bg-emerald-950/50 transition-colors"
+                              className="p-1.5 rounded-lg border border-[#A7F3D0] bg-white hover:bg-[#ECFDF5] text-[#047857] transition-colors"
                             >
-                              <RotateCcw className="w-4 h-4" />
+                              <RotateCcw className="w-3.5 h-3.5" />
                             </button>
                           </Can>
                         )}
@@ -329,30 +294,26 @@ export function CustomerList({
         </table>
       </div>
 
-      {/* Pagination Controls */}
-      {meta.totalPages > 1 && (
-        <div className="p-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-          <div>
-            Showing Page <span className="font-semibold text-white">{meta.page}</span> of{' '}
-            <span className="font-semibold text-white">{meta.totalPages}</span> (
-            <span className="font-semibold text-white">{meta.total}</span> total customers)
-          </div>
-
-          <div className="flex items-center gap-2">
+      {/* Pagination Footer */}
+      {meta && meta.totalPages > 1 && (
+        <div className="px-4 py-3 border-t border-[#E4E2DC] bg-[#FAF9F6] flex items-center justify-between text-xs text-[#4B5563]">
+          <span>
+            Page <strong>{meta.page || 1}</strong> of <strong>{meta.totalPages}</strong> ({meta.total || customers.length} customers)
+          </span>
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => handlePageChange(meta.page - 1)}
-              disabled={meta.page <= 1}
-              className="p-1.5 rounded-lg border border-slate-800 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+              disabled={(meta.page || 1) <= 1}
+              onClick={() => handlePageChange((meta.page || 1) - 1)}
+              className="p-1.5 rounded-lg border border-[#D1D0CA] bg-white disabled:opacity-40 hover:bg-[#F3F2EE]"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="px-2 font-mono text-slate-300">{meta.page}</span>
             <button
               type="button"
-              onClick={() => handlePageChange(meta.page + 1)}
-              disabled={meta.page >= meta.totalPages}
-              className="p-1.5 rounded-lg border border-slate-800 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+              disabled={(meta.page || 1) >= meta.totalPages}
+              onClick={() => handlePageChange((meta.page || 1) + 1)}
+              className="p-1.5 rounded-lg border border-[#D1D0CA] bg-white disabled:opacity-40 hover:bg-[#F3F2EE]"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

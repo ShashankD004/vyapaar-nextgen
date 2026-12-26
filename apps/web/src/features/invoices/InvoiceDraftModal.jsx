@@ -165,7 +165,7 @@ export function InvoiceDraftModal({
                   <option value="">Select customer...</option>
                   {customers.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.customer_code} — {c.customer_name}
+                      {c.customer_code} — {c.customer_name || c.display_name}
                     </option>
                   ))}
                 </select>

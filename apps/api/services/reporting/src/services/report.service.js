@@ -356,7 +356,10 @@ export class ReportService {
       timezone: payload.timezone || config.defaultTimezone,
       format: payload.format,
       filters: payload.filters || {},
-      recipient_user_ids: payload.recipientUserIds,
+      recipient_user_ids:
+        Array.isArray(payload.recipientUserIds) && payload.recipientUserIds.length > 0
+          ? payload.recipientUserIds
+          : [actorId],
       is_enabled: payload.isEnabled,
       next_run_at: nextRunAt,
       created_by: actorId

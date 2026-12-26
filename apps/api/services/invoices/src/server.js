@@ -2,7 +2,7 @@ import { logger } from '@vyapaar/shared';
 import { createApp } from './app.js';
 import { sequelize } from './config/database.js';
 import { config } from './config/env.js';
-import { closeRabbitMQ, connectRabbitMQ } from './config/messaging.js';
+import { closeRabbitMQ, connectRabbitMQ, getRabbitMQChannel } from './config/messaging.js';
 import { closeRedis, getRedisClient } from './config/redis.js';
 import { setupInvoiceEventConsumer } from './consumers/invoice.consumer.js';
 import { invoicePublisher } from './events/invoice.publisher.js';
@@ -25,9 +25,19 @@ async function startServer() {
     await connectRabbitMQ();
     await setupInvoiceEventConsumer();
 
-    outboxInterval = setInterval(() => {
-      invoicePublisher.flushPendingOutbox().catch(() => {});
-    }, 30000);
+    outboxInterval = setInterval(async () => {
+      try {
+        if (!getRabbitMQChannel()) {
+          const ch = await connectRabbitMQ();
+          if (ch) {
+            await setupInvoiceEventConsumer();
+          }
+        }
+        await invoicePublisher.flushPendingOutbox();
+      } catch {
+        // Retry on next interval
+      }
+    }, 5000);
 
     const app = createApp();
     server = app.listen(config.port, () => {

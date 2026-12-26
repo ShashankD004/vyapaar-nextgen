@@ -16,8 +16,12 @@ import { SubscriptionDashboard } from './SubscriptionDashboard.jsx';
 import { PlanComparisonGrid } from './PlanComparisonGrid.jsx';
 import { UsageLimitsPanel } from './UsageLimitsPanel.jsx';
 import { BillingHistoryTable } from './BillingHistoryTable.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 
-export function SubscriptionsPage({ token = '', organizationId = '' }) {
+export function SubscriptionsPage({ token: propToken = '', organizationId: propOrgId = '' } = {}) {
+  const { token: authToken, activeOrgId } = useAuth();
+  const token = propToken || authToken || '';
+  const organizationId = propOrgId || activeOrgId || '';
   const [plans, setPlans] = useState([]);
   const [subscription, setSubscription] = useState(null);
   const [entitlements, setEntitlements] = useState([]);

@@ -38,12 +38,12 @@ export class OrganizationPublisher {
         });
 
         if (outboxRecord) {
-          await outboxRepository.markPublished(outboxRecord.id);
+          await outboxRepository.markPublished(outboxRecord.id, { transaction });
         }
       } catch (pubErr) {
         console.warn(`[EventPublisher] RabbitMQ publish failed for ${type}: ${pubErr.message}`);
         if (outboxRecord) {
-          await outboxRepository.markFailed(outboxRecord.id, pubErr.message);
+          await outboxRepository.markFailed(outboxRecord.id, pubErr.message, { transaction });
         }
       }
     }

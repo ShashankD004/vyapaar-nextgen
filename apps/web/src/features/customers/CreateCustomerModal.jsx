@@ -5,37 +5,20 @@ import { checkCustomerDuplicates } from '../../services/api.js';
 export function CreateCustomerModal({ isOpen, onClose, onSubmit, token, organizationId }) {
   const [formData, setFormData] = useState({
     customer_name: '',
-    customer_type: 'business',
-    display_name: '',
-    email: '',
     phone: '',
-    website: '',
-    gstin: '',
-    pan: '',
-    industry: '',
-    category: '',
-    currency: 'INR',
+    alternate_phone: '',
+    email: '',
+    address_line_1: '',
+    address_line_2: '',
+    area: '',
+    city: '',
+    state: 'Karnataka',
+    postal_code: '',
+    country: 'IN',
+    date_of_birth: '',
     credit_limit: '0',
-    payment_terms_days: 30,
-    notes: '',
-    // Initial primary contact
-    contact_name: '',
-    contact_email: '',
-    contact_phone: '',
-    contact_designation: '',
-    // Billing address
-    billing_line1: '',
-    billing_city: '',
-    billing_state: '',
-    billing_postal_code: '',
-    billing_country: 'IN',
-    // Shipping address
-    sameAsBilling: true,
-    shipping_line1: '',
-    shipping_city: '',
-    shipping_state: '',
-    shipping_postal_code: '',
-    shipping_country: 'IN'
+    payment_terms_days: 0,
+    notes: ''
   });
 
   const [loading, setLoading] = useState(false);
@@ -45,35 +28,19 @@ export function CreateCustomerModal({ isOpen, onClose, onSubmit, token, organiza
 
   if (!isOpen) return null;
 
-  const isIndiaBusiness =
-    formData.customer_type === 'business' &&
-    ['IN', 'INDIA'].includes((formData.billing_country || 'IN').trim().toUpperCase());
-
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]:
-        type === 'checkbox'
-          ? checked
-          : name === 'gstin' || name === 'pan'
-            ? value.toUpperCase().trim()
-            : value
-    }));
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleDuplicateCheck = async () => {
-    if (!formData.customer_name && !formData.gstin && !formData.pan && !formData.email && !formData.phone) {
-      return;
-    }
+    if (!formData.customer_name && !formData.email && !formData.phone) return;
     setCheckingDuplicates(true);
     setDuplicateWarning(null);
     try {
       const report = await checkCustomerDuplicates(
         {
           customerName: formData.customer_name,
-          gstin: formData.gstin || undefined,
-          pan: formData.pan || undefined,
           email: formData.email || undefined,
           phone: formData.phone || undefined
         },
@@ -96,6 +63,17 @@ export function CreateCustomerModal({ isOpen, onClose, onSubmit, token, organiza
     e.preventDefault();
     setError(null);
 
+    if (!formData.customer_name.trim() || formData.customer_name.trim().length < 2) {
+      setError('Full name must be at least 2 characters');
+      return;
+    }
+
+    const cleanPhone = formData.phone.replace(/[\s\-()]/g, '');
+    if (!cleanPhone || !/^(\+91)?[6-9]\d{9}$/.test(cleanPhone)) {
+      setError('Enter a valid 10-digit Indian mobile number (e.g. 9876543210 or +91 9876543210)');
+      return;
+    }
+
     const parsedLimit = Number(formData.credit_limit || 0);
     const parsedTerms = Number(formData.payment_terms_days || 0);
     if (Number.isNaN(parsedLimit) || parsedLimit < 0) {
@@ -103,587 +81,288 @@ export function CreateCustomerModal({ isOpen, onClose, onSubmit, token, organiza
       return;
     }
     if (!Number.isInteger(parsedTerms) || parsedTerms < 0) {
-      setError('Payment terms must be a non-negative integer');
-      return;
-    }
-    if (
-      formData.gstin &&
-      !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(formData.gstin)
-    ) {
-      setError('Invalid 15-character Indian GSTIN format');
+      setError('Credit period must be a non-negative whole number of days');
       return;
     }
 
     setLoading(true);
-
     try {
       const payload = {
         customerName: formData.customer_name.trim(),
-        customerType: formData.customer_type,
-        displayName: formData.display_name.trim() || undefined,
+        customerType: 'individual',
+        phone: formData.phone.trim(),
+        alternatePhone: formData.alternate_phone.trim() || undefined,
         email: formData.email.trim() || undefined,
-        phone: formData.phone.trim() || undefined,
-        website: formData.website.trim() || undefined,
-        gstin: formData.gstin.trim() || undefined,
-        pan: formData.pan.trim() || undefined,
-        industry: formData.industry.trim() || undefined,
-        category: formData.category.trim() || undefined,
-        currency: formData.currency,
+        addressLine1: formData.address_line_1.trim() || undefined,
+        addressLine2: formData.address_line_2.trim() || undefined,
+        area: formData.area.trim() || undefined,
+        city: formData.city.trim() || undefined,
+        state: formData.state.trim() || undefined,
+        postalCode: formData.postal_code.trim() || undefined,
+        country: formData.country.trim() || 'IN',
+        dateOfBirth: formData.date_of_birth || undefined,
+        currency: 'INR',
         creditLimit: parsedLimit.toFixed(2),
         paymentTermsDays: parsedTerms,
         notes: formData.notes.trim() || undefined
       };
 
-      if (formData.contact_name.trim()) {
-        payload.contacts = [
-          {
-            contactName: formData.contact_name.trim(),
-            email: formData.contact_email.trim() || undefined,
-            phone: formData.contact_phone.trim() || undefined,
-            designation: formData.contact_designation.trim() || undefined,
-            isPrimary: true
-          }
-        ];
-      }
-
-      const addresses = [];
-      if (formData.billing_line1.trim() && formData.billing_city.trim()) {
-        const billingAddr = {
-          addressType: 'billing',
-          addressLine1: formData.billing_line1.trim(),
-          city: formData.billing_city.trim(),
-          state: formData.billing_state.trim() || undefined,
-          postalCode: formData.billing_postal_code.trim() || undefined,
-          country: formData.billing_country.trim() || 'IN',
-          isDefault: true
-        };
-        addresses.push(billingAddr);
-
-        if (formData.sameAsBilling) {
-          addresses.push({ ...billingAddr, addressType: 'shipping', isDefault: true });
-        }
-      }
-
-      if (!formData.sameAsBilling && formData.shipping_line1.trim() && formData.shipping_city.trim()) {
-        addresses.push({
-          addressType: 'shipping',
-          addressLine1: formData.shipping_line1.trim(),
-          city: formData.shipping_city.trim(),
-          state: formData.shipping_state.trim() || undefined,
-          postalCode: formData.shipping_postal_code.trim() || undefined,
-          country: formData.shipping_country.trim() || 'IN',
-          isDefault: true
-        });
-      }
-
-      if (addresses.length > 0) {
-        payload.addresses = addresses;
-      }
-
       await onSubmit(payload);
+      setFormData({
+        customer_name: '',
+        phone: '',
+        alternate_phone: '',
+        email: '',
+        address_line_1: '',
+        address_line_2: '',
+        area: '',
+        city: '',
+        state: 'Karnataka',
+        postal_code: '',
+        country: 'IN',
+        date_of_birth: '',
+        credit_limit: '0',
+        payment_terms_days: 0,
+        notes: ''
+      });
+      setDuplicateWarning(null);
       onClose();
     } catch (err) {
-      setError(err.message || 'Failed to create customer');
+      setError(err.message || 'Failed to add customer');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-3xl my-8 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111827]/50 backdrop-blur-xs overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-white border border-[#E4E2DC] rounded-2xl shadow-2xl overflow-hidden my-8">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E2DC] bg-[#FAF9F6]">
           <div>
-            <h2 className="text-lg font-bold text-white">Create New Customer</h2>
-            <p className="text-xs text-slate-400">
-              Onboard B2B or individual customer master record with contacts, addresses & credit policy
+            <h2 className="text-lg font-bold text-[#111827]">Add Individual Customer</h2>
+            <p className="text-xs text-[#6B7280]">
+              Create a private customer profile and digital ledger for your shop.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+            aria-label="Close modal"
+            className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#111827] hover:bg-[#EAE8E1]"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {error && (
-          <div className="mx-6 mt-4 p-3 rounded-lg bg-rose-950/50 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <div role="alert" className="mx-6 mt-4 p-3 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[#9F1239] text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {duplicateWarning?.hasDuplicates && (
-          <div className="mx-6 mt-4 p-3 rounded-lg bg-amber-950/50 border border-amber-500/40 text-amber-300 text-xs flex items-start gap-2">
-            <ShieldAlert className="w-4 h-4 mt-0.5 flex-shrink-0" />
+          <div className="mx-6 mt-4 p-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-xs flex items-start gap-2">
+            <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold">Potential Duplicate Customer Records Found:</span>
-              <ul className="list-disc ml-4 mt-1 space-y-0.5">
-                {duplicateWarning.matches?.map((m, i) => (
-                  <li key={i}>
-                    <span className="font-mono font-semibold">{m.customerCode}</span> — {m.customerName}{' '}
-                    <span className="uppercase text-[10px] px-1.5 py-0.5 rounded bg-amber-900/60">
-                      {m.confidence}
-                    </span>{' '}
-                    ({m.reasons?.join(', ')})
-                  </li>
-                ))}
-              </ul>
+              <strong>Possible duplicate in your shop:</strong>{' '}
+              {duplicateWarning.matches?.map((m) => `${m.customer_name} (${m.customer_code})`).join(', ')}
             </div>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
-          {/* 1. Basic & Business Profile */}
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-3">
-              1. Basic &amp; Business Information
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2">
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-semibold text-[#374151]">Full Name *</label>
+                <button
+                  type="button"
+                  onClick={handleDuplicateCheck}
+                  disabled={checkingDuplicates}
+                  className="text-[11px] font-semibold text-[#0D5C46] hover:underline"
+                >
+                  {checkingDuplicates ? 'Checking...' : 'Check Duplicate'}
+                </button>
+              </div>
+              <input
+                type="text"
+                name="customer_name"
+                required
+                value={formData.customer_name}
+                onChange={handleChange}
+                placeholder="Ramesh Kumar"
+                className="w-full px-3.5 py-2.5 bg-white border border-[#D1D0CA] rounded-xl text-sm text-[#111827] focus:outline-none focus:border-[#0D5C46]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#374151] mb-1">Mobile Number *</label>
+              <input
+                type="tel"
+                name="phone"
+                required
+                value={formData.phone}
+                onChange={handleChange}
+                placeholder="+91 98765 43210"
+                className="w-full px-3.5 py-2.5 bg-white border border-[#D1D0CA] rounded-xl text-sm text-[#111827] focus:outline-none focus:border-[#0D5C46]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#374151] mb-1">Alternate Mobile</label>
+              <input
+                type="tel"
+                name="alternate_phone"
+                value={formData.alternate_phone}
+                onChange={handleChange}
+                placeholder="Optional"
+                className="w-full px-3.5 py-2.5 bg-white border border-[#D1D0CA] rounded-xl text-sm text-[#111827] focus:outline-none focus:border-[#0D5C46]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#374151] mb-1">Email Address</label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Optional"
+                className="w-full px-3.5 py-2.5 bg-white border border-[#D1D0CA] rounded-xl text-sm text-[#111827] focus:outline-none focus:border-[#0D5C46]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#374151] mb-1">Date of Birth</label>
+              <input
+                type="date"
+                name="date_of_birth"
+                value={formData.date_of_birth}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 bg-white border border-[#D1D0CA] rounded-xl text-sm text-[#111827] focus:outline-none focus:border-[#0D5C46]"
+              />
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-[#E4E2DC]">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#4B5563] mb-3">Address</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Customer / Entity Name *
-                </label>
+                <label className="block text-xs font-semibold text-[#374151] mb-1">Address Line 1</label>
                 <input
                   type="text"
-                  name="customer_name"
-                  required
-                  value={formData.customer_name}
+                  name="address_line_1"
+                  value={formData.address_line_1}
                   onChange={handleChange}
-                  onBlur={handleDuplicateCheck}
-                  placeholder="Acme Industrial Corp Pvt Ltd"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
+                  placeholder="House No. 14, 3rd Cross"
+                  className="w-full px-3.5 py-2 bg-white border border-[#D1D0CA] rounded-xl text-sm text-[#111827] focus:outline-none focus:border-[#0D5C46]"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Customer Type</label>
-                <select
-                  name="customer_type"
-                  value={formData.customer_type}
-                  onChange={handleChange}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                >
-                  <option value="business">Business (B2B)</option>
-                  <option value="individual">Individual</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Display / Trade Name</label>
+                <label className="block text-xs font-semibold text-[#374151] mb-1">Area / Locality</label>
                 <input
                   type="text"
-                  name="display_name"
-                  value={formData.display_name}
+                  name="area"
+                  value={formData.area}
                   onChange={handleChange}
-                  placeholder="Acme Corp"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
+                  placeholder="Jayanagar 4th Block"
+                  className="w-full px-3.5 py-2 bg-white border border-[#D1D0CA] rounded-xl text-sm text-[#111827] focus:outline-none focus:border-[#0D5C46]"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Primary Email</label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  onBlur={handleDuplicateCheck}
-                  placeholder="accounts@acme.example"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Primary Phone</label>
+                <label className="block text-xs font-semibold text-[#374151] mb-1">City</label>
                 <input
                   type="text"
-                  name="phone"
-                  value={formData.phone}
+                  name="city"
+                  value={formData.city}
                   onChange={handleChange}
-                  onBlur={handleDuplicateCheck}
-                  placeholder="+91 98765 43210"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
+                  placeholder="Bengaluru"
+                  className="w-full px-3.5 py-2 bg-white border border-[#D1D0CA] rounded-xl text-sm text-[#111827] focus:outline-none focus:border-[#0D5C46]"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Industry</label>
+                <label className="block text-xs font-semibold text-[#374151] mb-1">State</label>
                 <input
                   type="text"
-                  name="industry"
-                  value={formData.industry}
+                  name="state"
+                  value={formData.state}
                   onChange={handleChange}
-                  placeholder="Information Technology"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
+                  className="w-full px-3.5 py-2 bg-white border border-[#D1D0CA] rounded-xl text-sm text-[#111827] focus:outline-none focus:border-[#0D5C46]"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Category</label>
+                <label className="block text-xs font-semibold text-[#374151] mb-1">PIN Code</label>
                 <input
                   type="text"
-                  name="category"
-                  value={formData.category}
+                  name="postal_code"
+                  value={formData.postal_code}
                   onChange={handleChange}
-                  placeholder="Enterprise / SME"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Website</label>
-                <input
-                  type="url"
-                  name="website"
-                  value={formData.website}
-                  onChange={handleChange}
-                  placeholder="https://acme.example"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
+                  placeholder="560011"
+                  className="w-full px-3.5 py-2 bg-white border border-[#D1D0CA] rounded-xl text-sm text-[#111827] focus:outline-none focus:border-[#0D5C46]"
                 />
               </div>
             </div>
           </div>
 
-          {/* 2. Conditional GST & Tax Identifiers */}
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-400">
-                2. GST &amp; Tax Information
-              </h3>
-              <span className="text-[11px] text-slate-400">
-                {isIndiaBusiness
-                  ? 'Optional India B2B statutory identifiers'
-                  : 'Optional for Individual / International accounts'}
-              </span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  GSTIN (Optional, 15 chars)
-                </label>
-                <input
-                  type="text"
-                  name="gstin"
-                  maxLength={15}
-                  value={formData.gstin}
-                  onChange={handleChange}
-                  onBlur={handleDuplicateCheck}
-                  placeholder="29ABCDE1234F1Z5"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white font-mono uppercase focus:outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  PAN (Optional, 10 chars)
-                </label>
-                <input
-                  type="text"
-                  name="pan"
-                  maxLength={10}
-                  value={formData.pan}
-                  onChange={handleChange}
-                  onBlur={handleDuplicateCheck}
-                  placeholder="ABCDE1234F"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white font-mono uppercase focus:outline-none focus:border-sky-500"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* 3. Credit Terms */}
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-3">
-              3. Credit Terms Configuration
+          <div className="pt-2 border-t border-[#E4E2DC]">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#4B5563] mb-3">
+              Optional Credit Settings & Notes
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Currency</label>
-                <select
-                  name="currency"
-                  value={formData.currency}
-                  onChange={handleChange}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                >
-                  <option value="INR">INR (₹)</option>
-                  <option value="USD">USD ($)</option>
-                  <option value="EUR">EUR (€)</option>
-                  <option value="GBP">GBP (£)</option>
-                  <option value="AED">AED</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Configured Credit Limit</label>
+                <label className="block text-xs font-semibold text-[#374151] mb-1">Credit Limit (₹)</label>
                 <input
                   type="number"
                   min="0"
-                  step="0.01"
+                  step="1"
                   name="credit_limit"
                   value={formData.credit_limit}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
+                  className="w-full px-3.5 py-2 bg-white border border-[#D1D0CA] rounded-xl text-sm text-[#111827] focus:outline-none focus:border-[#0D5C46]"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Payment Terms (Days)</label>
+                <label className="block text-xs font-semibold text-[#374151] mb-1">Credit Period (Days)</label>
                 <input
                   type="number"
                   min="0"
-                  max="365"
+                  step="1"
                   name="payment_terms_days"
                   value={formData.payment_terms_days}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
+                  className="w-full px-3.5 py-2 bg-white border border-[#D1D0CA] rounded-xl text-sm text-[#111827] focus:outline-none focus:border-[#0D5C46]"
                 />
               </div>
-            </div>
-          </div>
-
-          {/* 4. Primary Contact */}
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-3">
-              4. Contact Information (Optional)
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Contact Name</label>
-                <input
-                  type="text"
-                  name="contact_name"
-                  value={formData.contact_name}
-                  onChange={handleChange}
-                  placeholder="Priya Nair"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Contact Email</label>
-                <input
-                  type="email"
-                  name="contact_email"
-                  value={formData.contact_email}
-                  onChange={handleChange}
-                  placeholder="priya@acme.example"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Contact Phone</label>
-                <input
-                  type="text"
-                  name="contact_phone"
-                  value={formData.contact_phone}
-                  onChange={handleChange}
-                  placeholder="+91 98765 00000"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Designation</label>
-                <input
-                  type="text"
-                  name="contact_designation"
-                  value={formData.contact_designation}
-                  onChange={handleChange}
-                  placeholder="Finance Controller"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* 5. Billing Address */}
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-3">
-              5. Billing Address (Optional)
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-300 mb-1">Address Line 1</label>
-                <input
-                  type="text"
-                  name="billing_line1"
-                  value={formData.billing_line1}
+                <label className="block text-xs font-semibold text-[#374151] mb-1">Notes</label>
+                <textarea
+                  name="notes"
+                  rows={2}
+                  value={formData.notes}
                   onChange={handleChange}
-                  placeholder="Plot 42, Electronics City"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">City</label>
-                <input
-                  type="text"
-                  name="billing_city"
-                  value={formData.billing_city}
-                  onChange={handleChange}
-                  placeholder="Bengaluru"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">State / Province</label>
-                <input
-                  type="text"
-                  name="billing_state"
-                  value={formData.billing_state}
-                  onChange={handleChange}
-                  placeholder="Karnataka"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Postal / Zip Code</label>
-                <input
-                  type="text"
-                  name="billing_postal_code"
-                  value={formData.billing_postal_code}
-                  onChange={handleChange}
-                  placeholder="560100"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Country</label>
-                <input
-                  type="text"
-                  name="billing_country"
-                  value={formData.billing_country}
-                  onChange={handleChange}
-                  placeholder="IN"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
+                  placeholder="Preferred delivery time, monthly household groceries, etc."
+                  className="w-full px-3.5 py-2 bg-white border border-[#D1D0CA] rounded-xl text-sm text-[#111827] focus:outline-none focus:border-[#0D5C46]"
                 />
               </div>
             </div>
           </div>
 
-          {/* 6. Shipping Address */}
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-400">
-                6. Shipping Address
-              </h3>
-              <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  name="sameAsBilling"
-                  checked={formData.sameAsBilling}
-                  onChange={handleChange}
-                  className="rounded border-slate-700 bg-slate-950 text-sky-500"
-                />
-                Same as Billing Address
-              </label>
-            </div>
-            {!formData.sameAsBilling && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Address Line 1</label>
-                  <input
-                    type="text"
-                    name="shipping_line1"
-                    value={formData.shipping_line1}
-                    onChange={handleChange}
-                    placeholder="Warehouse 8, Whitefield"
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">City</label>
-                  <input
-                    type="text"
-                    name="shipping_city"
-                    value={formData.shipping_city}
-                    onChange={handleChange}
-                    placeholder="Bengaluru"
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">State / Province</label>
-                  <input
-                    type="text"
-                    name="shipping_state"
-                    value={formData.shipping_state}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Postal / Zip Code</label>
-                  <input
-                    type="text"
-                    name="shipping_postal_code"
-                    value={formData.shipping_postal_code}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Country</label>
-                  <input
-                    type="text"
-                    name="shipping_country"
-                    value={formData.shipping_country}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* 7. Additional Notes */}
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-2">
-              7. Additional Notes
-            </h3>
-            <textarea
-              name="notes"
-              rows={2}
-              value={formData.notes}
-              onChange={handleChange}
-              placeholder="Internal onboarding remarks or special instructions..."
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-sky-500"
-            />
-          </div>
-
-          <div className="flex items-center justify-between pt-4 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E4E2DC]">
             <button
               type="button"
-              onClick={handleDuplicateCheck}
-              disabled={checkingDuplicates}
-              className="px-3 py-1.5 rounded-lg border border-slate-700 text-xs text-slate-300 hover:bg-slate-800 transition-colors"
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl border border-[#D1D0CA] bg-white hover:bg-[#FAF9F6] text-xs font-semibold text-[#374151]"
             >
-              {checkingDuplicates ? 'Checking Duplicates...' : 'Check Duplicates'}
+              Cancel
             </button>
-
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={loading}
-                className="px-5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-white font-medium text-xs shadow-md transition-colors disabled:opacity-50"
-              >
-                {loading ? 'Creating Customer...' : 'Create Customer'}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-5 py-2 rounded-xl bg-[#0D5C46] hover:bg-[#094534] text-white font-semibold text-xs disabled:opacity-60"
+            >
+              {loading ? 'Saving Customer...' : 'Save Customer'}
+            </button>
           </div>
         </form>
       </div>

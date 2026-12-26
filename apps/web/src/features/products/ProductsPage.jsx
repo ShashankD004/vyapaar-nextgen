@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   CheckCircle2,
   AlertCircle,
-  KeyRound,
   RefreshCw,
   Plus,
   FolderTree,
@@ -41,11 +41,9 @@ export function ProductsPage() {
   const navigate = useNavigate();
   const { id: selectedProductId } = useParams();
 
-  const [token, setToken] = useState(() => window.localStorage.getItem('vyapaar_token') || '');
-  const [organizationId, setOrganizationId] = useState(
-    () => window.localStorage.getItem('vyapaar_org_id') || ''
-  );
-  const [showContextForm, setShowContextForm] = useState(() => !token || !organizationId);
+  const { token: authToken, activeOrgId } = useAuth();
+  const token = authToken || '';
+  const organizationId = activeOrgId || '';
 
   const auth = useAuthorization({
     token: token || null,
@@ -116,15 +114,6 @@ export function ProductsPage() {
       loadCatalog();
     }
   }, [token, organizationId, selectedProductId, loadCatalog]);
-
-  function handleSaveContext(e) {
-    e.preventDefault();
-    window.localStorage.setItem('vyapaar_token', token.trim());
-    window.localStorage.setItem('vyapaar_org_id', organizationId.trim());
-    setShowContextForm(false);
-    auth.refresh();
-    loadCatalog();
-  }
 
   async function handleCreateProduct(payload) {
     await createProduct(payload, token, organizationId);
@@ -221,15 +210,6 @@ export function ProductsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowContextForm((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800"
-          >
-            <KeyRound className="w-3.5 h-3.5 text-sky-400" />
-            <span>Tenant Context</span>
-          </button>
-
           {!selectedProductId && (
             <>
               <Can permission={PERMISSIONS.PRODUCTS_CATEGORIES_READ}>
@@ -299,42 +279,11 @@ export function ProductsPage() {
         </div>
       </div>
 
-      {/* Session Context Drawer */}
-      {showContextForm && (
-        <form
-          onSubmit={handleSaveContext}
-          className="mb-6 p-4 rounded-xl border border-slate-800 bg-slate-900/80 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"
-        >
-          <div>
-            <label className="block text-xs text-slate-400 mb-1">Bearer Access Token</label>
-            <input
-              type="text"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              placeholder="Paste JWT access token"
-              className="w-full px-3 py-2 text-xs font-mono bg-slate-950 border border-slate-800 rounded-lg text-white"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-slate-400 mb-1">Organization ID (UUID)</label>
-            <input
-              type="text"
-              value={organizationId}
-              onChange={(e) => setOrganizationId(e.target.value)}
-              placeholder="x-organization-id UUID"
-              className="w-full px-3 py-2 text-xs font-mono bg-slate-950 border border-slate-800 rounded-lg text-white"
-            />
-          </div>
-          <button
-            type="submit"
-            className="px-4 py-2 text-xs font-semibold rounded-lg bg-sky-500 text-slate-950 hover:bg-sky-400"
-          >
-            Connect Tenant Context
-          </button>
-        </form>
-      )}
-
-      {selectedProductId ? (
+      {!token || !organizationId ? (
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center text-sm text-slate-400">
+          No active organization selected. Select or create an organization from the header to view products.
+        </div>
+      ) : selectedProductId ? (
         <ProductDetail
           productId={selectedProductId}
           token={token}

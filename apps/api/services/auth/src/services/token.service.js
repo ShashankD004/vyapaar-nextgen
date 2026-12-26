@@ -18,7 +18,10 @@ export class TokenService {
     const payload = {
       sub: user.id,
       email: user.email,
-      jti: randomUUID()
+      jti: randomUUID(),
+      ...(Array.isArray(user.platformRoles) && user.platformRoles.length > 0
+        ? { platformRoles: user.platformRoles }
+        : {})
     };
 
     return jwt.sign(payload, config.jwt.secret, {

@@ -36,6 +36,16 @@ export class UserRepository {
   }
 
   /**
+   * Finds a user by Google subject ID.
+   * @param {string} googleId
+   * @returns {Promise<User|null>}
+   */
+  async findByGoogleId(googleId) {
+    if (!googleId) return null;
+    return User.findOne({ where: { google_id: googleId } });
+  }
+
+  /**
    * Updates user record by ID.
    * @param {string} id
    * @param {object} updateData

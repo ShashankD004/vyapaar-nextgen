@@ -15,8 +15,12 @@ import { ReportCatalogue } from './ReportCatalogue.jsx';
 import { ReportBuilderModal } from './ReportBuilderModal.jsx';
 import { ReportResultView } from './ReportResultView.jsx';
 import { ScheduledReportsPanel } from './ScheduledReportsPanel.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 
-export function ReportingPage({ token = '', organizationId = '' }) {
+export function ReportingPage({ token: propToken = '', organizationId: propOrgId = '' } = {}) {
+  const { token: authToken, activeOrgId } = useAuth();
+  const token = propToken || authToken || '';
+  const organizationId = propOrgId || activeOrgId || '';
   const [activeTab, setActiveTab] = useState('catalogue');
   const [catalogue, setCatalogue] = useState([]);
   const [executions, setExecutions] = useState([]);

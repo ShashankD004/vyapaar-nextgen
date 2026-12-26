@@ -17,7 +17,7 @@ module.exports = {
       is_public: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: true },
       is_active: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: true },
       is_custom_plan: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false },
-      features: { type: Sequelize.JSONB || Sequelize.JSON, allowNull: false, defaultValue: {} },
+      features: { type: Sequelize.JSON, allowNull: false },
       created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.NOW },
       updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.NOW }
     });
@@ -77,6 +77,7 @@ module.exports = {
       updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.NOW }
     });
     await queryInterface.addIndex('subscription_usage_records', ['organization_id', 'feature_code', 'period_key'], {
+      name: 'idx_sub_usage_org_feat_period',
       unique: true
     });
 
@@ -107,7 +108,7 @@ module.exports = {
       event_type: { type: Sequelize.STRING(100), allowNull: false },
       actor_user_id: { type: Sequelize.UUID, allowNull: true },
       summary: { type: Sequelize.STRING(500), allowNull: false },
-      details: { type: Sequelize.JSONB || Sequelize.JSON, allowNull: false, defaultValue: {} },
+      details: { type: Sequelize.JSON, allowNull: false },
       created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.NOW }
     });
 
@@ -118,7 +119,7 @@ module.exports = {
       aggregate_id: { type: Sequelize.UUID, allowNull: false },
       event_type: { type: Sequelize.STRING(120), allowNull: false },
       routing_key: { type: Sequelize.STRING(120), allowNull: false },
-      payload: { type: Sequelize.JSONB || Sequelize.JSON, allowNull: false },
+      payload: { type: Sequelize.JSON, allowNull: false },
       status: { type: Sequelize.STRING(24), allowNull: false, defaultValue: 'pending' },
       attempts: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
       published_at: { type: Sequelize.DATE, allowNull: true },

@@ -36,30 +36,42 @@ export class UpstreamClientService {
     }
 
     try {
-      const url = new URL(`${config.payments.url}/api/v1/payments`);
-      if (filters.currency) url.searchParams.set('currency', filters.currency);
-      if (filters.dateFrom) url.searchParams.set('dateFrom', filters.dateFrom);
-      if (filters.dateTo) url.searchParams.set('dateTo', filters.dateTo);
-      url.searchParams.set('limit', '200');
+      const allPayments = [];
+      let page = 1;
+      let totalPages = 1;
 
-      const res = await fetch(url.toString(), {
-        method: 'GET',
-        headers: {
-          Authorization: token ? (token.startsWith('Bearer ') ? token : `Bearer ${token}`) : '',
-          'X-Organization-Id': organizationId,
-          'Content-Type': 'application/json'
+      do {
+        const url = new URL(`${config.payments.url}/api/v1/payments`);
+        if (filters.currency) url.searchParams.set('currency', filters.currency);
+        if (filters.dateFrom) url.searchParams.set('dateFrom', filters.dateFrom);
+        if (filters.dateTo) url.searchParams.set('dateTo', filters.dateTo);
+        url.searchParams.set('page', String(page));
+        url.searchParams.set('limit', '100');
+
+        const res = await fetch(url.toString(), {
+          method: 'GET',
+          headers: {
+            Authorization: token ? (token.startsWith('Bearer ') ? token : `Bearer ${token}`) : '',
+            'X-Organization-Id': organizationId,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          const err = new Error(body.message || body.error?.message || `Payments service returned ${res.status}`);
+          err.statusCode = res.status;
+          throw err;
         }
-      });
 
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        const err = new Error(body.message || body.error?.message || `Payments service returned ${res.status}`);
-        err.statusCode = res.status;
-        throw err;
-      }
+        const body = await res.json();
+        const rows = body.data?.payments || body.data || [];
+        allPayments.push(...rows);
+        totalPages = Number(body.meta?.totalPages || 1);
+        page += 1;
+      } while (page <= totalPages);
 
-      const body = await res.json();
-      return body.data?.payments || body.data || [];
+      return allPayments;
     } catch (err) {
       if (err.statusCode) throw err;
       logger.error('Error fetching payments from Payments Service:', err);

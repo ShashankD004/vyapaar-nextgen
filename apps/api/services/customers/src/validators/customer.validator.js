@@ -22,7 +22,11 @@ function normalizeCustomerKeys(raw) {
     ['credit_status', 'creditStatus'],
     ['credit_notes', 'creditNotes'],
     ['billing_address', 'billingAddress'],
-    ['shipping_address', 'shippingAddress']
+    ['shipping_address', 'shippingAddress'],
+    ['address_line_1', 'addressLine1'],
+    ['address_line_2', 'addressLine2'],
+    ['postal_code', 'postalCode'],
+    ['date_of_birth', 'dateOfBirth']
   ];
   for (const [snake, camel] of aliases) {
     if (out[camel] === undefined && out[snake] !== undefined) {
@@ -82,7 +86,7 @@ export const createCustomerSchema = z.preprocess(
       .trim()
       .min(2, 'Customer name must be at least 2 characters')
       .max(255),
-    customerType: z.enum(['individual', 'business']).default('business'),
+    customerType: z.enum(['individual', 'business']).default('individual'),
     customerCode: z.string().trim().max(50).optional(),
     displayName: z.string().trim().max(255).optional().nullable(),
     email: z
@@ -120,6 +124,19 @@ export const createCustomerSchema = z.preprocess(
     creditStatus: z.enum(['good', 'on_hold', 'blocked']).default('good'),
     creditNotes: z.string().trim().max(2000).optional().nullable(),
     notes: z.string().trim().optional().nullable(),
+    addressLine1: z.string().trim().max(255).optional().nullable(),
+    addressLine2: z.string().trim().max(255).optional().nullable(),
+    area: z.string().trim().max(120).optional().nullable(),
+    city: z.string().trim().max(100).optional().nullable(),
+    state: z.string().trim().max(100).optional().nullable(),
+    postalCode: z.string().trim().max(20).optional().nullable(),
+    country: z.string().trim().max(64).optional().nullable(),
+    dateOfBirth: z
+      .string()
+      .trim()
+      .transform((val) => (val === '' ? null : val))
+      .optional()
+      .nullable(),
     contacts: z.array(z.any()).optional(),
     addresses: z.array(z.any()).optional(),
     billingAddress: z.any().optional(),
@@ -168,7 +185,20 @@ export const updateCustomerSchema = z.preprocess(
     creditStatus: z.enum(['good', 'on_hold', 'blocked']).optional(),
     creditNotes: z.string().trim().max(2000).optional().nullable(),
     status: z.enum(['active', 'inactive']).optional(),
-    notes: z.string().trim().optional().nullable()
+    notes: z.string().trim().optional().nullable(),
+    addressLine1: z.string().trim().max(255).optional().nullable(),
+    addressLine2: z.string().trim().max(255).optional().nullable(),
+    area: z.string().trim().max(120).optional().nullable(),
+    city: z.string().trim().max(100).optional().nullable(),
+    state: z.string().trim().max(100).optional().nullable(),
+    postalCode: z.string().trim().max(20).optional().nullable(),
+    country: z.string().trim().max(64).optional().nullable(),
+    dateOfBirth: z
+      .string()
+      .trim()
+      .transform((val) => (val === '' ? null : val))
+      .optional()
+      .nullable()
   })
 );
 

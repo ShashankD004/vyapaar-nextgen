@@ -223,7 +223,7 @@ export function CreateCreditNoteModal({ isOpen, onClose, token, organizationId, 
             <p className="text-xs text-slate-400">Loading invoice line snapshots...</p>
           ) : (
             lineSelections.length > 0 && (
-              <div className="rounded-xl border border-slate-800 overflow-hidden">
+              <div className="rounded-xl border border-slate-800 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-950 text-slate-400 border-b border-slate-800">
                     <tr>

@@ -3,7 +3,7 @@ import helmet from 'helmet';
 import { correlationIdMiddleware } from './middleware/correlation-id.js';
 import { requestLogger } from './middleware/request-logger.js';
 import { configureCors } from './middleware/cors.js';
-import { globalRateLimiter } from './middleware/rate-limiter.js';
+import { globalRateLimiter, writeRateLimiter, authRateLimiter } from './middleware/rate-limiter.js';
 import { safeJsonParser } from './middleware/json-parser.js';
 import { notFoundHandler } from './middleware/not-found.js';
 import { errorHandler } from './middleware/error-handler.js';
@@ -46,9 +46,11 @@ export function createApp(options = {}) {
   // 5. Structured HTTP request logging (Pino)
   app.use(requestLogger);
 
-  // 6. Global rate limiting
+  // 6. Tiered rate limiting (global read/browsing, mutating writes, and strict auth protection)
   if (enableRateLimiting) {
     app.use(globalRateLimiter);
+    app.use(authRateLimiter);
+    app.use(writeRateLimiter);
   }
 
   // 7. Safe JSON parsing with size limits and syntax error handler

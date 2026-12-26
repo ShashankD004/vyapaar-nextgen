@@ -158,12 +158,18 @@ export async function handleInboundEvent(eventPayload) {
   }
 }
 
+let activeConsumerChannel = null;
+
 export async function setupInvoiceEventConsumer() {
   const channel = getRabbitMQChannel();
   if (!channel) {
     logger.warn('RabbitMQ channel unavailable; skipping Invoices event consumer setup');
     return;
   }
+  if (activeConsumerChannel === channel) {
+    return;
+  }
+  activeConsumerChannel = channel;
 
   const exchangeName = 'vyapaar.events.topic';
   const dlxName = 'vyapaar.events.dlx';
@@ -188,7 +194,11 @@ export async function setupInvoiceEventConsumer() {
       'membership.removed.v1',
       'membership.updated.v1',
       'payment.allocated.v1',
+      'vyapaar.payment.allocated',
+      'vyapaar.payment.allocated.v1',
       'payment.reversed.v1',
+      'vyapaar.payment.reversed',
+      'vyapaar.payment.reversed.v1',
       'credit_note.applied.v1'
     ];
 

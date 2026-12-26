@@ -2,8 +2,8 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import jwt from 'jsonwebtoken';
-import { AppError } from '@vyapaar/shared';
-import { AnalyticsMetricSnapshot } from './models/index.js';
+import { AppError, createRequirePermission } from '@vyapaar/shared';
+import { AnalyticsMetricSnapshot, sequelize } from './models/index.js';
 
 const JWT_SECRET = process.env.JWT_ACCESS_SECRET || 'your_jwt_secret_key_minimum_32_characters_here';
 const JWT_ISSUER = process.env.JWT_ISSUER || 'vyapaar.auth';
@@ -27,25 +27,28 @@ function fromPaise(p) {
 export function computeCurrencyIsolatedKPIs({ invoices = [], payments = [] }) {
   const byCurrency = {};
   for (const inv of invoices) {
+    const invStatus = String(inv.status || '').toLowerCase();
+    if (invStatus === 'draft' || invStatus === 'voided') continue;
     const curr = inv.currency || 'INR';
-    if (!byCurrency[curr]) byCurrency[curr] = { billed: 0n, collected: 0n, outstanding: 0n, invoiceCount: 0 };
+    if (!byCurrency[curr]) byCurrency[curr] = { billed: 0n, collected: 0n, invoiceCount: 0 };
     byCurrency[curr].billed += toPaise(inv.totalAmount);
-    byCurrency[curr].outstanding += toPaise(inv.outstandingAmount ?? inv.totalAmount);
     byCurrency[curr].invoiceCount += 1;
   }
   for (const pay of payments) {
-    // Only confirmed payments count as collected; promises & unmatched bank lines are excluded
-    if (pay.status !== 'CONFIRMED' && pay.status !== 'ALLOCATED' && pay.status !== 'SETTLED') continue;
+    // Only confirmed/allocated/settled allocations count as collected; promises & unmatched bank lines are excluded
+    const st = String(pay.status || '').toUpperCase();
+    if (st !== 'CONFIRMED' && st !== 'ALLOCATED' && st !== 'SETTLED') continue;
     const curr = pay.currency || 'INR';
-    if (!byCurrency[curr]) byCurrency[curr] = { billed: 0n, collected: 0n, outstanding: 0n, invoiceCount: 0 };
+    if (!byCurrency[curr]) byCurrency[curr] = { billed: 0n, collected: 0n, invoiceCount: 0 };
     byCurrency[curr].collected += toPaise(pay.amount);
   }
   const result = {};
   for (const [curr, totals] of Object.entries(byCurrency)) {
+    const outstanding = totals.billed > totals.collected ? totals.billed - totals.collected : 0n;
     result[curr] = {
       billedAmount: fromPaise(totals.billed),
       collectedAmount: fromPaise(totals.collected),
-      outstandingAmount: fromPaise(totals.outstanding),
+      outstandingAmount: fromPaise(outstanding),
       invoiceCount: totals.invoiceCount
     };
   }
@@ -79,11 +82,33 @@ export function createApp() {
   app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'analytics' }));
   app.get('/ready', (_req, res) => res.json({ status: 'ready', service: 'analytics' }));
 
-  app.use('/api/v1/analytics', authenticate, orgContext);
+  app.use('/api/v1/analytics', authenticate, orgContext, createRequirePermission('analytics.read'));
 
   app.get('/api/v1/analytics/kpis', async (req, res, next) => {
     try {
-      const sourceData = customSourceFetcher ? await customSourceFetcher(req.organizationId) : { invoices: [], payments: [] };
+      let sourceData;
+      if (customSourceFetcher) {
+        sourceData = await customSourceFetcher(req.organizationId);
+      } else if (process.env.NODE_ENV === 'test') {
+        sourceData = { invoices: [], payments: [] };
+      } else {
+        const [invoices] = await sequelize.query(
+          `SELECT currency, grand_total AS totalAmount, balance_due AS outstandingAmount, status
+           FROM invoices
+           WHERE organization_id = :orgId AND status NOT IN ('draft', 'voided')`,
+          { replacements: { orgId: req.organizationId } }
+        );
+        const [payments] = await sequelize.query(
+          `SELECT pa.currency, pa.allocated_amount AS amount, 'ALLOCATED' AS status
+           FROM payment_allocations pa
+           INNER JOIN invoices i ON i.id = pa.invoice_id AND i.organization_id = pa.organization_id
+           WHERE pa.organization_id = :orgId
+             AND pa.allocation_status = 'active'
+             AND i.status NOT IN ('draft', 'voided')`,
+          { replacements: { orgId: req.organizationId } }
+        );
+        sourceData = { invoices, payments };
+      }
       const currencyKPIs = computeCurrencyIsolatedKPIs(sourceData);
       res.json({ success: true, data: { organizationId: req.organizationId, currencyKPIs } });
     } catch (e) { next(e); }

@@ -9,8 +9,10 @@ import {
   Clock,
   Sparkles,
   Search,
-  Plus
+  Plus,
+  AlertCircle
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { ReconciliationDashboard } from './ReconciliationDashboard.jsx';
 import { BankAccountModal } from './BankAccountModal.jsx';
 import { StatementUploadModal } from './StatementUploadModal.jsx';
@@ -49,21 +51,24 @@ export function ReconciliationPage({ auth = {} }) {
   const [sessions, setSessions] = useState([]);
   const [exceptions, setExceptions] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   // Modals
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [selectedException, setSelectedException] = useState(null);
 
-  const token = auth.token || localStorage.getItem('token');
-  const orgId = auth.organizationId || localStorage.getItem('organizationId');
+  const authCtx = useAuth();
+  const token = auth.token || authCtx?.token || '';
+  const orgId = auth.activeOrgId || auth.organizationId || authCtx?.activeOrgId || '';
 
   const loadData = async () => {
     if (!token || !orgId) return;
     try {
       setLoading(true);
+      setError('');
       const [statsRes, accountsRes, stmtsRes, sessionsRes, exceptionsRes] = await Promise.all([
-        fetchReconciliationStats(token, orgId).catch(() => null),
+        fetchReconciliationStats(token, orgId),
         fetchBankAccounts({}, token, orgId).catch(() => ({ data: [] })),
         fetchStatements({}, token, orgId).catch(() => ({ data: [] })),
         fetchSessions({}, token, orgId).catch(() => ({ data: [] })),
@@ -81,6 +86,7 @@ export function ReconciliationPage({ auth = {} }) {
       }
     } catch (err) {
       console.error('Failed to load reconciliation data:', err);
+      setError(err.message || 'Failed to load reconciliation data');
     } finally {
       setLoading(false);
     }
@@ -201,6 +207,13 @@ export function ReconciliationPage({ auth = {} }) {
         </div>
       </div>
 
+      {error && (
+        <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* Tabs Navigation */}
       <div className="flex items-center gap-2 border-b border-slate-800 pb-1">
         {[
@@ -257,7 +270,7 @@ export function ReconciliationPage({ auth = {} }) {
 
       {/* TAB 3: BANK ACCOUNTS */}
       {activeTab === 'accounts' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
           <div className="p-4 border-b border-slate-800 flex justify-between items-center">
             <h3 className="text-sm font-semibold text-white">Configured Bank Accounts</h3>
             <button
@@ -310,7 +323,7 @@ export function ReconciliationPage({ auth = {} }) {
 
       {/* TAB 4: IMPORTED STATEMENTS */}
       {activeTab === 'statements' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
           <div className="p-4 border-b border-slate-800 flex justify-between items-center">
             <h3 className="text-sm font-semibold text-white">Imported Statement Files</h3>
             <button
@@ -369,7 +382,7 @@ export function ReconciliationPage({ auth = {} }) {
 
       {/* TAB 5: SESSIONS & APPROVALS */}
       {activeTab === 'sessions' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
           <div className="p-4 border-b border-slate-800 flex justify-between items-center">
             <h3 className="text-sm font-semibold text-white">Reconciliation Sessions & Approvals</h3>
           </div>
@@ -416,7 +429,7 @@ export function ReconciliationPage({ auth = {} }) {
 
       {/* TAB 6: EXCEPTIONS & DISCREPANCIES */}
       {activeTab === 'exceptions' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
           <div className="p-4 border-b border-slate-800">
             <h3 className="text-sm font-semibold text-white">Discrepancy & Exception Registry</h3>
           </div>

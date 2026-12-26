@@ -49,7 +49,7 @@ export function requirePermission(requiredPermissions) {
 
       if (res.ok) {
         const body = await res.json();
-        if (body.data?.authorized) {
+        if (body.data?.allowed || body.data?.authorized) {
           return next();
         }
       }

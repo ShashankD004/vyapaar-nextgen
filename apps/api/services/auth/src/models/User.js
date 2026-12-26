@@ -62,7 +62,16 @@ User.init(
     },
     password_hash: {
       type: DataTypes.STRING(255),
-      allowNull: false
+      allowNull: true
+    },
+    google_id: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+      unique: true
+    },
+    oauth_provider: {
+      type: DataTypes.STRING(32),
+      allowNull: true
     },
     status: {
       type: DataTypes.ENUM(

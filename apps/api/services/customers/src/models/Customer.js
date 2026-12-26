@@ -25,7 +25,7 @@ Customer.init(
     customer_type: {
       type: DataTypes.ENUM('individual', 'business'),
       allowNull: false,
-      defaultValue: 'business'
+      defaultValue: 'individual'
     },
     display_name: {
       type: DataTypes.STRING(255),
@@ -100,6 +100,39 @@ Customer.init(
     },
     notes: {
       type: DataTypes.TEXT,
+      allowNull: true
+    },
+    address_line_1: {
+      type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    address_line_2: {
+      type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    area: {
+      type: DataTypes.STRING(120),
+      allowNull: true
+    },
+    city: {
+      type: DataTypes.STRING(100),
+      allowNull: true
+    },
+    state: {
+      type: DataTypes.STRING(100),
+      allowNull: true
+    },
+    postal_code: {
+      type: DataTypes.STRING(20),
+      allowNull: true
+    },
+    country: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+      defaultValue: 'IN'
+    },
+    date_of_birth: {
+      type: DataTypes.DATEONLY,
       allowNull: true
     },
     created_by: {

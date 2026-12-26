@@ -153,7 +153,7 @@ export function PaymentDetail({
               </span>
             </div>
             <p className="text-sm text-slate-300 font-medium mt-1">
-              {payment.customer_name_snapshot}
+              {payment.customer_name || payment.customer_name_snapshot}
             </p>
           </div>
 
@@ -247,7 +247,7 @@ export function PaymentDetail({
 
       {/* Tab 1: Allocations Table */}
       {activeTab === 'allocations' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-800/60 text-slate-400 uppercase tracking-wider">
               <tr>

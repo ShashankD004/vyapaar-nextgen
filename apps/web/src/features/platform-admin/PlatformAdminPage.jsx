@@ -14,8 +14,12 @@ import {
   approvePlatformBreakGlass,
   fetchPlatformSecurityIncidents
 } from '../../services/api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
-export function PlatformAdminPage({ token = '', platformRoles = [], initialTab = 'dashboard' }) {
+export function PlatformAdminPage({ token: propToken = '', platformRoles: propRoles = [], initialTab = 'dashboard' } = {}) {
+  const { token: authToken, user } = useAuth();
+  const token = propToken || authToken || '';
+  const platformRoles = propRoles?.length ? propRoles : user?.platformRoles || [];
   const [activeTab, setActiveTab] = useState(initialTab);
   const [overview, setOverview] = useState({});
   const [organizations, setOrganizations] = useState([]);
@@ -180,7 +184,7 @@ export function PlatformAdminPage({ token = '', platformRoles = [], initialTab =
       </div>
 
       {activeTab === 'dashboard' && (
-        <div className="bg-slate-900/70 border border-slate-800 rounded-xl overflow-hidden">
+        <div className="bg-slate-900/70 border border-slate-800 rounded-xl overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-950 text-slate-400 border-b border-slate-800">
               <tr>

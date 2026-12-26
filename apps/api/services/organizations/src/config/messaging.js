@@ -14,7 +14,10 @@ export async function getRabbitChannel() {
   }
 
   try {
-    connection = await amqplib.connect(config.rabbitmq.url);
+    connection = await Promise.race([
+      amqplib.connect(config.rabbitmq.url),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('RabbitMQ connect timeout')), 1000))
+    ]);
     channel = await connection.createChannel();
 
     await channel.assertExchange(config.rabbitmq.exchange, 'topic', {

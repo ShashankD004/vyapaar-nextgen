@@ -78,26 +78,38 @@ export class UpstreamClientService {
     }
 
     try {
-      const url = new URL(`${config.services.invoices}/api/v1/invoices`);
-      if (filters.customerId) url.searchParams.set('customerId', filters.customerId);
-      if (filters.status) url.searchParams.set('status', filters.status);
-      url.searchParams.set('limit', '500');
+      const allInvoices = [];
+      let page = 1;
+      let totalPages = 1;
 
-      const res = await fetch(url.toString(), {
-        method: 'GET',
-        headers: {
-          Authorization: token ? (token.startsWith('Bearer ') ? token : `Bearer ${token}`) : '',
-          'X-Organization-Id': organizationId,
-          'Content-Type': 'application/json'
+      do {
+        const url = new URL(`${config.services.invoices}/api/v1/invoices`);
+        if (filters.customerId) url.searchParams.set('customerId', filters.customerId);
+        if (filters.status) url.searchParams.set('status', filters.status);
+        url.searchParams.set('page', String(page));
+        url.searchParams.set('limit', '100');
+
+        const res = await fetch(url.toString(), {
+          method: 'GET',
+          headers: {
+            Authorization: token ? (token.startsWith('Bearer ') ? token : `Bearer ${token}`) : '',
+            'X-Organization-Id': organizationId,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!res.ok) {
+          return allInvoices;
         }
-      });
 
-      if (!res.ok) {
-        return [];
-      }
+        const body = await res.json();
+        const rows = body.data?.invoices || body.data || [];
+        allInvoices.push(...rows);
+        totalPages = Number(body.meta?.totalPages || body.pagination?.totalPages || 1);
+        page += 1;
+      } while (page <= totalPages);
 
-      const body = await res.json();
-      return body.data?.invoices || body.data || [];
+      return allInvoices;
     } catch (err) {
       logger.error('Error listing invoices from Invoices Service:', err);
       return [];

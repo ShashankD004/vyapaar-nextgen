@@ -44,6 +44,12 @@ export function sanitizeForwardHeaders(req) {
 export function createServiceProxy(serviceConfig) {
   return async function proxyHandler(req, res, next) {
     const forwardPath = req.originalUrl || req.url;
+    if (/\/internal(\/|$)/i.test(forwardPath)) {
+      return res.status(403).json({
+        success: false,
+        error: { code: 'FORBIDDEN', message: 'Internal endpoints are not accessible via the API Gateway' }
+      });
+    }
     const targetUrl = new URL(forwardPath, serviceConfig.url).toString();
     const headers = sanitizeForwardHeaders(req);
     if (headers.authorization && typeof req.headers['x-organization-id'] === 'string') {

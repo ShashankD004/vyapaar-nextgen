@@ -8,6 +8,7 @@ import { emailService } from './email.service.js';
 import { hashToken } from '../utils/tokenHash.js';
 import { sanitizeUser } from '../utils/response.js';
 import { config } from '../config/env.js';
+import { verifyGoogleIdToken } from './googleOAuth.service.js';
 import {
   BadRequestError,
   UnauthorizedError,
@@ -180,8 +181,11 @@ export class AuthService {
     // Update last login timestamp
     await userRepository.updateLastLogin(user.id);
 
+    const platformRoles = await this._resolvePlatformRoles(user.id);
+    const tokenSubject = { id: user.id, email: user.email, platformRoles };
+
     // Issue credentials
-    const accessToken = tokenService.generateAccessToken(user);
+    const accessToken = tokenService.generateAccessToken(tokenSubject);
     const { refreshToken } = await sessionService.createInitialSession({
       userId: user.id,
       deviceInfo,
@@ -189,11 +193,89 @@ export class AuthService {
     });
 
     return {
-      user: sanitizeUser(user),
+      user: { ...sanitizeUser(user), platformRoles },
       accessToken,
       refreshToken,
       expiresIn: config.jwt.accessTokenTtlSec
     };
+  }
+
+  /**
+   * Authenticates or safely links/creates a user via Google OIDC ID token.
+   */
+  async googleLogin({ idToken, deviceInfo, createdIp }) {
+    const claims = await verifyGoogleIdToken(idToken);
+    if (!claims?.emailVerified || !claims?.email || !claims?.sub) {
+      throw new UnauthorizedError('Invalid or unverified Google identity');
+    }
+
+    let user = await userRepository.findByGoogleId(claims.sub);
+    if (!user) {
+      const existingByEmail = await userRepository.findByEmail(claims.email);
+      if (existingByEmail) {
+        if (existingByEmail.google_id && existingByEmail.google_id !== claims.sub) {
+          throw new UnauthorizedError('This email is already linked to a different Google account');
+        }
+        user = await existingByEmail.update({
+          google_id: claims.sub,
+          oauth_provider: 'google',
+          status: existingByEmail.status === 'pending_verification' ? 'active' : existingByEmail.status,
+          email_verified_at: existingByEmail.email_verified_at || new Date()
+        });
+      } else {
+        user = await userRepository.create({
+          first_name: claims.firstName,
+          last_name: claims.lastName,
+          email: claims.email,
+          password_hash: null,
+          google_id: claims.sub,
+          oauth_provider: 'google',
+          status: 'active',
+          email_verified_at: new Date()
+        });
+      }
+    }
+
+    if (user.status === 'disabled') {
+      throw new UnauthorizedError('Account is disabled. Please contact support.');
+    }
+    if (user.status === 'locked') {
+      throw new UnauthorizedError('Account is locked due to security policy.');
+    }
+
+    await userRepository.updateLastLogin(user.id);
+    const platformRoles = await this._resolvePlatformRoles(user.id);
+    const tokenSubject = { id: user.id, email: user.email, platformRoles };
+
+    const accessToken = tokenService.generateAccessToken(tokenSubject);
+    const { refreshToken } = await sessionService.createInitialSession({
+      userId: user.id,
+      deviceInfo,
+      createdIp
+    });
+
+    return {
+      user: { ...sanitizeUser(user), platformRoles },
+      accessToken,
+      refreshToken,
+      expiresIn: config.jwt.accessTokenTtlSec
+    };
+  }
+
+  async _resolvePlatformRoles(userId) {
+    if (config.isTest) return [];
+    try {
+      const [rows] = await sequelize.query(
+        `SELECT r.role_key FROM user_role_assignments ura
+         JOIN roles r ON r.id = ura.role_id
+         WHERE ura.user_id = :userId AND ura.status = 'active' AND r.role_key = 'super_admin'
+         LIMIT 1`,
+        { replacements: { userId } }
+      );
+      return rows && rows.length > 0 ? ['PLATFORM_SUPER_ADMIN'] : [];
+    } catch {
+      return [];
+    }
   }
 
   /**
@@ -237,7 +319,8 @@ export class AuthService {
     if (!user) {
       throw new NotFoundError('User not found');
     }
-    return sanitizeUser(user);
+    const platformRoles = await this._resolvePlatformRoles(user.id);
+    return { ...sanitizeUser(user), platformRoles };
   }
 
   /**

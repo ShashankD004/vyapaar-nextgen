@@ -260,7 +260,7 @@ export function ProductImportModal({ isOpen, onClose, token, organizationId, onS
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-slate-800 overflow-hidden">
+                  <div className="rounded-xl border border-slate-800 overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead className="bg-slate-950/90 text-slate-400 border-b border-slate-800">
                         <tr>

@@ -1,4 +1,5 @@
-import { Op, fn, col, where as seqWhere } from 'sequelize';
+import { Op, QueryTypes, fn, col, where as seqWhere } from 'sequelize';
+import { sequelize } from '../config/database.js';
 import { addDecimal, compareDecimal, formatMoney, getCurrencyPrecision } from '@vyapaar/shared';
 import { Invoice } from '../models/Invoice.js';
 import { InvoiceLine } from '../models/InvoiceLine.js';
@@ -23,8 +24,75 @@ const DETAIL_INCLUDES = [
 ];
 
 export class InvoiceRepository {
+  async resolveCustomerNamesMap(organizationId, customerIds = []) {
+    const uniqueIds = [...new Set(customerIds.filter(Boolean))];
+    if (!organizationId || uniqueIds.length === 0) {
+      return new Map();
+    }
+    try {
+      const rows = await sequelize.query(
+        'SELECT id, customer_name, display_name FROM customers WHERE organization_id = :organizationId AND id IN (:customerIds)',
+        {
+          replacements: { organizationId, customerIds: uniqueIds },
+          type: QueryTypes.SELECT
+        }
+      );
+      const map = new Map();
+      for (const row of rows) {
+        const canonical = row.customer_name || row.display_name;
+        if (canonical) {
+          map.set(row.id, canonical);
+        }
+      }
+      return map;
+    } catch {
+      // Unit tests run against SQLite without the customers table
+      return new Map();
+    }
+  }
+
+  async searchCustomerIdsByQuery(organizationId, term) {
+    if (!organizationId || !term) {
+      return [];
+    }
+    try {
+      const rows = await sequelize.query(
+        'SELECT id FROM customers WHERE organization_id = :organizationId AND (LOWER(customer_name) LIKE :term OR LOWER(display_name) LIKE :term OR LOWER(phone) LIKE :term OR LOWER(email) LIKE :term OR LOWER(customer_code) LIKE :term)',
+        {
+          replacements: { organizationId, term: `%${term}%` },
+          type: QueryTypes.SELECT
+        }
+      );
+      return rows.map((r) => r.id).filter(Boolean);
+    } catch {
+      return [];
+    }
+  }
+
+  async attachCanonicalCustomerNames(organizationId, invoices) {
+    const list = Array.isArray(invoices) ? invoices : invoices ? [invoices] : [];
+    if (list.length === 0) return invoices;
+
+    const customerNamesMap = await this.resolveCustomerNamesMap(
+      organizationId,
+      list.map((inv) => inv.customer_id)
+    );
+
+    for (const inv of list) {
+      const canonical = customerNamesMap.get(inv.customer_id);
+      if (canonical) {
+        if (typeof inv.setDataValue === 'function') {
+          inv.setDataValue('customer_name', canonical);
+        }
+        inv.customer_name = canonical;
+      }
+    }
+
+    return invoices;
+  }
+
   async findByIdAndOrg(id, organizationId, options = {}) {
-    return Invoice.findOne({
+    const invoice = await Invoice.findOne({
       where: { id, organization_id: organizationId },
       include: options.includeDetails ? DETAIL_INCLUDES : [{ model: InvoiceLine, as: 'lines' }],
       order: options.includeDetails
@@ -35,6 +103,10 @@ export class InvoiceRepository {
         : [[{ model: InvoiceLine, as: 'lines' }, 'line_number', 'ASC']],
       ...options
     });
+    if (invoice && !options.transaction) {
+      await this.attachCanonicalCustomerNames(organizationId, invoice);
+    }
+    return invoice;
   }
 
   async list(
@@ -76,11 +148,13 @@ export class InvoiceRepository {
     }
     if (q && String(q).trim()) {
       const term = String(q).trim().toLowerCase();
+      const matchingCustomerIds = await this.searchCustomerIdsByQuery(organizationId, term);
       where[Op.or] = [
         seqWhere(fn('LOWER', col('Invoice.invoice_number')), { [Op.like]: `%${term}%` }),
         seqWhere(fn('LOWER', col('Invoice.draft_reference')), { [Op.like]: `%${term}%` }),
         seqWhere(fn('LOWER', col('Invoice.customer_name')), { [Op.like]: `%${term}%` }),
-        seqWhere(fn('LOWER', col('Invoice.po_number')), { [Op.like]: `%${term}%` })
+        seqWhere(fn('LOWER', col('Invoice.po_number')), { [Op.like]: `%${term}%` }),
+        ...(matchingCustomerIds.length > 0 ? [{ customer_id: { [Op.in]: matchingCustomerIds } }] : [])
       ];
     }
 
@@ -96,6 +170,8 @@ export class InvoiceRepository {
       offset,
       order: [[safeSortBy, safeSortOrder]]
     });
+
+    await this.attachCanonicalCustomerNames(organizationId, rows);
 
     return {
       items: rows,

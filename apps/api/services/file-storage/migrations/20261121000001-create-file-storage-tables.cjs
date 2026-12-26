@@ -84,7 +84,7 @@ module.exports = {
       actor_user_id: { type: Sequelize.UUID, allowNull: false },
       action: { type: Sequelize.STRING(60), allowNull: false },
       outcome: { type: Sequelize.STRING(30), allowNull: false, defaultValue: 'SUCCESS' },
-      details: { type: Sequelize.JSONB || Sequelize.JSON, allowNull: false, defaultValue: {} },
+      details: { type: Sequelize.JSON, allowNull: false },
       created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.NOW }
     });
 
@@ -95,7 +95,7 @@ module.exports = {
       aggregate_id: { type: Sequelize.UUID, allowNull: false },
       event_type: { type: Sequelize.STRING(120), allowNull: false },
       routing_key: { type: Sequelize.STRING(120), allowNull: false },
-      payload: { type: Sequelize.JSONB || Sequelize.JSON, allowNull: false },
+      payload: { type: Sequelize.JSON, allowNull: false },
       status: { type: Sequelize.STRING(24), allowNull: false, defaultValue: 'pending' },
       attempts: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
       published_at: { type: Sequelize.DATE, allowNull: true },

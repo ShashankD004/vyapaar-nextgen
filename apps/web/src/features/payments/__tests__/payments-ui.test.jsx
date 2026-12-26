@@ -278,4 +278,48 @@ describe('Payments UI — Components, Dashboards, Modals & RBAC Controls', () =>
     expect(screen.getByText('UTR-998877')).toBeInTheDocument();
     expect(screen.getByText('INV-000001')).toBeInTheDocument();
   });
+
+  it('prefers canonical individual customer_name over stale customer_name_snapshot in list and detail', () => {
+    const auth = makeAuth(['payments.read']);
+    const paymentWithCanonical = {
+      ...SAMPLE_PAYMENTS[0],
+      customer_name_snapshot: 'Ananya Provision Mart',
+      customer_name: 'Ramesh Kumar'
+    };
+
+    render(
+      <PaymentList
+        payments={[paymentWithCanonical]}
+        loading={false}
+        filters={{ search: '' }}
+        onFilterChange={vi.fn()}
+        meta={{ total: 1, page: 1, totalPages: 1 }}
+        auth={auth}
+        onSelectPayment={vi.fn()}
+        onAllocatePayment={vi.fn()}
+        onViewReceipt={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('Ramesh Kumar')).toBeInTheDocument();
+    expect(screen.queryByText('Ananya Provision Mart')).not.toBeInTheDocument();
+
+    cleanup();
+
+    render(
+      <PaymentDetail
+        payment={paymentWithCanonical}
+        auth={auth}
+        onBack={vi.fn()}
+        onAllocate={vi.fn()}
+        onReversePayment={vi.fn()}
+        onReverseAllocation={vi.fn()}
+        onRefund={vi.fn()}
+        onViewReceipt={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('Ramesh Kumar')).toBeInTheDocument();
+    expect(screen.queryByText('Ananya Provision Mart')).not.toBeInTheDocument();
+  });
 });

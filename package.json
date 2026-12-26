@@ -70,6 +70,8 @@
     "migrate:notifications": "npm run migrate --workspace=@vyapaar/notifications",
     "migrate:credit-notes": "npm run migrate --workspace=@vyapaar/credit-notes",
     "migrate:exports": "npm run migrate --workspace=@vyapaar/exports",
+    "migrate:analytics": "npm run migrate --workspace=@vyapaar/analytics",
+    "migrate:forecasting": "npm run migrate --workspace=@vyapaar/forecasting",
     "migrate:imports": "npm run migrate --workspace=@vyapaar/imports",
     "migrate:reporting": "npm run migrate --workspace=@vyapaar/reporting",
     "migrate:workflow": "npm run migrate --workspace=@vyapaar/workflow",

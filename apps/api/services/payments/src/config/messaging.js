@@ -14,9 +14,30 @@ export async function connectRabbitMQ() {
   if (config.isTest) {
     return null;
   }
+  if (channel) {
+    return channel;
+  }
   try {
     connection = await amqp.connect(config.rabbitmq.url);
-    channel = await connection.createChannel();
+    channel = await connection.createConfirmChannel();
+
+    connection.on('error', (err) => {
+      logger.warn(`RabbitMQ connection error: ${err.message}`);
+      channel = null;
+      connection = null;
+    });
+    connection.on('close', () => {
+      logger.warn('RabbitMQ connection closed; outbox events will remain pending for retry.');
+      channel = null;
+      connection = null;
+    });
+    channel.on('error', (err) => {
+      logger.warn(`RabbitMQ channel error: ${err.message}`);
+      channel = null;
+    });
+    channel.on('close', () => {
+      channel = null;
+    });
 
     await channel.assertExchange(EXCHANGE_NAME, 'topic', { durable: true });
     await channel.assertExchange(DLX_EXCHANGE, 'topic', { durable: true });

@@ -7,7 +7,10 @@ export class OutboxRepository {
 
   async fetchPending(limit = 50, options = {}) {
     return OutboxEvent.findAll({
-      where: { status: 'pending' },
+      where: {
+        status: 'pending',
+        aggregate_type: ['organization', 'organization_member', 'organization_invitation']
+      },
       order: [['created_at', 'ASC']],
       limit,
       transaction: options.transaction

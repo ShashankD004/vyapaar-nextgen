@@ -2,20 +2,25 @@ import { z } from 'zod';
 import { uuidSchema } from '@vyapaar/shared';
 import { REPORT_CATEGORIES } from '../constants/report-catalogue.js';
 
+const emptyToUndefined = (val) => (val === '' || val === null ? undefined : val);
+
 export const runReportSchema = z.object({
   format: z.enum(['json', 'csv', 'xlsx', 'pdf']).default('json'),
-  executionMode: z.enum(['live', 'snapshot']).default('live'),
+  executionMode: z
+    .enum(['live', 'snapshot', 'sync', 'async'])
+    .default('live')
+    .transform((v) => (v === 'sync' ? 'live' : v === 'async' ? 'snapshot' : v)),
   timezone: z.string().trim().min(2).max(64).default('Asia/Kolkata'),
   filters: z
     .object({
-      dateFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-      dateTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-      asOfDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-      currency: z.string().trim().length(3).optional(),
-      customerId: uuidSchema.optional(),
-      status: z.string().trim().max(40).optional(),
-      productType: z.enum(['good', 'service']).optional(),
-      category: z.string().trim().max(40).optional()
+      dateFrom: z.preprocess(emptyToUndefined, z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()),
+      dateTo: z.preprocess(emptyToUndefined, z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()),
+      asOfDate: z.preprocess(emptyToUndefined, z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()),
+      currency: z.preprocess(emptyToUndefined, z.string().trim().length(3).optional()),
+      customerId: z.preprocess(emptyToUndefined, uuidSchema.optional()),
+      status: z.preprocess(emptyToUndefined, z.string().trim().max(40).optional()),
+      productType: z.preprocess(emptyToUndefined, z.enum(['good', 'service']).optional()),
+      category: z.preprocess(emptyToUndefined, z.string().trim().max(40).optional())
     })
     .optional()
     .default({}),
@@ -46,7 +51,7 @@ export const createScheduleSchema = z.object({
   timezone: z.string().trim().min(2).max(64).default('Asia/Kolkata'),
   format: z.enum(['json', 'csv', 'xlsx', 'pdf']).default('pdf'),
   filters: z.record(z.any()).optional().default({}),
-  recipientUserIds: z.array(uuidSchema).min(1).max(50),
+  recipientUserIds: z.array(uuidSchema).max(50).optional().default([]),
   isEnabled: z.boolean().default(true)
 });
 

@@ -20,8 +20,12 @@ import { WorkflowBuilderModal } from './WorkflowBuilderModal.jsx';
 import { MyTasksPanel } from './MyTasksPanel.jsx';
 import { ApprovalDetailModal } from './ApprovalDetailModal.jsx';
 import { WorkflowInstanceDetail } from './WorkflowInstanceDetail.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 
-export function WorkflowsPage({ token = '', organizationId = '' }) {
+export function WorkflowsPage({ token: propToken = '', organizationId: propOrgId = '' } = {}) {
+  const { token: authToken, activeOrgId } = useAuth();
+  const token = propToken || authToken || '';
+  const organizationId = propOrgId || activeOrgId || '';
   const [activeTab, setActiveTab] = useState('tasks');
   const [summary, setSummary] = useState({});
   const [definitions, setDefinitions] = useState([]);
